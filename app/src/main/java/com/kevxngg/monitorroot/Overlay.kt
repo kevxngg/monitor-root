@@ -446,13 +446,9 @@ class OverlayService : Service() {
                 main.post {
                     bubble?.invalidate()  // the red ring follows the Diablo Mode state
                     panel?.let { v ->
-                        // Layout or transparency changed in Settings: applied without restarting the service
-                        val st = Prefs.panelStyle.coerceIn(0, 3)
-                        val a = alpha()
-                        if (v.style != st || v.bgAlpha != a) {
-                            v.style = st; v.bgAlpha = a
-                            v.requestLayout(); v.invalidate()
-                        }
+                        // Layout, data, colours or transparency changed in Settings: applied without restarting the service
+                        // A new size (e.g. fewer data on the bar) may leave it partly off screen
+                        if (configure(v)) main.postDelayed({ clampToScreen() }, 150)
                         v.data = d
                     }
                 }
@@ -487,6 +483,12 @@ class OverlayService : Service() {
     }
 
     private fun prefs() = getSharedPreferences("prefs", Context.MODE_PRIVATE)
+
+    /** Hands the panel the style, data, colours and transparency chosen in Settings. */
+    private fun configure(v: PanelView) = v.configure(
+        Prefs.panelStyle.coerceIn(0, PanelLook.STYLES - 1), alpha(),
+        Prefs.panelItems, Prefs.panelColor, Prefs.panelBg,
+    )
     private fun alpha() = when (prefs().getInt("ovOpacity", 1)) { 0 -> 0xF2; 2 -> 0x99; else -> 0xD8 }
 
     private fun removeViews() {
@@ -509,10 +511,9 @@ class OverlayService : Service() {
         val manager = getSystemService(WindowManager::class.java); wm = manager
         val v = PanelView(this).apply {
             scale = Prefs.panelScale.coerceIn(0.7f, 1.5f)
-            style = Prefs.panelStyle.coerceIn(0, 3)
-            bgAlpha = alpha()
             data = last
         }
+        configure(v)
         val params = baseParams()
         lp = params
         placeFromFractions(params, v)
@@ -526,9 +527,11 @@ class OverlayService : Service() {
                     dragging = false; startScale = v.scale
                     // Bottom-right corner (~32dp) = resize
                     val corner = 36 * resources.displayMetrics.density
-                    resizing = e.x > view.width - corner && e.y > view.height - corner
+                    // The bar is a single thin line: its right end resizes when dragged and minimizes when tapped
+                    resizing = if (v.style == PanelLook.STYLE_BAR) e.x > view.width - v.barGrip
+                        else e.x > view.width - corner && e.y > view.height - corner
                     // Top-right corner (~36dp) = minimize
-                    if (!resizing && e.x > view.width - corner && e.y < corner) {
+                    if (!resizing && v.style != PanelLook.STYLE_BAR && e.x > view.width - corner && e.y < corner) {
                         main.post { minimize() }; return@setOnTouchListener true
                     }
                     true
@@ -552,11 +555,17 @@ class OverlayService : Service() {
                     true
                 }
                 MotionEvent.ACTION_UP -> {
-                    if (resizing) { Prefs.panelScale = v.scale; Prefs.save() }
+                    if (resizing && v.style == PanelLook.STYLE_BAR && abs(e.rawX - touchX) < slop && abs(e.rawY - touchY) < slop) {
+                        main.post { minimize() }
+                    } else if (resizing) { Prefs.panelScale = v.scale; Prefs.save() }
                     else if (dragging) { clampToScreen(); saveFractions() }
                     else {
                         // Single tap on the top-left corner of the content = change style
-                        if (e.x < 120 * resources.displayMetrics.density && e.y < 40 * resources.displayMetrics.density) nextStyle()
+                        // (on the bar, the status dot at its left end)
+                        val dens = resources.displayMetrics.density
+                        val styleArea = if (v.style == PanelLook.STYLE_BAR) e.x < 32 * dens * v.scale
+                            else e.x < 120 * dens && e.y < 40 * dens
+                        if (styleArea) nextStyle()
                     }
                     resizing = false
                     true
@@ -570,9 +579,9 @@ class OverlayService : Service() {
     }
 
     private fun nextStyle() {
-        val next = (Prefs.panelStyle + 1) % 4
+        val next = (Prefs.panelStyle + 1) % PanelLook.STYLES
         Prefs.panelStyle = next; Prefs.save()
-        panel?.let { it.style = next; it.requestLayout() }
+        panel?.let { configure(it); main.postDelayed({ clampToScreen() }, 150) }
     }
 
     // ---------- Bubble ----------

@@ -388,15 +388,17 @@ fun Shell() {
 
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         val compact = maxWidth < 600.dp
-        CompositionLocalProvider(LocalCompact provides compact) {
+        // Phone on its side: the top bar folds away while scrolling so the content gets the screen
+        val short = maxHeight < SHORT_HEIGHT
+        val chrome = rememberChromeCollapse()
+        CompositionLocalProvider(LocalCompact provides compact, LocalShortHeight provides short) {
             if (win.mac) {
-                MacShell(snap, hist, query, { query = it }, page, { page = it }, focusPid, { focusPid = it }, { latestInfo = it }) { runOpen = true }
+                MacShell(snap, hist, query, { query = it }, page, { page = it }, focusPid, { focusPid = it }, { latestInfo = it }, chrome, short) { runOpen = true }
                 MacDialogs(runOpen, { runOpen = false }, update, required, { update = null })
                 return@CompositionLocalProvider
             }
-            Column(Modifier.fillMaxSize()) {
-                TitleBar(query, { query = it })
-                Box(Modifier.weight(1f).fillMaxWidth()) {
+            CollapsingChrome(chrome, collapsible = short, resetKey = page, top = { TitleBar(query, { query = it }) }) {
+                Box(Modifier.fillMaxSize()) {
                     Row(Modifier.fillMaxSize()) {
                         NavRail(page, expanded = false, onMenu = { navOpen = true }) { page = it }
                         Box(
@@ -506,11 +508,14 @@ private fun TitleBar(query: String, onQuery: (String) -> Unit) {
 @Composable
 private fun NavRail(page: Page, expanded: Boolean, onMenu: () -> Unit, onSelect: (Page) -> Unit) {
     val win = LocalWin.current
+    // On a phone on its side the ten entries do not fit in the height: the rail scrolls
+    val short = LocalShortHeight.current
     Column(
         Modifier
             .width(if (expanded) 250.dp else 52.dp)
             .fillMaxHeight()
             .then(if (expanded) Modifier.shadow(12.dp).background(win.mica) else Modifier)
+            .then(if (short) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .padding(horizontal = 4.dp, vertical = 2.dp),
     ) {
         NavItem(Icons.Outlined.Menu, "", selected = false, expanded = false, onClick = onMenu, description = tr("Menú"))
@@ -518,7 +523,7 @@ private fun NavRail(page: Page, expanded: Boolean, onMenu: () -> Unit, onSelect:
         Page.entries.filter { it != Page.SETTINGS }.forEach { p ->
             NavItem(p.icon, tr(p.title), page == p, expanded) { onSelect(p) }
         }
-        Spacer(Modifier.weight(1f))
+        if (short) Spacer(Modifier.height(8.dp)) else Spacer(Modifier.weight(1f))
         NavItem(Page.SETTINGS.icon, tr(Page.SETTINGS.title), page == Page.SETTINGS, expanded) { onSelect(Page.SETTINGS) }
         Spacer(Modifier.height(4.dp))
     }

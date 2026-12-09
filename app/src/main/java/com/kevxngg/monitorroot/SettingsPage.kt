@@ -6,6 +6,8 @@ import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -161,9 +163,20 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
             }
             SettingCard(Icons.Outlined.ViewAgenda, tr("Diseño del monitor flotante"), tr("También puedes tocar la esquina del panel para cambiar de diseño.")) {
                 WinDropdown(
-                    listOf(tr("Panel completo"), tr("Compacto"), tr("Gamer"), tr("Retro")),
-                    Prefs.panelStyle.coerceIn(0, 3),
+                    listOf(tr("Panel completo"), tr("Compacto"), tr("Gamer"), tr("Retro"), tr("Barra")),
+                    Prefs.panelStyle.coerceIn(0, PanelLook.STYLES - 1),
                 ) { Prefs.panelStyle = it; Prefs.save() }
+            }
+            PanelItemsCard()
+            SettingCard(Icons.Outlined.Palette, tr("Color del monitor flotante"), tr("Un solo color para todo, o los colores originales")) {
+                WinDropdown(PanelLook.accentNames.map { tr(it) }, Prefs.panelColor.coerceIn(0, PanelLook.accentNames.size - 1)) {
+                    Prefs.panelColor = it; Prefs.save()
+                }
+            }
+            SettingCard(Icons.Outlined.FormatColorFill, tr("Fondo del monitor flotante"), tr("El de cada diseño, negro o claro")) {
+                WinDropdown(PanelLook.backgrounds.map { tr(it) }, Prefs.panelBg.coerceIn(0, PanelLook.backgrounds.size - 1)) {
+                    Prefs.panelBg = it; Prefs.save()
+                }
             }
             SettingCard(Icons.Outlined.Speed, tr("Probar medición de FPS"), tr("Comprueba qué métodos de medición funcionan en este teléfono.")) {
                 TextButton(enabled = !fpsTesting, onClick = {
@@ -281,6 +294,64 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
 @Composable
 fun SectionLabel(text: String) {
     Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = LocalWin.current.text, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+}
+
+/** Which data the compact and bar styles of the floating monitor show. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PanelItemsCard() {
+    val win = LocalWin.current
+    val names = mapOf(
+        "cpu" to "CPU", "gpu" to "GPU", "ram" to "RAM", "temp" to tr("Temperatura"),
+        "fps" to "FPS", "net" to tr("Red"), "batt" to tr("Batería"),
+    )
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(corner(6))
+            .background(win.card)
+            .border(1.dp, win.border, corner(6))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Checklist, null, tint = win.text, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(tr("Datos del monitor flotante"), fontSize = 14.sp, color = win.text)
+                Text(tr("Qué muestran los diseños Compacto y Barra. Quita lo que no uses para que ocupe menos."), fontSize = 12.sp, color = win.sub)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        FlowRow(
+            Modifier.padding(start = 34.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PanelLook.ITEMS.forEach { key ->
+                val on = key in Prefs.panelItems
+                // The last one left cannot be turned off: an empty panel would show nothing
+                val locked = on && Prefs.panelItems.size == 1
+                Row(
+                    Modifier
+                        .heightIn(min = 36.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(if (on) win.accent.copy(alpha = 0.16f) else win.content)
+                        .border(1.dp, if (on) win.accent else win.border, RoundedCornerShape(18.dp))
+                        .toggleable(value = on, enabled = !locked, role = Role.Checkbox) {
+                            Prefs.panelItems = PanelLook.toggle(Prefs.panelItems, key); Prefs.save()
+                        }
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (on) {
+                        Icon(Icons.Outlined.Check, null, tint = win.accent, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text(names[key] ?: key, fontSize = 13.sp, color = if (on) win.text else win.sub)
+                }
+            }
+        }
+    }
 }
 
 @Composable
