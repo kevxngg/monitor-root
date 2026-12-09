@@ -40,3 +40,18 @@ class LiveSortTest {
         assertEquals(34L, LiveSort.cpu(3.4f))
     }
 }
+
+class ProcessNameTest {
+    @Test
+    fun programsLoseTheirFolder() {
+        assertEquals("surfaceflinger", shortProcessName("/system/bin/surfaceflinger"))
+        assertEquals("logd", shortProcessName("logd"))
+    }
+
+    @Test
+    fun kernelThreadsKeepTheirWholeName() {
+        assertEquals("[kworker/1:3-mm_percpu_wq]", shortProcessName("[kworker/1:3-mm_percpu_wq]"))
+        assertEquals("[ksoftirqd/0]", shortProcessName("[ksoftirqd/0]"))
+        assertEquals("[kswapd0]", shortProcessName("[kswapd0]"))
+    }
+}

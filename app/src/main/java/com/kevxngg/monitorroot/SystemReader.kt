@@ -387,7 +387,7 @@ class SystemReader(context: Context) {
                     ppid = f.long(1).toInt(),
                     user = user,
                     androidUser = USER_RE.find(user)?.groupValues?.get(1)?.toIntOrNull(),
-                    name = if (meta != null) rawName else rawName.substringAfterLast('/'),
+                    name = if (meta != null) rawName else shortProcessName(rawName),
                     state = f[0].firstOrNull() ?: '?',
                     nice = f.long(16).toInt(),
                     cpu = cpu.coerceIn(0f, 100f),
@@ -744,3 +744,11 @@ class SystemReader(context: Context) {
         )
     }
 }
+
+/**
+ * Name shown for a process that is not an app: the program without its folder
+ * ("/system/bin/surfaceflinger" -> "surfaceflinger"). Kernel threads keep their whole
+ * name, which has a slash of its own: "[kworker/1:3-events]", not "1:3-events]".
+ */
+fun shortProcessName(raw: String): String =
+    if (raw.startsWith("[")) raw else raw.substringAfterLast('/')
