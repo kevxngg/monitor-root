@@ -1,5 +1,6 @@
 package com.kevxngg.monitorroot
 
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -43,19 +44,21 @@ fun DetailsPage(
 
     val rows = remember(s, query, sortId, asc) {
         val l = visibleProcs(s).filter { matches(query, it.name, it.label, it.pkg, it.user, it.pid.toString()) }
-        val sorted = when (sortId) {
-            "pid" -> l.sortedBy { it.pid }
-            "state" -> l.sortedBy { stateText(it.state) }
-            "user" -> l.sortedBy { it.user }
-            "cpu" -> l.sortedBy { it.cpu }
-            "mem" -> l.sortedBy { it.rssKb }
-            "threads" -> l.sortedBy { it.threads }
-            "prio" -> l.sortedBy { it.nice }
-            "arch" -> l.sortedBy { it.bits ?: 0 }
-            "disk" -> l.sortedBy { it.diskBps }
-            else -> l.sortedBy { it.name.lowercase() }
+        // Compared as shown, equal values ordered by name and PID: rows no longer swap every second
+        LiveSort.sort(l, asc, compareBy({ it.name.lowercase() }, { it.pid })) { p ->
+            when (sortId) {
+                "pid" -> p.pid
+                "state" -> stateText(p.state)
+                "user" -> p.user
+                "cpu" -> p.cpu.roundToInt()
+                "mem" -> p.rssKb
+                "threads" -> p.threads
+                "prio" -> p.nice
+                "arch" -> p.bits ?: 0
+                "disk" -> LiveSort.disk(p.diskBps)
+                else -> p.name.lowercase()
+            }
         }
-        if (asc) sorted else sorted.reversed()
     }
     val selected = rows.firstOrNull { it.pid == selPid }
 
@@ -144,7 +147,9 @@ fun DetailsPage(
                     if (query.isBlank()) EmptyText(tr("Cargando procesos…")) else NoMatchText(query)
                 }
                 LazyColumn(Modifier.fillMaxSize(), state = listState) {
-                    itemsIndexed(rows, key = { _, p -> p.pid }) { i, p ->
+                    // No item keys: with keys the list follows the top row when it moves,
+                    // so it jumped every second while sorted by a live value
+                    itemsIndexed(rows) { i, p ->
                         TableRow(
                             nameW, cols, cells(p), h,
                             selected = selPid == p.pid,
