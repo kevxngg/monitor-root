@@ -62,15 +62,17 @@ fun nativeRows(procs: List<ProcInfo>) = procs.filter { it.pkg == null }
 
 fun childRow(p: ProcInfo) = TaskRow("child:${p.pid}", p.name, null, null, listOf(p), false)
 
-fun sortRows(rows: List<TaskRow>, id: String, asc: Boolean): List<TaskRow> {
-    val sorted = when (id) {
-        "state" -> rows.sortedBy { if (it.suspended) 1 else 0 }
-        "cpu" -> rows.sortedBy { it.cpu }
-        "mem" -> rows.sortedBy { it.rssKb }
-        "disk" -> rows.sortedBy { it.diskBps }
-        else -> rows.sortedBy { it.name.lowercase() }
+/** Equal values keep a fixed order: by name, then by key (which holds the PID or package). */
+private val TASK_TIE = compareBy<TaskRow>({ it.name.lowercase() }, { it.key })
+
+fun sortRows(rows: List<TaskRow>, id: String, asc: Boolean): List<TaskRow> = LiveSort.sort(rows, asc, TASK_TIE) { r ->
+    when (id) {
+        "state" -> if (r.suspended) 1 else 0
+        "cpu" -> LiveSort.cpu(r.cpu)
+        "mem" -> r.rssKb
+        "disk" -> LiveSort.disk(r.diskBps)
+        else -> r.name.lowercase()
     }
-    return if (asc) sorted else sorted.reversed()
 }
 
 @Composable
@@ -217,10 +219,12 @@ fun ProcessesPage(
                     var rowIndex = 0
                     groups.forEach { (title, rows) ->
                         if (rows.isEmpty()) return@forEach
-                        if (title.isNotEmpty()) item(key = "g:$title") { GroupTitle("${tr(title)} (${rows.size})") }
+                        // No item keys: with keys the list follows the top row when it moves,
+                        // so it jumped every second while sorted by a live value
+                        if (title.isNotEmpty()) item { GroupTitle("${tr(title)} (${rows.size})") }
                         rows.forEach { r ->
                             val ri = rowIndex++
-                            item(key = r.key) {
+                            item {
                                 TableRow(
                                     nameW, cols, cells(r), h, row = ri,
                                     selected = selKey == r.key,
@@ -242,7 +246,7 @@ fun ProcessesPage(
                                 }
                             }
                             if (r.procs.size > 1 && r.key in expanded) {
-                                itemsIndexed(r.procs.sortedByDescending { it.cpu }, key = { _, p -> "child:${p.pid}" }) { ci, p ->
+                                itemsIndexed(LiveSort.sort(r.procs, false, compareBy({ it.name.lowercase() }, { it.pid })) { LiveSort.cpu(it.cpu) }) { ci, p ->
                                     val cr = childRow(p)
                                     TableRow(
                                         nameW, cols, cells(cr), h, row = ci,
