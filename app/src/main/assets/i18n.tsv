@@ -638,3 +638,19 @@ Ver	View	Voir	Ver	Ansehen	Visualizza	Открыть	عرض	查看	表示	보기
 ¿Borrar esta partida?	Delete this session?	Supprimer cette partie ?	Excluir esta partida?	Diese Sitzung löschen?	Eliminare questa partita?	Удалить эту сессию?	حذف هذه الجلسة؟	删除这一局？	このセッションを削除しますか？	이 세션을 삭제할까요?
 Red	Network	Réseau	Rede	Netz	Rete	Сеть	الشبكة	网络	ネット	네트워크
 mín %d	min %d	min %d	mín %d	min %d	min %d	мин %d	أدنى %d	最低 %d	最低 %d	최저 %d
+Barra	Bar	Barre	Barra	Leiste	Barra	Полоса	شريط	条形	バー	바
+Original	Original	Original	Original	Original	Originale	Исходный	الأصلي	原始	オリジナル	원래 색
+Azul	Blue	Bleu	Azul	Blau	Blu	Синий	أزرق	蓝色	青	파랑
+Verde	Green	Vert	Verde	Grün	Verde	Зелёный	أخضر	绿色	緑	초록
+Morado	Purple	Violet	Roxo	Lila	Viola	Фиолетовый	بنفسجي	紫色	紫	보라
+Naranja	Orange	Orange	Laranja	Orange	Arancione	Оранжевый	برتقالي	橙色	オレンジ	주황
+Rosa	Pink	Rose	Rosa	Rosa	Rosa	Розовый	وردي	粉色	ピンク	분홍
+Blanco	White	Blanc	Branco	Weiß	Bianco	Белый	أبيض	白色	白	흰색
+Del diseño	Style's own	Celui du style	Do estilo	Wie im Stil	Dello stile	Как в стиле	حسب التصميم	跟随样式	スタイルどおり	디자인 기본
+Negro	Black	Noir	Preto	Schwarz	Nero	Чёрный	أسود	黑色	黒	검정
+Color del monitor flotante	Floating monitor colour	Couleur du moniteur flottant	Cor do monitor flutuante	Farbe des schwebenden Monitors	Colore del monitor fluttuante	Цвет плавающего монитора	لون المراقب العائم	悬浮监视器颜色	フローティングモニターの色	플로팅 모니터 색상
+Un solo color para todo, o los colores originales	One colour for everything, or the original colours	Une seule couleur pour tout, ou les couleurs d'origine	Uma só cor para tudo, ou as cores originais	Eine Farbe für alles oder die Originalfarben	Un solo colore per tutto, o i colori originali	Один цвет для всего или исходные цвета	لون واحد لكل شيء أو الألوان الأصلية	全部使用一种颜色，或使用原始颜色	すべて1色にするか、元の色を使います	모두 한 가지 색 또는 원래 색
+Fondo del monitor flotante	Floating monitor background	Fond du moniteur flottant	Fundo do monitor flutuante	Hintergrund des schwebenden Monitors	Sfondo del monitor fluttuante	Фон плавающего монитора	خلفية المراقب العائم	悬浮监视器背景	フローティングモニターの背景	플로팅 모니터 배경
+El de cada diseño, negro o claro	Each style's own, black or light	Celui de chaque style, noir ou clair	O de cada estilo, preto ou claro	Wie im jeweiligen Stil, schwarz oder hell	Quello di ogni stile, nero o chiaro	Как в стиле, чёрный или светлый	خلفية كل تصميم أو أسود أو فاتح	跟随样式、黑色或浅色	スタイルごと、黒、またはライト	디자인 기본, 검정 또는 밝게
+Datos del monitor flotante	Floating monitor data	Données du moniteur flottant	Dados do monitor flutuante	Daten des schwebenden Monitors	Dati del monitor fluttuante	Данные плавающего монитора	بيانات المراقب العائم	悬浮监视器数据	フローティングモニターの項目	플로팅 모니터 항목
+Qué muestran los diseños Compacto y Barra. Quita lo que no uses para que ocupe menos.	What the Compact and Bar styles show. Remove what you don't use so it takes up less space.	Ce qu'affichent les styles Compact et Barre. Retirez ce que vous n'utilisez pas pour qu'il prenne moins de place.	O que os estilos Compacto e Barra mostram. Tire o que não usa para ocupar menos espaço.	Was die Stile Kompakt und Leiste zeigen. Entferne, was du nicht brauchst, damit er weniger Platz einnimmt.	Cosa mostrano gli stili Compatto e Barra. Togli ciò che non usi perché occupi meno spazio.	Что показывают стили «Компактный» и «Полоса». Уберите лишнее, чтобы монитор занимал меньше места.	ما يعرضه التصميمان المضغوط والشريط. أزل ما لا تستخدمه ليشغل مساحة أقل.	紧凑和条形样式显示的内容。去掉不用的项目，让它占用更少空间。	コンパクトとバーのスタイルに表示する項目です。使わない項目を外すと小さくなります。	간단히와 바 디자인에 표시할 항목입니다. 쓰지 않는 항목을 빼면 더 작아집니다.

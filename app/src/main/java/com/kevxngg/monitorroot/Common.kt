@@ -131,6 +131,9 @@ object Prefs {
     var panelStyle by mutableIntStateOf(0)
     var panelScale by mutableFloatStateOf(1f)   // 0.7..1.4, scaled from the corner
     var panelMinimized by mutableStateOf(false)
+    var panelItems by mutableStateOf(PanelLook.ITEMS.toSet())  // data shown by the compact and bar styles
+    var panelColor by mutableIntStateOf(0)       // PanelLook colour preset (0 original)
+    var panelBg by mutableIntStateOf(0)          // 0 style's own, 1 black, 2 light
 
     // Game mode
     var gameMode by mutableStateOf(false)
@@ -181,6 +184,9 @@ object Prefs {
         panelStyle = p.getInt("panelStyle", 0)
         panelScale = p.getFloat("panelScale", 1f)
         panelMinimized = p.getBoolean("panelMin", false)
+        panelItems = PanelLook.parse(p.getStringSet("panelItems", null))
+        panelColor = p.getInt("panelColor", 0)
+        panelBg = p.getInt("panelBg", 0)
         gameMode = p.getBoolean("gmEnabled", false)
         games = p.getStringSet("gmGames", emptySet())?.toSet() ?: emptySet()
         gamePower = p.getInt("gmPower", 1)
@@ -225,6 +231,9 @@ object Prefs {
             ?.putInt("panelStyle", panelStyle)
             ?.putFloat("panelScale", panelScale)
             ?.putBoolean("panelMin", panelMinimized)
+            ?.putStringSet("panelItems", panelItems)
+            ?.putInt("panelColor", panelColor)
+            ?.putInt("panelBg", panelBg)
             ?.putBoolean("gmEnabled", gameMode)
             ?.putStringSet("gmGames", games)
             ?.putInt("gmPower", gamePower)

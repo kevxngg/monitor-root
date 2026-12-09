@@ -109,15 +109,17 @@ fun TaskGraph(
 @Composable
 fun PageHeader(title: String, actions: @Composable RowScope.() -> Unit) {
     val win = LocalWin.current
+    // Phone on its side: a slimmer header, so the list below gets more rows
+    val short = LocalShortHeight.current
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = if (short) 2.dp else 10.dp, bottom = if (short) 2.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val compact = LocalCompact.current
         Text(
-            title, fontSize = if (compact && title.length > 16) 16.sp else 18.sp, fontWeight = FontWeight.SemiBold,
+            title, fontSize = if (short) 15.sp else if (compact && title.length > 16) 16.sp else 18.sp, fontWeight = FontWeight.SemiBold,
             color = win.text, lineHeight = 20.sp,
-            maxLines = if (compact) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+            maxLines = if (compact && !short) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
         actions()
     }
@@ -263,7 +265,8 @@ private fun HeaderCell(title: String, top: String?, active: Boolean, asc: Boolea
             }
         }
         if (top != null) Text(top, fontSize = 15.sp, color = win.text, maxLines = 1)
-        Text(title, fontSize = 12.sp, color = win.sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Long titles ("Receptores de inicio", large text) wrap to a second line instead of being cut off
+        Text(title, fontSize = 12.sp, lineHeight = 14.sp, color = win.sub, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = if (end) TextAlign.End else TextAlign.Start)
     }
 }
 

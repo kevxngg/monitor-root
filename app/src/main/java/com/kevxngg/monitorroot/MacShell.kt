@@ -44,12 +44,18 @@ fun MacShell(
     focusPid: Int?,
     onFocusPid: (Int?) -> Unit,
     onLatest: (UpdateInfo?) -> Unit,
+    chrome: ChromeCollapse,
+    short: Boolean,
     onRun: () -> Unit,
 ) {
     val win = LocalWin.current
-    Column(Modifier.fillMaxSize().background(win.content)) {
-        MacTitleBar(query, onQuery, page, onPage)
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+    // Phone on its side: title bar and totals bar fold away while scrolling
+    CollapsingChrome(
+        chrome, collapsible = short, resetKey = page,
+        top = { MacTitleBar(query, onQuery, page, onPage, short) },
+        bottom = { if (snap != null) MacStatusBar(snap, page) },
+    ) {
+        Box(Modifier.fillMaxSize().background(win.content)) {
             if (snap == null) {
                 CenterText(tr("Leyendo datos del sistema…"))
             } else {
@@ -66,15 +72,30 @@ fun MacShell(
                 }
             }
         }
-        if (snap != null) MacStatusBar(snap, page)
     }
 }
 
 /** Top bar: three colored circles, tabs and search box. */
 @Composable
-private fun MacTitleBar(query: String, onQuery: (String) -> Unit, page: Page, onPage: (Page) -> Unit) {
+private fun MacTitleBar(query: String, onQuery: (String) -> Unit, page: Page, onPage: (Page) -> Unit, short: Boolean) {
     val win = LocalWin.current
     val compact = LocalCompact.current
+    if (short) {
+        // Phone on its side: title, tabs and search share one row, so the content keeps the height
+        Row(
+            Modifier.fillMaxWidth().background(win.mica).padding(start = 14.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (!compact) {
+                Text(tr("Monitor de Actividad"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = win.text, maxLines = 1)
+                Spacer(Modifier.width(8.dp))
+            }
+            Box(Modifier.weight(1f)) { MacTabs(page, onPage) }
+            Spacer(Modifier.width(8.dp))
+            MacSearch(query, onQuery, Modifier.width(if (compact) 130.dp else 200.dp))
+        }
+        return
+    }
     Column(
         Modifier
             .fillMaxWidth()

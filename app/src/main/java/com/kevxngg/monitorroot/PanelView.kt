@@ -47,6 +47,19 @@ class PanelView(ctx: Context) : View(ctx) {
     }
     var style = 0
     var bgAlpha = 0xD8
+    /** What the compact and bar styles show (PanelLook.ITEMS); the other styles have a fixed layout. */
+    var items: Set<String> = PanelLook.ITEMS.toSet()
+    /** Colour preset (PanelLook.ACCENTS index, 0 = original colours) and background (0 style's own, 1 black, 2 light). */
+    var accent = 0
+    var bgMode = 0
+
+    /** Applies the choices from Settings; true if anything changed (the panel must be measured again). */
+    fun configure(style: Int, bgAlpha: Int, items: Set<String>, accent: Int, bgMode: Int): Boolean {
+        if (style == this.style && bgAlpha == this.bgAlpha && items == this.items && accent == this.accent && bgMode == this.bgMode) return false
+        this.style = style; this.bgAlpha = bgAlpha; this.items = items; this.accent = accent; this.bgMode = bgMode
+        requestLayout(); invalidate()
+        return true
+    }
     var data: QuickStats.Data? = null
         set(value) { field = value; pushHistory(value); invalidate() }
 
@@ -68,16 +81,41 @@ class PanelView(ctx: Context) : View(ctx) {
         push(netHist, d.netDownKbs?.let { min(it, 2000f) })
     }
 
-    // Palette
-    private val cBlue = 0xFF3FA9FF.toInt()
-    private val cPurple = 0xFF9B5CFF.toInt()
-    private val cGreen = 0xFF36D399.toInt()
-    private val cOrange = 0xFFFF9F43.toInt()
-    private val cText = 0xFFFFFFFF.toInt()
-    private val cSub = 0xFF9AA4B2.toInt()
-    private val cTrack = 0x33FFFFFF
-    private val cGreenFps = 0xFF36D399.toInt()
+    // Palette: set by applyPalette() from the colour and background chosen in Settings
+    private var cBlue = 0xFF3FA9FF.toInt()
+    private var cPurple = 0xFF9B5CFF.toInt()
+    private var cGreen = 0xFF36D399.toInt()
+    private var cOrange = 0xFFFF9F43.toInt()
+    private var cText = 0xFFFFFFFF.toInt()
+    private var cSub = 0xFF9AA4B2.toInt()
+    private var cTrack = 0x33FFFFFF
+    private var cCard = 0x22FFFFFF
+    private var cGreenFps = 0xFF36D399.toInt()
     private val cDiablo = 0xFFFF4D4F.toInt()
+    private val light get() = bgMode == 2
+    /** One colour chosen instead of the original mix (null = original colours). */
+    private val single: Int? get() = PanelLook.accentColor(accent, light)
+
+    private fun applyPalette() {
+        cText = if (light) 0xFF111827.toInt() else 0xFFFFFFFF.toInt()
+        cSub = if (light) 0xFF4B5563.toInt() else 0xFF9AA4B2.toInt()
+        cTrack = if (light) 0x22000000 else 0x33FFFFFF
+        cCard = if (light) 0x12000000 else 0x22FFFFFF
+        val one = single
+        if (one != null) {
+            cBlue = one; cPurple = one; cGreen = one; cOrange = one; cGreenFps = one
+        } else if (light) {
+            // The original colours, deep enough to read on a light background
+            cBlue = 0xFF1D6FD8.toInt(); cPurple = 0xFF7C3AED.toInt(); cGreen = 0xFF059669.toInt()
+            cOrange = 0xFFD97706.toInt(); cGreenFps = 0xFF059669.toInt()
+        } else {
+            cBlue = 0xFF3FA9FF.toInt(); cPurple = 0xFF9B5CFF.toInt(); cGreen = 0xFF36D399.toInt()
+            cOrange = 0xFFFF9F43.toInt(); cGreenFps = 0xFF36D399.toInt()
+        }
+    }
+
+    /** Background colour: the style's own, or black / light if chosen. */
+    private fun bg(own: Int) = when (bgMode) { 1 -> 0x000000; 2 -> 0xF4F6FA; else -> own }
     private val diablo get() = DiabloMode.active
 
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -99,8 +137,14 @@ class PanelView(ctx: Context) : View(ctx) {
     }
 
     private fun pct(v: Int?) = v?.let { "$it%" } ?: "—"
-    private val cHot = 0xFFFF5A5A.toInt()
-    private fun load(v: Int?) = when { v == null -> cSub; v < 60 -> cGreen; v < 85 -> cOrange; else -> cHot }
+    private val cHot get() = if (light) 0xFFDC2626.toInt() else 0xFFFF5A5A.toInt()
+    private fun load(v: Int?) = when {
+        v == null -> cSub
+        v >= 85 -> cHot
+        single != null -> cGreen          // one chosen colour: only real overload turns red
+        v < 60 -> cGreen
+        else -> cOrange
+    }
     /** Temperature colour: orange as usual, red when it is really hot. */
     private fun tempColor(t: Float?) = if ((t ?: 0f) >= HOT_C) cHot else cOrange
     private val HOT_C = 80f
@@ -152,7 +196,8 @@ class PanelView(ctx: Context) : View(ctx) {
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val w: Float; val h: Float
         when (style) {
-            1 -> { w = dp(330f); h = dp(92f) }      // compact (horizontal)
+            1 -> { val (cw, ch) = compactSize(); w = cw; h = ch }   // compact (horizontal)
+            4 -> { w = barWidth(); h = dp(BAR_H) }                  // one-line bar
             2 -> { w = dp(360f); h = dp(150f) }     // gamer
             3 -> { w = dp(360f); h = dp(140f) }     // retro
             else -> { w = dp(340f); h = dp(300f) }  // full
@@ -161,8 +206,10 @@ class PanelView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
+        applyPalette()
         when (style) {
             1 -> drawCompact(c)
+            4 -> drawBar(c)
             2 -> drawGamer(c)
             3 -> drawRetro(c)
             else -> drawFull(c)
@@ -172,13 +219,15 @@ class PanelView(ctx: Context) : View(ctx) {
     // ---------- drawing utilities ----------
     private fun roundBg(c: Canvas, color: Int, radius: Float, strokeColor: Int? = null) {
         p.style = Paint.Style.FILL
-        p.color = (bgAlpha shl 24) or (color and 0xFFFFFF)
+        p.color = (bgAlpha shl 24) or (bg(color) and 0xFFFFFF)
         val r = RectF(0f, 0f, width.toFloat(), height.toFloat())
         c.drawRoundRect(r, radius, radius, p)
         if (strokeColor != null) {
+            // The border follows the chosen colour (the Diablo red always wins)
+            val stroke = if (strokeColor == cDiablo) cDiablo else single?.let { (it and 0xFFFFFF) or 0x66000000 } ?: strokeColor
             p.style = Paint.Style.STROKE
             p.strokeWidth = dp(1f)
-            p.color = strokeColor
+            p.color = stroke
             val inset = dp(0.5f)
             c.drawRoundRect(RectF(inset, inset, width - inset, height - inset), radius, radius, p)
         }
@@ -280,7 +329,7 @@ class PanelView(ctx: Context) : View(ctx) {
     private class Quad(val color: Int, val center: String, val sub: String, val label: String, val frac: Float)
 
     private fun card(c: Canvas, l: Float, t: Float, r: Float, b: Float) {
-        p.style = Paint.Style.FILL; p.color = 0x22FFFFFF
+        p.style = Paint.Style.FILL; p.color = cCard
         c.drawRoundRect(RectF(l, t, r, b), dp(10f), dp(10f), p)
     }
 
@@ -323,42 +372,136 @@ class PanelView(ctx: Context) : View(ctx) {
 
     private fun net(v: Float?) = when { v == null -> "—"; v >= 1024 -> "%.1f MB/s".format(v / 1024); else -> "%.0f KB/s".format(v) }
 
-    // ---------- Style 1: compact (single horizontal line) ----------
+    // ---------- Style 1: compact (columns with the chosen data) ----------
+    /** Columns of the compact style, in a fixed order, among the chosen data. */
+    private fun compactCols() = listOf("cpu", "gpu", "ram", "temp", "fps").filter { it in items }
+
+    /** Footer of the compact style (network and battery, if chosen). */
+    private fun compactFoot(d: QuickStats.Data?): String = listOfNotNull(
+        if ("net" in items) "↓ ${net(d?.netDownKbs)}    ↑ ${net(d?.netUpKbs)}" else null,
+        if ("batt" in items) batt(d)?.let { "BAT $it" } ?: "BAT —" else null,
+    ).joinToString("    ")
+
+    private fun compactSize(): Pair<Float, Float> {
+        val cols = compactCols().size
+        // Widest footer the values can produce, so the panel does not change size every second
+        val foot = listOfNotNull(
+            if ("net" in items) "↓ 999.9 MB/s    ↑ 999.9 MB/s" else null,
+            if ("batt" in items) "BAT 100% · 50°C" else null,
+        ).joinToString("    ")
+        val footW = if (foot.isEmpty()) 0f else textW(foot, 9.5f) + dp(28f)
+        val w = max(max(cols * dp(66f), footW), dp(140f))
+        val h = when {
+            cols == 0 -> dp(30f)
+            foot.isEmpty() -> dp(70f)
+            else -> dp(92f)
+        }
+        return w to h
+    }
+
     private fun drawCompact(c: Canvas) {
         roundBg(c, 0x0E1420, dp(14f), if (diablo) cDiablo else 0x553FA9FF)
         val d = data
-        val items = listOf(
-            Triple("CPU", pct(d?.cpu), load(d?.cpu)),
-            Triple("GPU", pct(d?.gpu), cPurple),
-            Triple("RAM", pct(d?.ram), load(d?.ram)),
-            Triple("TEMP", d?.cpuTemp?.let { "%.0f°".format(it) } ?: "—", tempColor(d?.cpuTemp)),
-            Triple("FPS", d?.fps?.toString() ?: "—", cGreenFps),
-        )
-        val colW = width / items.size.toFloat()
-        items.forEachIndexed { i, (label, value, color) ->
-            val cx = colW * i + colW / 2
-            text(c, label, cx, dp(22f), 10f, cSub, center = true)
-            text(c, value, cx, dp(44f), 16f, cText, bold = true, center = true)
-            // small activity bar under each value (except FPS, which has a mini graph)
-            if (i < 4) {
-                val frac = when (label) { "TEMP" -> (d?.cpuTemp ?: 0f) / 100f; else -> (value.filter { it.isDigit() }.toIntOrNull() ?: 0) / 100f }
-                p.style = Paint.Style.FILL; p.color = cTrack
-                c.drawRoundRect(RectF(cx - dp(22f), dp(56f), cx + dp(22f), dp(60f)), dp(2f), dp(2f), p)
-                p.color = color
-                c.drawRoundRect(RectF(cx - dp(22f), dp(56f), cx - dp(22f) + dp(44f) * frac.coerceIn(0f, 1f), dp(60f)), dp(2f), dp(2f), p)
-            } else {
-                spark(c, cx - dp(26f), dp(50f), cx + dp(26f), dp(64f), fpsHist, cGreenFps, maxV = fpsScale())
+        val cols = compactCols()
+        if (cols.isNotEmpty()) {
+            val colW = width / cols.size.toFloat()
+            cols.forEachIndexed { i, key ->
+                val cx = colW * i + colW / 2
+                val (label, value, color) = when (key) {
+                    "cpu" -> Triple("CPU", pct(d?.cpu), load(d?.cpu))
+                    "gpu" -> Triple("GPU", pct(d?.gpu), cPurple)
+                    "ram" -> Triple("RAM", pct(d?.ram), load(d?.ram))
+                    "temp" -> Triple("TEMP", d?.cpuTemp?.let { "%.0f°".format(it) } ?: "—", tempColor(d?.cpuTemp))
+                    else -> Triple("FPS", d?.fps?.toString() ?: "—", cGreenFps)
+                }
+                text(c, label, cx, dp(22f), 10f, cSub, center = true)
+                text(c, value, cx, dp(44f), 16f, cText, bold = true, center = true)
+                // small activity bar under each value (FPS gets a mini graph instead)
+                if (key != "fps") {
+                    val frac = when (key) {
+                        "temp" -> (d?.cpuTemp ?: 0f) / 100f
+                        "cpu" -> (d?.cpu ?: 0) / 100f
+                        "gpu" -> (d?.gpu ?: 0) / 100f
+                        else -> (d?.ram ?: 0) / 100f
+                    }
+                    p.style = Paint.Style.FILL; p.color = cTrack
+                    c.drawRoundRect(RectF(cx - dp(22f), dp(56f), cx + dp(22f), dp(60f)), dp(2f), dp(2f), p)
+                    p.color = color
+                    c.drawRoundRect(RectF(cx - dp(22f), dp(56f), cx - dp(22f) + dp(44f) * frac.coerceIn(0f, 1f), dp(60f)), dp(2f), dp(2f), p)
+                } else {
+                    spark(c, cx - dp(26f), dp(50f), cx + dp(26f), dp(64f), fpsHist, cGreenFps, maxV = fpsScale())
+                }
             }
         }
-        val foot = listOfNotNull("↓ ${net(d?.netDownKbs)}", "↑ ${net(d?.netUpKbs)}", batt(d)?.let { "BAT $it" }).joinToString("    ")
-        text(c, foot, width / 2f, dp(81f), 9.5f, cSub, center = true)
+        val foot = compactFoot(d)
+        if (foot.isNotEmpty()) text(c, foot, width / 2f, if (cols.isEmpty()) dp(19f) else dp(81f), 9.5f, cSub, center = true)
+    }
+
+    // ---------- Style 4: bar (one thin line with only the chosen data) ----------
+    private val BAR_H = 28f
+    /** Right end of the bar: tap to minimize, drag to resize. */
+    val barGrip get() = dp(26f)
+
+    /** One entry of the bar: label, value, its colour and the widest value it can show. */
+    private class BarItem(val label: String, val value: String, val color: Int, val widest: String)
+
+    private fun barItems(d: QuickStats.Data?): List<BarItem> = PanelLook.ITEMS.filter { it in items }.map { key ->
+        when (key) {
+            "cpu" -> BarItem("CPU", pct(d?.cpu), load(d?.cpu), "100%")
+            "gpu" -> BarItem("GPU", pct(d?.gpu), if ((d?.gpu ?: 0) >= 85) cHot else cPurple, "100%")
+            "ram" -> BarItem("RAM", pct(d?.ram), load(d?.ram), "100%")
+            "temp" -> BarItem("", d?.cpuTemp?.let { "%.0f°C".format(it) } ?: "—", tempColor(d?.cpuTemp), "100°C")
+            "fps" -> BarItem("FPS", d?.fps?.toString() ?: "—", cGreenFps, "144")
+            "net" -> BarItem("", "↓ ${net(d?.netDownKbs)}", cBlue, "↓ 999.9 MB/s")
+            else -> BarItem("BAT", d?.battLevel?.let { "$it%" } ?: "—", cGreen, "100%")
+        }
+    }
+
+    private val BAR_LABEL = 9.5f
+    private val BAR_VALUE = 12f
+    private val BAR_GAP = 12f
+
+    private fun barItemW(it: BarItem) =
+        (if (it.label.isEmpty()) 0f else textW(it.label, BAR_LABEL) + dp(4f)) + textW(it.widest, BAR_VALUE, bold = true)
+
+    private fun barWidth(): Float {
+        val list = barItems(data)
+        val content = list.sumOf { barItemW(it).toDouble() }.toFloat() + dp(BAR_GAP) * (list.size - 1).coerceAtLeast(0)
+        // logo dot and padding + items + minimize grip
+        return dp(32f) + content + barGrip
+    }
+
+    private fun drawBar(c: Canvas) {
+        roundBg(c, 0x0E1420, height / 2f, if (diablo) cDiablo else 0x553FA9FF)
+        val d = data
+        val mid = height / 2f
+        // Status dot on the left (tap it to change the style): accent when live, grey while
+        // connecting, red while Diablo Mode is on
+        p.style = Paint.Style.FILL
+        p.color = if (diablo) cDiablo else if (d == null) cSub else (single ?: cBlue)
+        c.drawCircle(dp(17f), mid, dp(4f), p)
+        var x = dp(32f)
+        val base = mid + dp(4f)
+        barItems(d).forEach { item ->
+            var tx = x
+            if (item.label.isNotEmpty()) {
+                text(c, item.label, tx, base, BAR_LABEL, cSub)
+                tx += textW(item.label, BAR_LABEL) + dp(4f)
+            }
+            text(c, item.value, tx, base, BAR_VALUE, if (d == null) cSub else item.color, bold = true)
+            x += barItemW(item) + dp(BAR_GAP)
+        }
+        // Minimize grip: a short line at the right end
+        val gx = width - barGrip / 2f - dp(3f)
+        p.style = Paint.Style.STROKE; p.strokeWidth = dp(1.6f); p.strokeCap = Paint.Cap.ROUND; p.color = cSub
+        c.drawLine(gx - dp(5f), mid, gx + dp(5f), mid, p)
     }
 
     // ---------- Style 2: gamer ----------
     private fun drawGamer(c: Canvas) {
         // frame with clipped corners and neon gradient
         val r = RectF(dp(2f), dp(2f), width - dp(2f), height - dp(2f))
-        p.style = Paint.Style.FILL; p.color = (bgAlpha shl 24) or 0x0A0A14
+        p.style = Paint.Style.FILL; p.color = (bgAlpha shl 24) or bg(0x0A0A14)
         val cut = dp(16f)
         val path = Path().apply {
             moveTo(r.left + cut, r.top); lineTo(r.right - cut, r.top); lineTo(r.right, r.top + cut)
@@ -398,11 +541,13 @@ class PanelView(ctx: Context) : View(ctx) {
 
     // ---------- Style 3: retro monochrome ----------
     private fun drawRetro(c: Canvas) {
-        p.style = Paint.Style.FILL; p.color = (bgAlpha shl 24) or 0x0A120A
+        p.style = Paint.Style.FILL; p.color = (bgAlpha shl 24) or bg(0x0A120A)
         c.drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), dp(6f), dp(6f), p)
-        p.style = Paint.Style.STROKE; p.strokeWidth = dp(1f); p.color = 0xFF2E7D32.toInt()
+        // Phosphor colour: green by default, or the chosen colour
+        val green = single ?: if (light) 0xFF15803D.toInt() else 0xFF4ADE80.toInt(); val d = data
+        val dim = (green and 0xFFFFFF) or 0x80000000.toInt()
+        p.style = Paint.Style.STROKE; p.strokeWidth = dp(1f); p.color = dim
         c.drawRoundRect(RectF(dp(1f), dp(1f), width - dp(1f), height - dp(1f)), dp(6f), dp(6f), p)
-        val green = 0xFF4ADE80.toInt(); val d = data
         val pad = dp(14f)
         text(c, "Monitor Root v$appVersion", pad, pad + dp(12f), 11f, green, bold = true, face = mono)
         status(c, width - pad - dp(36f), pad + dp(12f), green, face = mono)
@@ -417,8 +562,8 @@ class PanelView(ctx: Context) : View(ctx) {
         val bl = width * 0.42f; val br = width - pad; val bt = pad + dp(26f); val bb = height - dp(34f)
         val bars = cpuHist.toList().takeLast(26)
         // What the bars are: CPU over the last seconds, on a dim baseline
-        text(c, "CPU", br, bt - dp(2f), 8.5f, 0xFF2E7D32.toInt(), right = true, face = mono)
-        p.style = Paint.Style.FILL; p.color = 0xFF1B5E20.toInt()
+        text(c, "CPU", br, bt - dp(2f), 8.5f, dim, right = true, face = mono)
+        p.style = Paint.Style.FILL; p.color = (green and 0xFFFFFF) or 0x55000000
         c.drawRect(bl, bb, br, bb + dp(1f), p)
         if (bars.isNotEmpty()) {
             val bw = (br - bl) / bars.size
