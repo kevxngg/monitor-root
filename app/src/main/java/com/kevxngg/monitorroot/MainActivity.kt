@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.selected
@@ -393,8 +394,14 @@ fun Shell() {
 
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         val compact = maxWidth < 600.dp
-        // Phone on its side: the top bar folds away while scrolling so the content gets the screen
-        val short = maxHeight < SHORT_HEIGHT
+        // Phone on its side: the top bar folds away while scrolling so the content gets the screen.
+        // The keyboard doesn't count: on some phones it leaves less than SHORT_HEIGHT, and
+        // switching layout while typing rebuilt the search box and closed the keyboard at once.
+        val density = LocalDensity.current
+        val keyboard = with(density) {
+            (WindowInsets.ime.getBottom(this) - WindowInsets.navigationBars.getBottom(this)).coerceAtLeast(0).toDp()
+        }
+        val short = maxHeight + keyboard < SHORT_HEIGHT
         val chrome = rememberChromeCollapse()
         CompositionLocalProvider(LocalCompact provides compact, LocalShortHeight provides short) {
             if (win.mac) {

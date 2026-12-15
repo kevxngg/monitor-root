@@ -160,7 +160,7 @@ class UpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
                 .map { it.trim() }
                 .filter { it.startsWith("- ") }
                 .take(3)
-                .joinToString("\n") { "• " + it.drop(2) }
+                .joinToString("\n") { "• " + NotesMarkup.plain(it.drop(2)) }
             val n = NotificationCompat.Builder(ctx, CHANNEL)
                 .setSmallIcon(R.drawable.ic_fg)
                 .setContentTitle(tr("Hay una nueva versión"))
