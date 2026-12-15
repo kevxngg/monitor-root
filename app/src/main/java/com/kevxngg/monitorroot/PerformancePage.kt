@@ -587,7 +587,7 @@ private fun TempDetail(s: Snapshot, h: History) {
     val win = LocalWin.current
     val color = Res.TEMP.color(win)
     val b = s.batt
-    // Actual power in watts: + charging in, − draining out
+    // Actual power in watts: positive charging in, negative draining out
     val watts = if (b.voltageMv != null && b.currentMa != null) b.voltageMv * b.currentMa / 1_000_000f else null
     DetailHeader(tr("Batería"), b.health?.let { tr("Salud de la batería") + ": " + tr(it) } ?: "")
     BatteryHistoryCard(s.uptimeSec, color, b)
@@ -595,8 +595,9 @@ private fun TempDetail(s: Snapshot, h: History) {
         listOf(
             tr("Carga") to (b.level?.let { "$it%" } ?: "—"),
             tr("Estado") to (b.status?.let { tr(it) } ?: "—"),
-            tr("Potencia") to (watts?.let { (if (it > 0) "+" else "") + "%.1f W".format(it) } ?: "—"),
-            tr("Corriente") to (b.currentMa?.let { if (it > 0) "+$it mA" else "$it mA" } ?: "—"),
+            // Charging: the plain number; discharging: with the minus sign
+            tr("Potencia") to (watts?.let { "%.1f W".format(it) } ?: "—"),
+            tr("Corriente") to (b.currentMa?.let { "$it mA" } ?: "—"),
             tr("Voltaje") to (b.voltageMv?.let { "%.2f V".format(it / 1000f) } ?: "—"),
             tr("Temperatura") to (b.tempC?.let { "%.1f °C".format(it) } ?: "—"),
         ),

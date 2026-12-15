@@ -1,0 +1,326 @@
+package com.kevxngg.monitorroot
+
+import android.app.usage.NetworkStats
+import android.app.usage.NetworkStatsManager
+import android.content.Context
+import android.net.ConnectivityManager
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Calendar
+import kotlin.math.roundToLong
+
+/** One app (or system user) on the Network tab. */
+class NetRow(
+    val uid: Int,
+    val name: String,
+    val icon: ImageBitmap?,
+    val pkg: String?,
+    val downBps: Long,
+    val upBps: Long,
+    val wifiToday: Long,
+    val mobileToday: Long,
+    val conns: List<NetConns.Conn>,
+) {
+    val key get() = "uid:$uid"
+}
+
+/** Bytes per uid: received and sent, by Wi‑Fi and by mobile data. */
+private class Traffic(var wifiRx: Long = 0, var wifiTx: Long = 0, var mobRx: Long = 0, var mobTx: Long = 0) {
+    val rx get() = wifiRx + mobRx
+    val tx get() = wifiTx + mobTx
+}
+
+/**
+ * Reads the Network tab: today's bytes per app (Android's network statistics, which also give
+ * the live speed by comparing two readings) and the open connections (the kernel's socket tables).
+ */
+private class NetReader(private val ctx: Context) {
+    private var prev: Map<Int, Traffic> = emptyMap()
+    private var prevTime = 0L
+    private var dayStart = 0L
+    private var granted = false
+
+    private fun midnight(): Long = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    private fun query(map: HashMap<Int, Traffic>, type: Int, start: Long, end: Long) {
+        try {
+            val nsm = ctx.getSystemService(Context.NETWORK_STATS_SERVICE) as NetworkStatsManager
+            val stats = nsm.querySummary(type, null, start, end)
+            val b = NetworkStats.Bucket()
+            while (stats.hasNextBucket()) {
+                stats.getNextBucket(b)
+                val t = map.getOrPut(b.uid) { Traffic() }
+                @Suppress("DEPRECATION")
+                if (type == ConnectivityManager.TYPE_WIFI) { t.wifiRx += b.rxBytes; t.wifiTx += b.txBytes }
+                else { t.mobRx += b.rxBytes; t.mobTx += b.txBytes }
+            }
+            stats.close()
+        } catch (_: Exception) {
+        }
+    }
+
+    fun read(): List<NetRow> {
+        if (!granted) {
+            // The usage-stats permission lets Monitor read every app's network statistics
+            RootShell.run("appops set ${ctx.packageName} GET_USAGE_STATS allow")
+            granted = true
+        }
+        // --poll: Android collects the latest bytes now (otherwise it only does so every half hour)
+        val lines = RootShell.run("dumpsys netstats --poll >/dev/null 2>&1; " + NetConns.SCRIPT)
+        val conns = NetConns.parse(lines)
+        val now = System.currentTimeMillis()
+        val start = midnight()
+        val today = HashMap<Int, Traffic>()
+        @Suppress("DEPRECATION")
+        query(today, ConnectivityManager.TYPE_WIFI, start, now)
+        @Suppress("DEPRECATION")
+        query(today, ConnectivityManager.TYPE_MOBILE, start, now)
+
+        // Speed: bytes since the previous reading (not across midnight, when the totals start again)
+        val dt = if (prevTime > 0 && start == dayStart) (now - prevTime) / 1000f else 0f
+        val byUid = conns.groupBy { it.uid }
+        val uids = today.keys + byUid.keys
+        val rows = uids.mapNotNull { uid ->
+            if (uid == NetworkStats.Bucket.UID_REMOVED) return@mapNotNull null
+            val t = today[uid] ?: Traffic()
+            val p = prev[uid]
+            val down = if (dt > 0 && p != null) ((t.rx - p.rx) / dt).roundToLong().coerceAtLeast(0) else 0L
+            val up = if (dt > 0 && p != null) ((t.tx - p.tx) / dt).roundToLong().coerceAtLeast(0) else 0L
+            val c = byUid[uid].orEmpty()
+            if (t.rx + t.tx == 0L && c.isEmpty()) return@mapNotNull null
+            val (name, icon, pkg) = who(uid)
+            NetRow(uid, name, icon, pkg, down, up, t.wifiRx + t.wifiTx, t.mobRx + t.mobTx, c)
+        }
+        prev = today
+        prevTime = now
+        dayStart = start
+        return rows
+    }
+
+    /** Name, icon and package of a uid: the app, or a readable name for system users. */
+    private fun who(uid: Int): Triple<String, ImageBitmap?, String?> {
+        if (uid == NetworkStats.Bucket.UID_TETHERING) return Triple(tr("Compartir internet"), null, null)
+        val metas = Apps.packagesForUid(uid).mapNotNull { Apps.meta(it) }
+        val m = metas.firstOrNull { it.launchable } ?: metas.firstOrNull()
+        if (m != null) {
+            val more = if (metas.size > 1) " (+${metas.size - 1})" else ""
+            return Triple((if (Prefs.showPackageNames) m.pkg else m.label) + more, m.icon, m.pkg)
+        }
+        val name = when (uid % 100_000) {
+            0 -> "root"
+            1000 -> tr("Sistema Android")
+            else -> try {
+                Apps.pm()?.getNameForUid(uid)?.removePrefix("android.uid.")?.substringBefore(':')
+            } catch (_: Exception) {
+                null
+            } ?: "UID $uid"
+        }
+        return Triple(name, null, null)
+    }
+}
+
+private fun connStateText(s: NetConns.State): String = when (s) {
+    NetConns.State.ESTABLISHED -> tr("Establecida")
+    NetConns.State.CONNECTING -> tr("Conectando")
+    NetConns.State.LISTENING -> tr("Escuchando")
+    NetConns.State.CLOSING -> tr("Cerrando")
+    NetConns.State.OPEN -> tr("Abierta")
+}
+
+/** Text of a connection: protocol, the other end (or the local port it listens on) and its service. */
+private fun connText(c: NetConns.Conn): String {
+    val target = c.remote ?: c.local
+    val svc = NetConns.service(c.proto, if (c.remote != null) c.remotePort else c.localPort)
+    return "${c.proto}  $target" + (svc?.let { "  ·  $it" } ?: "")
+}
+
+/** Equal values keep a fixed order: by name, then by uid. */
+private val NET_TIE = compareBy<NetRow>({ it.name.lowercase() }, { it.uid })
+
+/** Speeds are compared as they are shown (KB/s without decimals). */
+private fun kbs(bps: Long): Long = (bps / 1024.0).roundToLong()
+
+fun sortNetRows(rows: List<NetRow>, id: String, asc: Boolean): List<NetRow> = LiveSort.sort(rows, asc, NET_TIE) { r ->
+    when (id) {
+        "down" -> kbs(r.downBps)
+        "up" -> kbs(r.upBps)
+        "wifi" -> r.wifiToday
+        "mobile" -> r.mobileToday
+        "conns" -> r.conns.size
+        else -> r.name.lowercase()
+    }
+}
+
+@Composable
+fun NetworkPage(query: String) {
+    val win = LocalWin.current
+    val ctx = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val reader = remember { NetReader(ctx.applicationContext) }
+    var data by remember { mutableStateOf<List<NetRow>?>(null) }
+    var sortId by remember { mutableStateOf("down") }
+    var asc by remember { mutableStateOf(false) }
+    var selKey by remember { mutableStateOf<String?>(null) }
+    var menuKey by remember { mutableStateOf<String?>(null) }
+    var expanded by remember { mutableStateOf(setOf<String>()) }
+    var showLocal by remember { mutableStateOf(false) }
+    val h = rememberScrollState()
+
+    // Only while this tab is on screen
+    RepeatWhileVisible(2000) {
+        data = withContext(Dispatchers.IO) { reader.read() }
+    }
+
+    val rows = remember(data, query, sortId, asc, showLocal) {
+        val l = (data ?: emptyList()).map { r ->
+            // Connections inside the phone (127.0.0.1, ::1) only on request
+            if (showLocal) r else NetRow(
+                r.uid, r.name, r.icon, r.pkg, r.downBps, r.upBps, r.wifiToday, r.mobileToday,
+                r.conns.filter { !NetConns.isLoopback(it.localIp) || (it.remote != null && !NetConns.isLoopback(it.remoteIp)) },
+            )
+        }.filter { r ->
+            (r.wifiToday + r.mobileToday > 0 || r.conns.isNotEmpty()) &&
+                (matches(query, r.name, r.pkg, r.uid.toString()) || r.conns.any { matches(query, it.remoteIp) })
+        }
+        sortNetRows(l, sortId, asc)
+    }
+    val totalDown = rows.sumOf { it.downBps }
+    val totalUp = rows.sumOf { it.upBps }
+    val maxWifi = rows.maxOfOrNull { it.wifiToday }?.coerceAtLeast(1L) ?: 1L
+    val maxMobile = rows.maxOfOrNull { it.mobileToday }?.coerceAtLeast(1L) ?: 1L
+
+    val cols = listOf(
+        Col("down", tr("Descarga"), 92.dp, formatRate(totalDown.toFloat())),
+        Col("up", tr("Subida"), 92.dp, formatRate(totalUp.toFloat())),
+        Col("wifi", tr("Wi‑Fi hoy"), 90.dp),
+        Col("mobile", tr("Datos hoy"), 90.dp),
+        Col("conns", tr("Conexiones"), 104.dp),
+    )
+
+    fun cells(r: NetRow) = listOf(
+        Cell(formatRate(r.downBps.toFloat()), heat = r.downBps / 2_097_152f),
+        Cell(formatRate(r.upBps.toFloat()), heat = r.upBps / 2_097_152f),
+        Cell(formatBytes(r.wifiToday), heat = r.wifiToday.toFloat() / maxWifi),
+        Cell(formatBytes(r.mobileToday), heat = r.mobileToday.toFloat() / maxMobile),
+        Cell(if (r.conns.isEmpty()) "" else r.conns.size.toString()),
+    )
+
+    fun appMenu(r: NetRow): List<MenuEntry> = buildList {
+        if (r.conns.isNotEmpty()) {
+            add(MenuEntry(if (r.key in expanded) tr("Contraer") else tr("Expandir")) {
+                expanded = if (r.key in expanded) expanded - r.key else expanded + r.key
+            })
+        }
+        r.pkg?.let { pkg -> add(MenuEntry(tr("Información de la app"), Icons.Outlined.Info) { openAppInfo(ctx, pkg) }) }
+        add(MenuEntry(tr("Buscar en línea"), Icons.Outlined.Search) { searchOnline(ctx, r.pkg ?: r.name) })
+    }
+
+    fun connMenu(c: NetConns.Conn): List<MenuEntry> = buildList {
+        val addr = c.remote ?: c.local
+        add(MenuEntry(tr("Copiar dirección"), Icons.Outlined.ContentCopy) {
+            clipboard.setText(AnnotatedString(addr))
+            Feedback.show(tr("Copiado"))
+        })
+        if (c.remote != null) add(MenuEntry(tr("Buscar en línea"), Icons.Outlined.Search) { searchOnline(ctx, c.remoteIp) })
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        PageHeader(tr("Red")) {
+            CmdMore(
+                listOf(
+                    MenuEntry(tr("Mostrar conexiones locales"), checked = showLocal) { showLocal = !showLocal },
+                    MenuEntry(tr("Expandir todo"), Icons.Outlined.UnfoldMore) {
+                        expanded = rows.filter { it.conns.isNotEmpty() }.map { it.key }.toSet()
+                    },
+                    MenuEntry(tr("Contraer todo"), Icons.Outlined.UnfoldLess) { expanded = emptySet() },
+                )
+            )
+        }
+        Text(
+            tr("Velocidad actual, datos usados hoy y conexiones abiertas de cada app."),
+            fontSize = 12.sp, color = win.sub, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
+        )
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val nameW = nameWidth(maxWidth, cols)
+            Column(Modifier.fillMaxSize()) {
+                TableHeader(tr("Nombre"), nameW, cols, h, sortId, asc) { id ->
+                    if (sortId == id) asc = !asc else {
+                        sortId = id; asc = id == "name"
+                    }
+                }
+                when {
+                    data == null -> EmptyText(tr("Leyendo la red…"))
+                    rows.isEmpty() && query.isNotBlank() -> NoMatchText(query)
+                    rows.isEmpty() -> EmptyText(tr("Ninguna app usó la red hoy."))
+                    // No item keys: with keys the list follows the top row when it moves (live sorting)
+                    else -> LazyColumn(Modifier.fillMaxSize()) {
+                        var rowIndex = 0
+                        rows.forEach { r ->
+                            val ri = rowIndex++
+                            item {
+                                TableRow(
+                                    nameW, cols, cells(r), h, row = ri,
+                                    selected = selKey == r.key,
+                                    onClick = { selKey = r.key },
+                                    onLongClick = { selKey = r.key; menuKey = r.key },
+                                    menu = { WinMenu(menuKey == r.key, { menuKey = null }, appMenu(r)) },
+                                ) {
+                                    val isOpen = r.key in expanded
+                                    Chevron(isOpen, r.conns.isNotEmpty()) {
+                                        expanded = if (isOpen) expanded - r.key else expanded + r.key
+                                    }
+                                    Spacer(Modifier.width(2.dp))
+                                    AppIcon(r.icon, r.name)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        r.name, fontSize = 13.sp, color = LocalRowText.current ?: win.text,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                            if (r.key in expanded && r.conns.isNotEmpty()) {
+                                val list = r.conns.sortedWith(compareBy({ it.state.ordinal }, { it.proto }, { it.remoteIp }, { it.remotePort }, { it.localPort }))
+                                itemsIndexed(list) { ci, c ->
+                                    val ck = "${r.key}|${c.proto}|${c.local}|${c.remote}"
+                                    TableRow(
+                                        nameW, cols,
+                                        listOf(Cell(""), Cell(""), Cell(""), Cell(""), Cell(connStateText(c.state))),
+                                        h, row = ci,
+                                        selected = selKey == ck,
+                                        onClick = { selKey = ck },
+                                        onLongClick = { selKey = ck; menuKey = ck },
+                                        menu = { WinMenu(menuKey == ck, { menuKey = null }, connMenu(c)) },
+                                    ) {
+                                        Spacer(Modifier.width(34.dp))
+                                        Text(
+                                            connText(c), fontSize = 12.5.sp, color = LocalRowText.current ?: win.text,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

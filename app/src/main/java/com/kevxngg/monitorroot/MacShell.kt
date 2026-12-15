@@ -68,6 +68,7 @@ fun MacShell(
                     Page.DETAILS -> DetailsPage(snap, query, focusPid, { onFocusPid(null) }, onRun)
                     Page.SERVICES -> ServicesPage(snap, query, onRun) { onFocusPid(it); onPage(Page.DETAILS) }
                     Page.GAMES -> GamesPage(onRun)
+                    Page.NETWORK -> NetworkPage(query)
                     Page.SETTINGS -> SettingsPage(onLatest)
                 }
             }

@@ -431,6 +431,7 @@ class OverlayService : Service() {
         Thread {
             val power = getSystemService(android.os.PowerManager::class.java)
             var screenWasOn = true
+            var fpsWasOn = false
             while (alive) {
                 // With the screen off nobody sees the panel: no readings, and SurfaceFlinger stops counting frames
                 if (power?.isInteractive == false) {
@@ -440,8 +441,12 @@ class OverlayService : Service() {
                     continue
                 }
                 screenWasOn = true
-                // FPS only while the panel is shown (the minimized bubble does not show them)
-                val d = try { if (RootShell.open()) QuickStats.read(fps = panel != null, ctx = applicationContext) else null } catch (_: Exception) { null }
+                // FPS only while the panel is shown and shows them (the bubble and the bar/compact
+                // styles without FPS skip that reading, the most expensive one)
+                val fps = panel != null && PanelLook.showsFps(Prefs.panelStyle, Prefs.panelItems)
+                if (fpsWasOn && !fps) try { QuickStats.stopTimeStats() } catch (_: Exception) {}
+                fpsWasOn = fps
+                val d = try { if (RootShell.open()) QuickStats.read(fps = fps, ctx = applicationContext) else null } catch (_: Exception) { null }
                 last = d
                 main.post {
                     bubble?.invalidate()  // the red ring follows the Diablo Mode state
@@ -520,6 +525,8 @@ class OverlayService : Service() {
         val slop = ViewConfiguration.get(this).scaledTouchSlop
         var startX = 0; var startY = 0; var touchX = 0f; var touchY = 0f
         var dragging = false; var resizing = false; var startScale = 1f
+        var lastTap = 0L
+        val doubleTap = ViewConfiguration.getDoubleTapTimeout().toLong()
         v.setOnTouchListener { view, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> {
@@ -565,7 +572,12 @@ class OverlayService : Service() {
                         val dens = resources.displayMetrics.density
                         val styleArea = if (v.style == PanelLook.STYLE_BAR) e.x < 32 * dens * v.scale
                             else e.x < 120 * dens && e.y < 40 * dens
-                        if (styleArea) nextStyle()
+                        if (styleArea) { nextStyle(); lastTap = 0L }
+                        else {
+                            // Double tap anywhere else = open Monitor
+                            val now = SystemClock.uptimeMillis()
+                            if (now - lastTap <= doubleTap) { lastTap = 0L; openApp() } else lastTap = now
+                        }
                     }
                     resizing = false
                     true
@@ -576,6 +588,17 @@ class OverlayService : Service() {
         manager.addView(v, params)
         panel = v
         v.post { clampToScreen() }
+    }
+
+    /** Brings Monitor to the front (allowed from here: the app can draw over other apps). */
+    private fun openApp() {
+        try {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+            )
+        } catch (_: Exception) {
+        }
     }
 
     private fun nextStyle() {

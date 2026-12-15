@@ -11,6 +11,15 @@ object PanelLook {
     /** Style names, in the order of Prefs.panelStyle. */
     const val STYLES = 5
     const val STYLE_BAR = 4
+    const val STYLE_COMPACT = 1
+
+    /**
+     * true if the panel shows the FPS. The compact and bar styles show only the chosen data;
+     * the others always show them. Measuring FPS is the panel's most expensive reading,
+     * so it is skipped when nobody sees it.
+     */
+    fun showsFps(style: Int, items: Set<String>): Boolean =
+        (style != STYLE_COMPACT && style != STYLE_BAR) || "fps" in items
 
     /** Colour presets: 0 = the original mix of colours, then one colour for everything. */
     private val ACCENTS: List<Pair<String, Long>> = listOf(
