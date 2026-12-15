@@ -1,6 +1,9 @@
-## Fixes
-- **Lists jumping when sorted by a live column.** In Processes and Details, sorting by CPU, memory or disk (for example Disk, largest first) made the list jump every second: rows with the same value (such as 0.0 MB/s) swapped places on every refresh, and the list scrolled after them. Now rows with the same value keep a fixed order (by name), values are compared as they are shown, and the list stays where you scrolled it. Reported by @user947551, thank you!
-- **Cut-off kernel thread names.** In Details, kernel threads showed only part of their name (for example "1:3-events]" instead of "[kworker/1:3-events]"). They now show their whole name.
+## New
+- **Network tab.** A new tab shows, for each app, its current download and upload speed, the data it used today over Wi‑Fi and mobile data, and its open connections. On the phone it is a simple list with no sideways scrolling, sorted by speed, today's data, connections or name. Tap an app to see each connection: protocol, address and port, the service (HTTPS, DNS, QUIC…) and its state (established, connecting, listening). Long-press a connection to copy its address or search it online. Connections inside the phone are hidden unless you turn on "Show local connections".
+- **Open Monitor from the floating monitor.** Double-tap the floating panel or bar to open the app. Thanks to Osval for the idea!
 
-## Thanks
-From now on, the release notes will credit the people who report bugs and problems. Thank you for helping make Monitor better!
+## Improvements
+- **Full battery history.** The battery chart now also uses Android's own battery history, so it covers the whole last 24 hours instead of only the hours Monitor was open.
+- **Battery thumbnail with real history.** In Performance, the small Battery chart now shows the shape of the last 24 hours, like the big chart, instead of a flat line from the last minute.
+- **Less battery use.** The floating monitor no longer measures FPS when they are not shown (bar and compact styles without FPS), which was its most expensive reading. The app reads every process only in the tabs that list them (Processes, Details, Services and Users); the other tabs refresh them every few seconds.
+- **Power and current without the plus sign.** In Battery, charging values are shown as plain numbers and discharging values keep the minus sign.

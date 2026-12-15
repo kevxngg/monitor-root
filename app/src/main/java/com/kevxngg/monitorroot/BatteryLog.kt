@@ -72,6 +72,67 @@ object BatteryLog {
         emptyList()
     }
 
+    /**
+     * Android's own battery history (batterystats), reduced on the phone to one line per change
+     * of level or state: "time,level,state,temperature". It covers the hours Monitor's own log
+     * misses (the app closed, the background alarm delayed by the system), so the chart is full.
+     * awk keeps the output small: the full history has tens of thousands of lines.
+     */
+    private const val SYSTEM_SCRIPT = "dumpsys batterystats -c --history 2>/dev/null | awk -F, '" +
+        "\$2==\"h\"{d=\$3;if(index(d,\":\")>0){if(index(d,\"TIME:\")>0){n=split(d,a,\":\");t=a[n]+0};next};" +
+        "t+=d;c=0;for(i=4;i<=NF;i++){k=substr(\$i,1,3);" +
+        "if(k==\"Bl=\"){l=substr(\$i,4);c=1}else if(k==\"Bs=\"){s=substr(\$i,4);c=1}else if(k==\"Bt=\"){b=substr(\$i,4)}};" +
+        "if(c&&t>1000000000000&&l!=\"\")print t\",\"l\",\"s\",\"b}'"
+
+    private const val SYSTEM_TTL_MS = 5 * 60_000L
+    @Volatile private var systemCache: List<Entry> = emptyList()
+    @Volatile private var systemAt = 0L
+
+    /** Lines of [SYSTEM_SCRIPT] -> entries. Charging = state "c" (charging) or "f" (full, still plugged in). */
+    fun parseSystem(lines: List<String>): List<Entry> = lines.mapNotNull { line ->
+        val p = line.trim().split(',')
+        if (p.size < 3) return@mapNotNull null
+        val time = p[0].toLongOrNull() ?: return@mapNotNull null
+        val level = p[1].toIntOrNull()?.takeIf { it in 0..100 } ?: return@mapNotNull null
+        val temp = p.getOrNull(3)?.toIntOrNull()?.div(10f) ?: Float.NaN
+        Entry(time, level, temp, p[2] == "c" || p[2] == "f")
+    }
+
+    /**
+     * Level over the last 24 hours in [points] evenly spaced steps (the level known at each
+     * moment), for small charts. Starts where the history starts, so a short history is drawn
+     * from the right like the other charts.
+     */
+    fun daySeries(entries: List<Entry>, now: Long, points: Int): List<Float> {
+        if (points < 2) return emptyList()
+        val e = entries.filter { it.time <= now }.sortedBy { it.time }
+        val start = now - 24 * 3600_000L
+        val out = ArrayList<Float>()
+        var j = 0
+        var last: Entry? = null
+        for (i in 0 until points) {
+            val t = start + (now - start) * i / (points - 1)
+            while (j < e.size && e[j].time <= t) { last = e[j]; j++ }
+            last?.let { out.add(it.level.toFloat()) }
+        }
+        return out
+    }
+
+    /** Monitor's own entries and Android's, in time order. */
+    fun merge(own: List<Entry>, system: List<Entry>): List<Entry> = (own + system).sortedBy { it.time }
+
+    /** [own] completed with Android's history (read with root or Shizuku, at most every 5 minutes). */
+    fun withSystem(own: List<Entry>): List<Entry> {
+        val now = android.os.SystemClock.elapsedRealtime()
+        // An empty answer (no access yet, command failed) is tried again a minute later, not in 5
+        val ttl = if (systemCache.isEmpty()) 60_000L else SYSTEM_TTL_MS
+        if (systemAt == 0L || now - systemAt > ttl) {
+            systemCache = try { if (RootShell.open()) parseSystem(RootShell.run(SYSTEM_SCRIPT)) else emptyList() } catch (_: Exception) { emptyList() }
+            systemAt = now
+        }
+        return merge(own, systemCache)
+    }
+
     /** One saved line, or null if it is damaged (a bad line no longer wipes the whole history). */
     fun parseLine(line: String): Entry? {
         val p = line.split(',')
@@ -142,7 +203,7 @@ fun BatteryHistoryCard(refreshKey: Long, color: Color, batt: BattInfo? = null) {
     val win = LocalWin.current
     val ctx = LocalContext.current
     val entries by produceState(initialValue = emptyList<BatteryLog.Entry>(), refreshKey / 60) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { BatteryLog.read(ctx) }
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { BatteryLog.withSystem(BatteryLog.read(ctx)) }
     }
     val now = System.currentTimeMillis()
     val day = entries.filter { now - it.time <= 24 * 3600_000L }
@@ -230,7 +291,7 @@ fun BatteryHistoryCard(refreshKey: Long, color: Color, batt: BattInfo? = null) {
             if (discharge == null && charge == null && instant != null) {
                 add((if (instant.charging) tr("Velocidad de carga") else tr("Velocidad de descarga")) to "≈ " + tr("%.1f %% por hora", instant.pctPerHour))
             }
-            day.maxByOrNull { it.tempC }?.let { add(tr("Temperatura máxima (24 h)") to "%.1f °C".format(it.tempC)) }
+            day.filter { !it.tempC.isNaN() }.maxByOrNull { it.tempC }?.let { add(tr("Temperatura máxima (24 h)") to "%.1f °C".format(it.tempC)) }
         }
         if (rows.isEmpty()) {
             Text(tr("Las estimaciones aparecen tras unos 15 minutos de uso."), fontSize = 12.sp, color = win.sub)

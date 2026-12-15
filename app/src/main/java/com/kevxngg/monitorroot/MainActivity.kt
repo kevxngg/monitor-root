@@ -55,15 +55,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-enum class Page(val title: String, val icon: ImageVector) {
-    PROCESSES("Procesos", Icons.Outlined.GridView),
+/** [procs]: the page lists processes, so every reading includes them (the rest read them every 5 s). */
+enum class Page(val title: String, val icon: ImageVector, val procs: Boolean = false) {
+    PROCESSES("Procesos", Icons.Outlined.GridView, procs = true),
     PERFORMANCE("Rendimiento", Icons.Outlined.MonitorHeart),
     HISTORY("Historial de aplicaciones", Icons.Outlined.History),
     STARTUP("Aplicaciones de arranque", Icons.Outlined.Speed),
-    USERS("Usuarios", Icons.Outlined.People),
-    DETAILS("Detalles", Icons.Outlined.FormatListBulleted),
-    SERVICES("Servicios", Icons.Outlined.Extension),
+    USERS("Usuarios", Icons.Outlined.People, procs = true),
+    DETAILS("Detalles", Icons.Outlined.FormatListBulleted, procs = true),
+    SERVICES("Servicios", Icons.Outlined.Extension, procs = true),
     GAMES("Juegos", Icons.Outlined.SportsEsports),
+    // Last before Settings: the saved start page is an index, so the earlier pages keep theirs
+    NETWORK("Red", Icons.Outlined.NetworkCheck),
     SETTINGS("Configuración", Icons.Outlined.Settings),
 }
 
@@ -359,10 +362,12 @@ fun Shell() {
                     delay(300)
                     continue
                 }
+                // Every process only where they are listed; elsewhere every 5 readings (counts, history)
+                val procs = page.procs || samples % 5 == 0
                 val s = withContext(Dispatchers.IO) {
-                    val r = reader.sample()
+                    val r = reader.sample(procs)
                     // Keeps efficiency mode on new processes of those apps
-                    if (Prefs.efficiency.isNotEmpty()) {
+                    if (procs && Prefs.efficiency.isNotEmpty()) {
                         val lagging = r.processes.filter { it.pkg != null && it.pkg in Prefs.efficiency && it.nice < 19 }
                         if (lagging.isNotEmpty() && !RootShell.viaShizuku) Actions.setNice(lagging, 19)
                     }
@@ -427,6 +432,7 @@ fun Shell() {
                                         focusPid = pid; page = Page.DETAILS
                                     }
                                     Page.GAMES -> GamesPage(onRun)
+                                    Page.NETWORK -> NetworkPage(query)
                                     Page.SETTINGS -> SettingsPage { latestInfo = it }
                                 }
                             }

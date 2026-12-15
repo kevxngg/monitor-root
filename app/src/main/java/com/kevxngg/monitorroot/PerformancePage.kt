@@ -33,7 +33,8 @@ private class SideData(val values: List<Float>, val max: Float, val line1: Strin
 
 private fun netScale(a: List<Float>, b: List<Float>) = niceScale((a + b).maxOrNull() ?: 0f)
 
-private fun sideData(r: Res, s: Snapshot, h: History): SideData = when (r) {
+/** [battDay]: battery level over the last 24 hours (the level barely moves in one minute). */
+private fun sideData(r: Res, s: Snapshot, h: History, battDay: List<Float>): SideData = when (r) {
     Res.CPU -> SideData(h["cpu"], 100f, "%.0f%%".format(s.cpuTotal), avgGhz(s))
     Res.MEM -> SideData(h["mem"], 100f, "${formatGb(s.mem.usedKb)} / ${formatGb(s.mem.totalKb)}", "%.0f%%".format(s.mem.usedPct))
     Res.DISK -> s.disk?.takeIf { !it.ioAvailable }?.let { d ->
@@ -53,7 +54,7 @@ private fun sideData(r: Res, s: Snapshot, h: History): SideData = when (r) {
         (s.gpu.load?.let { "$it%" } ?: "—") + (s.gpu.tempC?.let { " (%.0f °C)".format(it) } ?: ""),
     )
     Res.TEMP -> SideData(
-        h["batt"], 100f, s.batt.level?.let { "$it %" } ?: "—",
+        battDay.takeIf { it.size >= 2 } ?: h["batt"], 100f, s.batt.level?.let { "$it %" } ?: "—",
         listOfNotNull(s.batt.status?.let { tr(it) }, s.batt.tempC?.let { "%.0f °C".format(it) }).joinToString("  "),
     )
 }
@@ -64,6 +65,13 @@ fun PerformancePage(s: Snapshot, h: History, onRun: () -> Unit) {
     val clipboard = LocalClipboardManager.current
     var res by remember { mutableStateOf(Res.CPU) }
     var logical by remember { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // The battery thumbnail shows the last 24 hours, like its big chart (refreshed every minute)
+    val battDay by produceState(initialValue = emptyList<Float>(), s.uptimeSec / 60) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            BatteryLog.daySeries(BatteryLog.withSystem(BatteryLog.read(ctx)), System.currentTimeMillis(), HISTORY)
+        }
+    }
 
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("Rendimiento")) {
@@ -102,7 +110,7 @@ fun PerformancePage(s: Snapshot, h: History, onRun: () -> Unit) {
                         Modifier.width(230.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(6.dp),
                         verticalArrangement = Arrangement.spacedBy(STRIP_GAP),
                     ) {
-                        Res.entries.forEach { r -> SideItem(r, r == res, sideData(r, s, h), Modifier.fillMaxWidth()) { res = r } }
+                        Res.entries.forEach { r -> SideItem(r, r == res, sideData(r, s, h, battDay), Modifier.fillMaxWidth()) { res = r } }
                     }
                     Box(Modifier.weight(1f).fillMaxHeight()) { detail() }
                 }
@@ -124,7 +132,7 @@ fun PerformancePage(s: Snapshot, h: History, onRun: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(STRIP_GAP),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Res.entries.forEach { r -> SideItem(r, r == res, sideData(r, s, h), Modifier.width(STRIP_ITEM)) { res = r } }
+                        Res.entries.forEach { r -> SideItem(r, r == res, sideData(r, s, h, battDay), Modifier.width(STRIP_ITEM)) { res = r } }
                     }
                     Box(Modifier.fillMaxWidth().height(1.dp).background(win.divider))
                     Box(Modifier.weight(1f)) { detail() }
@@ -587,7 +595,7 @@ private fun TempDetail(s: Snapshot, h: History) {
     val win = LocalWin.current
     val color = Res.TEMP.color(win)
     val b = s.batt
-    // Actual power in watts: + charging in, − draining out
+    // Actual power in watts: positive charging in, negative draining out
     val watts = if (b.voltageMv != null && b.currentMa != null) b.voltageMv * b.currentMa / 1_000_000f else null
     DetailHeader(tr("Batería"), b.health?.let { tr("Salud de la batería") + ": " + tr(it) } ?: "")
     BatteryHistoryCard(s.uptimeSec, color, b)
@@ -595,8 +603,9 @@ private fun TempDetail(s: Snapshot, h: History) {
         listOf(
             tr("Carga") to (b.level?.let { "$it%" } ?: "—"),
             tr("Estado") to (b.status?.let { tr(it) } ?: "—"),
-            tr("Potencia") to (watts?.let { (if (it > 0) "+" else "") + "%.1f W".format(it) } ?: "—"),
-            tr("Corriente") to (b.currentMa?.let { if (it > 0) "+$it mA" else "$it mA" } ?: "—"),
+            // Charging: the plain number; discharging: with the minus sign
+            tr("Potencia") to (watts?.let { "%.1f W".format(it) } ?: "—"),
+            tr("Corriente") to (b.currentMa?.let { "$it mA" } ?: "—"),
             tr("Voltaje") to (b.voltageMv?.let { "%.2f V".format(it / 1000f) } ?: "—"),
             tr("Temperatura") to (b.tempC?.let { "%.1f °C".format(it) } ?: "—"),
         ),

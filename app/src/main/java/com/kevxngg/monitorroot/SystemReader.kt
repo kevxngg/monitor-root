@@ -215,13 +215,17 @@ private val SYS_FILES = listOf(
     "/sys/class/misc/mali0/device/gpuinfo",
 )
 
+// Every process: the most expensive part of a reading (hundreds of files and a ps).
+private val PROC_SCRIPT = """
+    echo @@PSTAT; cat /proc/[0-9]*/stat
+    echo @@PS; ps -A -o PID,USER,RSS,NAME
+    echo @@IO; grep -H -e '^read_bytes' -e '^write_bytes' /proc/[0-9]*/io
+""".trimIndent()
+
 // A single root shell call per update.
 private val SCRIPT = """
     echo @@STAT; grep '^cpu' /proc/stat
     echo @@UP; cat /proc/uptime
-    echo @@PSTAT; cat /proc/[0-9]*/stat
-    echo @@PS; ps -A -o PID,USER,RSS,NAME
-    echo @@IO; grep -H -e '^read_bytes' -e '^write_bytes' /proc/[0-9]*/io
     echo @@MEM; cat /proc/meminfo
     echo @@DISK; cat /proc/diskstats
     echo @@FILE; cat /proc/sys/fs/file-nr
@@ -247,6 +251,12 @@ class SystemReader(context: Context) {
 
     private var prevCpu = HashMap<String, Pair<Long, Long>>()
     private var prevProc = HashMap<Int, Long>()
+    // Total CPU ticks and time of the last process reading: processes are not read on every
+    // update, so their CPU and disk use is measured over the time since that reading
+    private var prevProcCpuTotal = 0L
+    private var prevProcTime = 0L
+    private var lastProcs: List<ProcInfo> = emptyList()
+    private var lastThreads = 0
     private var prevIo = HashMap<Int, Long>()
     private var prevNet = HashMap<String, Pair<Long, Long>>()
     private var prevDisk: DiskPrev? = null
@@ -277,7 +287,11 @@ class SystemReader(context: Context) {
         return sec
     }
 
-    fun sample(): Snapshot {
+    /**
+     * [procs] = false skips reading every process (only the Processes, Details, Services and
+     * Users tabs list them): the previous list is kept, which saves most of the work.
+     */
+    fun sample(procs: Boolean = true): Snapshot {
         if (counter % 5 == 0) {
             val slow = sections(RootShell.run(SLOW_SCRIPT))
             ssid = slow["SSID"]?.firstNotNullOfOrNull {
@@ -298,15 +312,14 @@ class SystemReader(context: Context) {
         }
         counter++
 
-        val sec = sections(RootShell.run(SCRIPT))
+        val sec = sections(RootShell.run(if (procs) PROC_SCRIPT + "\n" + SCRIPT else SCRIPT))
         val now = SystemClock.elapsedRealtime()
         val dt = if (prevTime > 0) (now - prevTime) / 1000f else 0f
         prevTime = now
 
         // ---- CPU (total and per core) ----
         var cpuTotal = 0f
-        var dTotalAll = 0L
-        val hadPrev = prevCpu.containsKey("cpu")
+        var cpuTicksNow = 0L
         val coreUsage = HashMap<Int, Float>()
         val newCpu = HashMap<String, Pair<Long, Long>>()
         sec["STAT"]?.forEach { l ->
@@ -323,12 +336,12 @@ class SystemReader(context: Context) {
                 val pct = if (dT > 0) ((dT - dI) * 100f / dT).coerceIn(0f, 100f) else 0f
                 if (key == "cpu") {
                     cpuTotal = pct
-                    dTotalAll = dT
                 } else {
                     key.removePrefix("cpu").toIntOrNull()?.let { coreUsage[it] = pct }
                 }
             }
             newCpu[key] = total to idle
+            if (key == "cpu") cpuTicksNow = total
         }
         prevCpu = newCpu
 
@@ -356,8 +369,10 @@ class SystemReader(context: Context) {
             }
         }
         val newProc = HashMap<Int, Long>()
-        val procs = ArrayList<ProcInfo>()
+        val procList = ArrayList<ProcInfo>()
         var threadsTotal = 0
+        val procTicks = if (prevProcCpuTotal > 0) cpuTicksNow - prevProcCpuTotal else 0L
+        val procDt = if (prevProcTime > 0) (now - prevProcTime) / 1000f else 0f
         sec["PSTAT"]?.forEach { l ->
             val open = l.indexOf('(')
             val close = l.lastIndexOf(')')
@@ -371,17 +386,17 @@ class SystemReader(context: Context) {
             threadsTotal += threads
             newProc[pid] = ticks
             val prev = prevProc[pid]
-            val cpu = if (hadPrev && prev != null && dTotalAll > 0) (ticks - prev) * 100f / dTotalAll else 0f
+            val cpu = if (prev != null && procTicks > 0) (ticks - prev) * 100f / procTicks else 0f
             val io = ioNow[pid]
             val pio = prevIo[pid]
-            val diskBps = if (io != null && pio != null && dt > 0) ((io - pio) / dt).toLong().coerceAtLeast(0) else 0L
+            val diskBps = if (io != null && pio != null && procDt > 0) ((io - pio) / procDt).toLong().coerceAtLeast(0) else 0L
             val (user, rawName) = names[pid] ?: ("?" to comm)
             // The app is found from the process's user (its uid); the name is only the fallback,
             // because many apps run processes whose name is not their package
             val byUid = ProcessMapping.uidOf(user)?.let { ProcessMapping.pick(rawName, Apps.packagesForUid(it)) }
             val pkgCandidate = byUid ?: rawName.substringBefore(':')
             val meta = if (pkgCandidate.contains('.') && !pkgCandidate.startsWith("/")) Apps.meta(pkgCandidate) else null
-            procs.add(
+            procList.add(
                 ProcInfo(
                     pid = pid,
                     ppid = f.long(1).toInt(),
@@ -408,8 +423,14 @@ class SystemReader(context: Context) {
                 )
             )
         }
-        prevProc = newProc
-        prevIo = ioNow
+        if (procs) {
+            prevProc = newProc
+            prevIo = ioNow
+            prevProcCpuTotal = cpuTicksNow
+            prevProcTime = now
+            lastProcs = procList
+            lastThreads = threadsTotal
+        }
 
         // ---- /sys files (path -> value) ----
         val sys = LinkedHashMap<String, String>()
@@ -723,7 +744,7 @@ class SystemReader(context: Context) {
             cpuTotal = cpuTotal,
             cores = cores,
             governor = sys["/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"],
-            threads = threadsTotal,
+            threads = lastThreads,
             handles = sec["FILE"]?.firstOrNull()?.trim()?.split(WS)?.long(0) ?: 0L,
             uptimeSec = uptime,
             mem = mem,
@@ -736,7 +757,7 @@ class SystemReader(context: Context) {
             wifi = wifi,
             mobile = mobile,
             mobileIfaces = mobileNames,
-            processes = procs,
+            processes = lastProcs,
             loadAvg = sys["/proc/loadavg"]?.split(WS)?.take(3)?.takeIf { it.size == 3 }?.joinToString("  "),
             operator = operator,
             netType = netType,
