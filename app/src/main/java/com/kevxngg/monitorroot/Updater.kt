@@ -18,7 +18,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.pm.PackageInfoCompat
@@ -441,17 +445,44 @@ fun ReleaseNotes(notes: String) {
             val t = raw.trim()
             when {
                 t.startsWith("#") -> Text(
-                    t.trimStart('#').trim(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = win.text,
+                    NotesMarkup.plain(t.trimStart('#').trim()), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = win.text,
                     modifier = Modifier.padding(top = 6.dp),
                 )
                 t.startsWith("- ") || t.startsWith("* ") -> Row {
                     Text("•", fontSize = 13.sp, color = win.accent, modifier = Modifier.width(14.dp))
-                    Text(t.drop(2), fontSize = 13.sp, color = win.text)
+                    Text(notesLine(t.drop(2)), fontSize = 13.sp, color = win.text)
                 }
-                t.isNotEmpty() -> Text(t, fontSize = 13.sp, color = win.text)
+                t.isNotEmpty() -> Text(notesLine(t), fontSize = 13.sp, color = win.text)
             }
         }
     }
+}
+
+/** One line of the changelog with its **bold** parts in bold. */
+private fun notesLine(line: String): AnnotatedString = buildAnnotatedString {
+    NotesMarkup.parse(line).forEach { (text, bold) ->
+        if (bold) withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(text) } else append(text)
+    }
+}
+
+/**
+ * The little Markdown the release notes use inside a line: **bold**, `code` and [text](link).
+ * Kept free of Compose so it can be unit tested.
+ */
+object NotesMarkup {
+    private val LINK = Regex("""\[([^\]]+)]\([^)]*\)""")
+
+    /** Pieces of [line] in order, each with whether it is bold. Markers are removed. */
+    fun parse(line: String): List<Pair<String, Boolean>> {
+        val clean = LINK.replace(line) { it.groupValues[1] }.replace("`", "")
+        val parts = clean.split("**")
+        // An odd number of "**" leaves the last one unpaired: keep it as written
+        val paired = if (parts.size % 2 == 1) parts else parts.dropLast(2) + (parts[parts.size - 2] + "**" + parts.last())
+        return paired.mapIndexedNotNull { i, s -> if (s.isEmpty()) null else s to (i % 2 == 1) }
+    }
+
+    /** [line] as plain text, for places that can't show bold (notifications). */
+    fun plain(line: String): String = parse(line).joinToString("") { it.first }
 }
 
 /**
