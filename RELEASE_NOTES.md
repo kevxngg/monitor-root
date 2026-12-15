@@ -1,5 +1,5 @@
 ## New
-- **Network tab.** A new tab shows, for each app, its current download and upload speed, the data it used today over Wi‑Fi and mobile data, and its open connections. Expand an app to see each connection: protocol, address and port, the service (HTTPS, DNS, QUIC…) and its state (established, connecting, listening). Long-press a connection to copy its address or search it online. Connections inside the phone are hidden unless you turn on "Show local connections".
+- **Network tab.** A new tab shows, for each app, its current download and upload speed, the data it used today over Wi‑Fi and mobile data, and its open connections. On the phone it is a simple list with no sideways scrolling, sorted by speed, today's data, connections or name. Tap an app to see each connection: protocol, address and port, the service (HTTPS, DNS, QUIC…) and its state (established, connecting, listening). Long-press a connection to copy its address or search it online. Connections inside the phone are hidden unless you turn on "Show local connections".
 - **Open Monitor from the floating monitor.** Double-tap the floating panel or bar to open the app. Thanks to Osval for the idea!
 
 ## Improvements

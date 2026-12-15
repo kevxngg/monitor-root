@@ -158,10 +158,9 @@ private class NetReader(private val ctx: Context) {
         if (uid == NetworkStats.Bucket.UID_TETHERING) return Triple(tr("Compartir internet"), null, null)
         val metas = Apps.packagesForUid(uid).mapNotNull { Apps.meta(it) }
         val m = metas.firstOrNull { it.launchable } ?: metas.firstOrNull()
-        if (m != null) {
-            val more = if (metas.size > 1) " (+${metas.size - 1})" else ""
-            return Triple((if (Prefs.showPackageNames) m.pkg else m.label) + more, m.icon, m.pkg)
-        }
+        // The system uid (1000) is shared by dozens of system packages: it is shown as the system
+        if (uid % 100_000 == 1000) return Triple(tr("Sistema Android"), m?.icon, null)
+        if (m != null) return Triple(if (Prefs.showPackageNames) m.pkg else m.label, m.icon, m.pkg)
         val name = when (uid % 100_000) {
             0 -> "root"
             1000 -> tr("Sistema Android")
@@ -306,7 +305,7 @@ private fun NetListRow(
                     .fillMaxWidth()
                     .background(if (selected) win.select else Color.Transparent)
                     .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                    .padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = 4.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Chevron(expanded, r.conns.isNotEmpty(), onToggle)
