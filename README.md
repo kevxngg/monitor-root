@@ -8,9 +8,19 @@ Source code is available under the [MIT license](LICENSE). Copyright (c) 2026 ke
 
 **[Download the latest version (APK)](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/) · [All releases](https://github.com/kevxngg/monitor-root/releases)
 
+## What's new in 4.4
+
+| | |
+|---|---|
+| **New** | **Network tab:** live download and upload speed per app, the data each app used today over Wi‑Fi and mobile data, and its open connections (address, service and state). |
+| **New** | **Double-tap the floating monitor** to open Monitor. Thanks to Osval for the idea! |
+| **Improved** | **Full battery history:** the chart now uses Android's own history, so it covers the whole last 24 hours. |
+| **Improved** | **Less battery use:** the floating monitor skips FPS when it doesn't show them, and processes are read only in the tabs that list them. |
+| **Improved** | Power and current show plain numbers while charging and keep the minus sign while discharging. |
+
 ## Screenshots
 
-All screenshots were taken on a Redmi Note 14 Pro 4G (MediaTek Helio G99) with root.
+All screenshots were taken on a real phone with root.
 
 ### Windows 11 style (Task Manager)
 
@@ -32,6 +42,9 @@ All screenshots were taken on a Redmi Note 14 Pro 4G (MediaTek Helio G99) with r
     <td align="center"><img src="docs/img/screens/details.jpg" width="200" alt="Details"><br><sub>Details</sub></td>
     <td align="center"><img src="docs/img/screens/services.jpg" width="200" alt="Services"><br><sub>Services</sub></td>
     <td align="center"><img src="docs/img/screens/settings.jpg" width="200" alt="Settings"><br><sub>Settings</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/screens/network.jpg" width="200" alt="Network"><br><sub>Network</sub></td>
   </tr>
 </table>
 
@@ -71,6 +84,14 @@ All screenshots were taken on a Redmi Note 14 Pro 4G (MediaTek Helio G99) with r
 - GPU: real chip model, utilization, frequency, temperature, driver and Vulkan version, memory in use, and the screen resolution and refresh rate (Adreno, Mali and others).
 - Battery: charge, power, current, voltage, temperature, status and health; real and design capacity, remaining charge in mAh, charge cycles, technology and charge type; plus every temperature sensor.
 
+### Network
+- Live download and upload speed for each app, with the total for the whole phone.
+- Data used today by each app over Wi‑Fi and over mobile data.
+- Open connections per app: address and port, protocol, service (HTTPS, DNS, QUIC…) and state (established, connecting, listening).
+- Long-press a connection to copy its address or search it online. Connections inside the phone are hidden unless you turn on **Show local connections**.
+- On phones it is a simple list with no sideways scrolling, sorted by speed, today's data, connections or name.
+- Light on the battery: speeds come from the kernel's live counters, without making Android write its statistics to storage.
+
 ### More sections
 - **App history:** usage time, CPU time, and Wi‑Fi and mobile data per app.
 - **Startup apps:** apps that start with the phone, with an option to disable them.
@@ -80,10 +101,10 @@ All screenshots were taken on a Redmi Note 14 Pro 4G (MediaTek Helio G99) with r
 - **Run new task:** open an app by name or run a command, with or without root.
 
 ### Tools
-- **Floating monitor:** a panel on top of any app with CPU, GPU, RAM and temperature gauges, graphs, network, storage and FPS. Four designs (full, compact, gamer and retro), resizable by dragging its corner, adjustable transparency, and it minimizes to a bubble with the app logo that sticks to the screen edge.
+- **Floating monitor:** a panel on top of any app with CPU, GPU, RAM and temperature gauges, graphs, network, storage and FPS. Five designs (full, compact, gamer, retro and bar), with the data, colors and background you choose, resizable by dragging its corner, adjustable transparency, and it minimizes to a bubble with the app logo that sticks to the screen edge. **Double-tap it to open Monitor.**
 - **Quick Settings button** to turn the floating monitor on or off.
 - **Home screen widget** with CPU, RAM, CPU temperature and battery.
-- **Battery history** for the last 24 hours, with estimated time remaining and charge and discharge rates (% per hour), shown from the first moment.
+- **Battery history** for the whole last 24 hours (it also uses Android's own battery history), with estimated time remaining and charge and discharge rates (% per hour), shown from the first moment.
 - **Power mode** like Windows 11 (best power efficiency, balanced or best performance), which switches the CPU governor with root.
 - **Advanced CPU and GPU settings:** governor and maximum frequency per CPU cluster, and GPU control on any processor (Qualcomm, MediaTek, Exynos, Tensor, Unisoc).
 
@@ -124,6 +145,7 @@ All screenshots were taken on a Redmi Note 14 Pro 4G (MediaTek Helio G99) with r
 
 - **Root or Shizuku:** used to read system processes and sensors, and for the actions you choose (ending processes, changing priorities, installing updates).
 - **Internet:** only used to check this GitHub repository for a new version.
+- **Network statistics:** the Network tab reads them on your phone with root or Shizuku; nothing is sent anywhere.
 - **Usage statistics:** for app history. The data stays on your phone.
 - The app has no ads and doesn't send your data to any server.
 

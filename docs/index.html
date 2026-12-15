@@ -11,7 +11,7 @@
 <link rel="alternate" hreflang="en" href="https://kevxngg.github.io/monitor-root/">
 <link rel="alternate" hreflang="es" href="https://kevxngg.github.io/monitor-root/es/">
 <link rel="alternate" hreflang="x-default" href="https://kevxngg.github.io/monitor-root/">
-<meta name="theme-color" content="#117DBB">
+<meta name="theme-color" content="#121416">
 <script>
 // Si el navegador está en español (o ya elegiste español antes), abre la versión en español.
 (function () {
@@ -44,371 +44,17 @@
   "author": { "@type": "Person", "name": "kevxngg", "url": "https://github.com/kevxngg" }
 }
 </script>
-<style>
-:root {
-  --mica: #EEF2F7;
-  --surface: #FFFFFF;
-  --panel: #F9F9F9;
-  --text: #1B1B1B;
-  --sub: #5F6368;
-  --line: #E1E4E8;
-  --accent: #005FB8;
-  --accent-text: #FFFFFF;
-  --hover: #E8EBEF;
-  --cpu: #0E7DB6;
-  --mem: #5B48C2;
-  --disk: #3F8F0E;
-  --wifi: #B4387F;
-  --gpu: #7B3FB8;
-  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
-  --display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif;
-  color-scheme: light;
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --mica: #1C1C1C;
-    --surface: #2B2B2B;
-    --panel: #272727;
-    --text: #FFFFFF;
-    --sub: #A8A8A8;
-    --line: #3A3A3A;
-    --accent: #60CDFF;
-    --accent-text: #00243A;
-    --hover: #333333;
-    --cpu: #3FB8CC;
-    --mem: #8C8FF0;
-    --disk: #6CCB5F;
-    --wifi: #E37AC4;
-    --gpu: #B58CF0;
-    color-scheme: dark;
-  }
-}
-*, *::before, *::after { box-sizing: inherit; }
-html { scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
-body {
-  margin: 0;
-  background: var(--mica);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: 16px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-}
-a { color: var(--accent); }
-a:focus-visible, button:focus-visible, summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-img, svg { max-width: 100%; }
-
-/* ---------- Barra de título ---------- */
-.titlebar {
-  position: sticky;
-  top: env(safe-area-inset-top, 0px);
-  z-index: 10;
-  background: var(--mica);
-  border-bottom: 1px solid var(--line);
-}
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  height: env(safe-area-inset-top, 0px);
-  z-index: 11;
-  background: var(--mica);
-}
-.titlebar-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-  height: 56px;
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--text);
-  text-decoration: none;
-  font-size: 14px;
-}
-.logo {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: #117DBB;
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-.logo svg { width: 64%; height: 64%; fill: #fff; }
-.titlebar nav { margin-left: auto; display: flex; gap: 4px; }
-.titlebar nav a {
-  color: var(--text);
-  text-decoration: none;
-  font-size: 14px;
-  padding: 6px 12px;
-  border-radius: 4px;
-}
-.titlebar nav a:hover { background: var(--hover); }
-@media (max-width: 560px) {
-  .titlebar nav a.optional { display: none; }
-}
-
-/* ---------- Hero ---------- */
-main { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 48px;
-  align-items: center;
-  padding: 64px 0 72px;
-}
-.hero h1 {
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: clamp(40px, 6vw, 64px);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  margin: 0 0 12px;
-}
-.hero .lede {
-  font-size: 20px;
-  line-height: 1.4;
-  margin: 0 0 16px;
-  max-width: 30ch;
-}
-.hero p.desc { color: var(--sub); margin: 0 0 28px; max-width: 46ch; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font: inherit;
-  font-size: 15px;
-  padding: 10px 18px;
-  border-radius: 4px;
-  text-decoration: none;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-}
-.btn:hover { background: var(--hover); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-.btn.primary:hover { filter: brightness(1.08); }
-.btn svg { width: 18px; height: 18px; fill: currentColor; }
-.version { margin-top: 14px; font-size: 13px; color: var(--sub); min-height: 1.4em; }
-
-/* ---------- Ventana de rendimiento (ilustración en vivo) ---------- */
-.window {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: 0 24px 60px -24px rgba(0, 40, 80, 0.35);
-  overflow: hidden;
-}
-.window-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  font-size: 12px;
-  color: var(--sub);
-  background: var(--mica);
-  border-bottom: 1px solid var(--line);
-}
-.window-bar .logo { width: 16px; height: 16px; border-radius: 4px; }
-.window-body { display: grid; grid-template-columns: 170px 1fr; min-height: 300px; }
-.side { padding: 8px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
-.res {
-  display: grid;
-  grid-template-columns: 52px 1fr;
-  gap: 10px;
-  align-items: center;
-  padding: 6px;
-  border-radius: 4px;
-  position: relative;
-}
-.res.on { background: var(--hover); }
-.res.on::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 3px;
-  height: 16px;
-  margin-top: -8px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-.res canvas { width: 52px; height: 34px; display: block; }
-.res b { display: block; font-weight: 400; font-size: 13px; }
-.res span { display: block; font-size: 11px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.detail { padding: 14px 16px 16px; min-width: 0; }
-.detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.detail-head strong { font-family: var(--display); font-size: 26px; font-weight: 600; }
-.detail-head span { font-size: 12px; color: var(--sub); text-align: right; }
-.axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); margin: 8px 0 3px; }
-#big { width: 100%; height: 170px; display: block; }
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-.stats div { font-size: 11px; color: var(--sub); }
-.stats div b { display: block; font-size: 19px; font-weight: 400; color: var(--text); }
-@media (max-width: 880px) {
-  .hero { grid-template-columns: 1fr; gap: 36px; padding: 40px 0 56px; }
-}
-@media (max-width: 520px) {
-  .window-body { grid-template-columns: 1fr; }
-  .side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
-  .res { min-width: 150px; }
-}
-
-/* ---------- Secciones ---------- */
-section { padding: 56px 0; border-top: 1px solid var(--line); }
-h2 {
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: clamp(26px, 3.4vw, 34px);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  margin: 0 0 8px;
-}
-.section-intro { color: var(--sub); margin: 0 0 28px; max-width: 62ch; }
-
-/* Lista estilo "Configuración" de Windows 11 */
-.settings-list {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.setting {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  gap: 16px;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--line);
-}
-.setting:nth-child(odd) { border-right: 1px solid var(--line); }
-.setting:nth-last-child(-n+2) { border-bottom: 0; }
-.setting svg { width: 22px; height: 22px; fill: var(--accent); margin-top: 2px; }
-.setting h3 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
-.setting p { margin: 0; color: var(--sub); font-size: 14px; }
-@media (max-width: 720px) {
-  .settings-list { grid-template-columns: 1fr; }
-  .setting:nth-child(odd) { border-right: 0; }
-  .setting:nth-last-child(2) { border-bottom: 1px solid var(--line); }
-}
-
-/* Pasos de instalación (secuencia real) */
-.steps { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; gap: 14px; max-width: 720px; }
-.steps li {
-  counter-increment: step;
-  display: grid;
-  grid-template-columns: 36px 1fr;
-  gap: 14px;
-  align-items: start;
-}
-.steps li::before {
-  content: counter(step);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 600;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--accent);
-}
-.steps strong { display: block; }
-.steps span { color: var(--sub); font-size: 15px; }
-
-.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
-@media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
-.req { margin: 0; padding-left: 20px; }
-.req li { margin-bottom: 6px; }
-.langs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.langs li {
-  padding: 6px 12px;
-  border-radius: 4px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  font-size: 14px;
-}
-
-/* Novedades */
-.notes {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 20px 24px;
-  max-width: 760px;
-}
-.notes h3 { font-size: 15px; margin: 14px 0 6px; }
-.notes h3:first-child { margin-top: 0; }
-.notes ul { margin: 0; padding-left: 20px; }
-.notes li { margin-bottom: 6px; }
-.notes .meta { font-size: 13px; color: var(--sub); margin: 0 0 12px; }
-
-/* Preguntas */
-details {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  margin-bottom: 8px;
-  max-width: 760px;
-}
-summary {
-  cursor: pointer;
-  padding: 14px 18px;
-  font-weight: 600;
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-summary::-webkit-details-marker { display: none; }
-summary::after {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-right: 2px solid var(--sub);
-  border-bottom: 2px solid var(--sub);
-  transform: rotate(45deg);
-  margin-top: -4px;
-  transition: transform 0.15s ease;
-}
-details[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
-details p { margin: 0; padding: 0 18px 16px; color: var(--sub); }
-
-footer {
-  border-top: 1px solid var(--line);
-  padding: 28px 20px 40px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--sub);
-}
-footer a { color: var(--sub); }
-.social { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0 0 14px; font-size: 14px; }
-.social a { color: var(--text); text-decoration: none; }
-.social a:hover { text-decoration: underline; }
-
-@media (prefers-reduced-motion: reduce) {
-  * { scroll-behavior: auto !important; }
-}
-</style>
+<link rel="stylesheet" href="site.css?v=4.4">
+<link rel="preload" as="image" href="img/bg-poster.jpg">
 </head>
 <body>
+<div class="bg" aria-hidden="true">
+  <video class="bg__video" autoplay muted loop playsinline preload="metadata" poster="img/bg-poster.jpg" disablepictureinpicture>
+    <source src="img/bg.mp4" type="video/mp4">
+  </video>
+  <div class="bg__shade"></div>
+  <div class="bg__dim"></div>
+</div>
 
 <header class="titlebar">
   <div class="titlebar-inner">
@@ -427,6 +73,7 @@ footer a { color: var(--sub); }
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <symbol id="i-net" viewBox="0 0 24 24"><path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98A16.88 16.88 0 0 0 12 4zm0 2.5c3.37 0 6.5 1.12 9.02 3.03L12 18.55 2.98 9.53A14.4 14.4 0 0 1 12 6.5z"/><path d="M12 9.5a9.6 9.6 0 0 0-5.96 2.06L12 17.52l5.96-5.96A9.6 9.6 0 0 0 12 9.5z" opacity=".55"/></symbol>
     <symbol id="i-logo" viewBox="0 0 24 24"><path d="M21 8c-1.45 0-2.26 1.44-1.93 2.51l-3.55 3.56c-.3-.09-.74-.09-1.04 0l-2.55-2.55C12.27 10.45 11.46 9 10 9c-1.45 0-2.27 1.44-1.93 2.52l-4.56 4.55C2.44 15.74 1 16.55 1 18c0 1.1.9 2 2 2 1.45 0 2.26-1.44 1.93-2.51l4.55-4.56c.3.09.74.09 1.04 0l2.55 2.55C12.73 16.55 13.54 18 15 18c1.45 0 2.27-1.44 1.93-2.52l3.56-3.55C21.56 12.26 23 11.45 23 10c0-1.1-.9-2-2-2z"/><path d="M15 9l.94-2.07L18 6l-2.06-.93L15 3l-.92 2.07L12 6l2.08.93zM3.5 11L4 9l2-.5L4 8l-.5-2L3 8l-2 .5L3 9z"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zm14-9h-4V3H9v8H5l7 7 7-7z"/></symbol>
     <symbol id="i-gh" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></symbol>
@@ -465,7 +112,7 @@ footer a { color: var(--sub); }
 
     <!-- Ilustración animada de la pestaña Rendimiento (no es una captura) -->
     <div class="window" role="img" aria-label="Illustration of the Monitor Root Performance tab with a moving CPU graph">
-      <div class="window-bar"><span class="logo"><svg viewBox="0 0 24 24"><use href="#i-logo"/></svg></span>Performance</div>
+      <div class="window-bar"><span class="logo"><svg viewBox="0 0 24 24"><use href="#i-logo"/></svg></span>Performance<span class="caption" aria-hidden="true"><span class="min"></span><span class="max"></span><span class="close"></span></span></div>
       <div class="window-body">
         <div class="side">
           <div class="res on"><canvas data-key="cpu" width="104" height="68"></canvas><div><b>CPU</b><span id="s-cpu">12% 1.80 GHz</span></div></div>
@@ -489,10 +136,11 @@ footer a { color: var(--sub); }
     </div>
   </div>
 
-  <section id="features" aria-labelledby="t-funciones">
+  <section class="reveal" id="features" aria-labelledby="t-funciones">
     <h2 id="t-funciones">Everything from the Task Manager, on your phone</h2>
     <p class="section-intro">The same sections you know from Windows 11, adapted to Android. Root access lets you see and control every system process, not just your apps.</p>
     <div class="settings-list">
+      <div class="setting featured"><svg aria-hidden="true"><use href="#i-net"/></svg><div><h3>Network <span class="badge">New in 4.4</span></h3><p>Live download and upload speed for each app, the data it used today over Wi‑Fi and mobile data, and its open connections with address, service and state. On phones it is a simple list, sorted by speed, today's data, connections or name.</p></div><img class="shot" src="img/screens/network.jpg" width="720" height="1600" loading="lazy" alt="Monitor Root Network tab: apps with their live speed, today's data and open connections"></div>
       <div class="setting"><svg aria-hidden="true"><use href="#i-grid"/></svg><div><h3>Processes</h3><p>Apps, background and Android processes with their CPU, memory and disk usage. End tasks or turn on efficiency mode.</p></div></div>
       <div class="setting"><svg aria-hidden="true"><use href="#i-pulse"/></svg><div><h3>Performance</h3><p>60-second graphs for CPU (overall or per core), memory, disk, Wi‑Fi, mobile data, GPU and temperature.</p></div></div>
       <div class="setting"><svg aria-hidden="true"><use href="#i-history"/></svg><div><h3>App history</h3><p>Usage time, CPU time, and Wi‑Fi and mobile data for each app over the last 24 hours, 7 or 30 days.</p></div></div>
@@ -501,16 +149,16 @@ footer a { color: var(--sub); }
       <div class="setting"><svg aria-hidden="true"><use href="#i-list"/></svg><div><h3>Details</h3><p>Full list by PID: change priority or core affinity, suspend processes or end the whole process tree.</p></div></div>
       <div class="setting"><svg aria-hidden="true"><use href="#i-puzzle"/></svg><div><h3>Services</h3><p>Native Android and app services, with options to start, stop and restart them.</p></div></div>
       <div class="setting"><svg aria-hidden="true"><use href="#i-update"/></svg><div><h3>Automatic updates</h3><p>The app tells you when there's a new version and installs it with one tap, without going through the browser.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-float"/></svg><div><h3>Floating monitor</h3><p>A panel on top of any app with CPU, GPU, RAM and temperature gauges, graphs, network, storage and FPS. Four designs (full, compact, gamer and retro), resizable from the corner, and it minimizes to a bubble with the logo that sticks to the screen edge.</p></div></div>
+      <div class="setting"><svg aria-hidden="true"><use href="#i-float"/></svg><div><h3>Floating monitor</h3><p>A panel on top of any app with CPU, GPU, RAM and temperature gauges, graphs, network, storage and FPS. Five designs (full, compact, gamer, retro and bar), resizable from the corner, and it minimizes to a bubble that sticks to the screen edge. Double-tap it to open Monitor.</p></div></div>
       <div class="setting"><svg aria-hidden="true"><use href="#i-grid"/></svg><div><h3>Two interface styles</h3><p>Choose the Windows 11 Task Manager or the macOS Activity Monitor look, in light, dark or pure black for AMOLED screens.</p></div></div>
       <div class="setting"><svg aria-hidden="true"><use href="#i-puzzle"/></svg><div><h3>With root or Shizuku</h3><p>With root you get every feature. Without root, through Shizuku, Monitor reads the whole system and can close apps; anything that changes the system is marked "Root only".</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-bolt"/></svg><div><h3>Battery and power mode</h3><p>24-hour battery history with estimated time remaining, and power modes like Windows 11.</p></div></div>
+      <div class="setting"><svg aria-hidden="true"><use href="#i-bolt"/></svg><div><h3>Battery and power mode</h3><p>Battery history for the whole last 24 hours, with estimated time remaining, and power modes like Windows 11.</p></div></div>
       <div class="setting"><svg aria-hidden="true"><use href="#i-game"/></svg><div><h3>Game mode</h3><p>When your games open it applies the power mode and the floating monitor, and saves a summary of each session with FPS, temperature and battery.</p></div></div>
       <div class="setting"><svg aria-hidden="true"><use href="#i-bell"/></svg><div><h3>Alerts</h3><p>Warnings for high temperature, apps using a lot of CPU in the background and a charge limit.</p></div></div>
     </div>
   </section>
 
-  <section id="install" aria-labelledby="t-instalacion">
+  <section class="reveal" id="install" aria-labelledby="t-instalacion">
     <h2 id="t-instalacion">Installation</h2>
     <p class="section-intro">It works with root (Magisk, KernelSU, APatch or temporary) or, without root, with Shizuku. It takes four steps.</p>
     <ol class="steps">
@@ -521,7 +169,7 @@ footer a { color: var(--sub); }
     </ol>
   </section>
 
-  <section aria-labelledby="t-req">
+  <section class="reveal" aria-labelledby="t-req">
     <div class="two-col">
       <div>
         <h2 id="t-req">Requirements</h2>
@@ -543,7 +191,7 @@ footer a { color: var(--sub); }
     </div>
   </section>
 
-  <section id="novedades" aria-labelledby="t-novedades">
+  <section class="reveal" id="novedades" aria-labelledby="t-novedades">
     <h2 id="t-novedades">What's new</h2>
     <p class="section-intro">The latest published version.</p>
     <div class="notes" id="notes">
@@ -551,7 +199,7 @@ footer a { color: var(--sub); }
     </div>
   </section>
 
-  <section aria-labelledby="t-faq">
+  <section class="reveal" aria-labelledby="t-faq">
     <h2 id="t-faq">FAQ</h2>
     <details><summary>Does it work without root?</summary><p>Yes, with <a href="https://shizuku.rikka.app/">Shizuku</a>. Monitor reads processes, CPU, memory, network, storage, battery, temperatures and FPS, and can close apps. Anything that changes the system (power mode, CPU and GPU settings, process priority) and a few readings Android blocks (GPU usage and disk activity) still need root, and the app marks them "Root only".</p></details>
     <details><summary>What's the difference between root and Shizuku?</summary><p>Shizuku gives ADB-level permissions: it can read almost the whole system, but can't write to the files that control the CPU and GPU. With root, Monitor can do everything. With neither, Android doesn't let apps see other apps' processes.</p></details>
@@ -616,7 +264,7 @@ footer a { color: var(--sub); }
     ctx.beginPath();
     values.forEach(function (v, i) { var x = i * step, y = h - (v / 100) * h; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
     ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
-    ctx.globalAlpha = document.documentElement.style.colorScheme === "dark" || matchMedia("(prefers-color-scheme: dark)").matches ? 0.35 : 0.2;
+    ctx.globalAlpha = 0.32;
     ctx.fillStyle = c; ctx.fill();
     ctx.globalAlpha = 1; ctx.beginPath();
     values.forEach(function (v, i) { var x = i * step, y = h - (v / 100) * h; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
@@ -655,9 +303,55 @@ footer a { color: var(--sub); }
       document.getElementById("version").textContent = "Latest version: build " + build + ", released " + date + ". Requires Android 8.0 or later with permanent or temporary root.";
       var box = document.getElementById("notes");
       var html = '<p class="meta">Build ' + build + ", released " + date + '.</p><p>See the full changelog in <a href="' + rel.html_url + '">Releases</a>.</p>';
+      var body = notesHtml(rel.body || "");
+      if (body) html = html.replace(/<p>[^]*$/, "") + '<div>' + body + "</div>" + html.slice(html.indexOf("<p>", 4));
       box.innerHTML = html;
     })
     .catch(function () { /* se queda el texto con el enlace a Releases */ });
+})();
+</script>
+
+<script>
+// Release text -> HTML: escape everything, then headings, bullets and **bold** only.
+function notesHtml(md) {
+  var esc = function (x) { return x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+  var bold = function (x) { return x.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); };
+  var out = "", open = false;
+  md.split(/\r?\n/).forEach(function (line) {
+    var l = line.trim();
+    if (/^#{1,3} /.test(l)) { if (open) { out += "</ul>"; open = false; } out += "<h3>" + esc(l.replace(/^#+ /, "")) + "</h3>"; }
+    else if (/^[-*] /.test(l)) { if (!open) { out += "<ul>"; open = true; } out += "<li>" + bold(esc(l.slice(2))) + "</li>"; }
+  });
+  if (open) out += "</ul>";
+  return out;
+}
+(function () {
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var video = document.querySelector(".bg__video");
+  if (video) {
+    if (reduce) { video.removeAttribute("autoplay"); video.pause(); }
+    else video.playbackRate = 0.9;
+    // Pause the wallpaper while the tab is hidden (saves battery on phones)
+    document.addEventListener("visibilitychange", function () {
+      if (reduce) return;
+      if (document.hidden) video.pause(); else video.play().catch(function () {});
+    });
+  }
+  // The desktop dims as the page scrolls past the hero
+  var root = document.documentElement, ticking = false;
+  function dim() {
+    var k = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.75)));
+    root.style.setProperty("--dim", (k * 0.6).toFixed(3));
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(dim); } }, { passive: true });
+  dim();
+  var items = document.querySelectorAll(".reveal");
+  if (reduce || !("IntersectionObserver" in window)) { items.forEach(function (el) { el.classList.add("is-in"); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -10% 0px", threshold: 0.06 });
+  items.forEach(function (el) { io.observe(el); });
 })();
 </script>
 </body>
