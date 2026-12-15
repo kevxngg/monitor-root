@@ -98,6 +98,26 @@ object BatteryLog {
         Entry(time, level, temp, p[2] == "c" || p[2] == "f")
     }
 
+    /**
+     * Level over the last 24 hours in [points] evenly spaced steps (the level known at each
+     * moment), for small charts. Starts where the history starts, so a short history is drawn
+     * from the right like the other charts.
+     */
+    fun daySeries(entries: List<Entry>, now: Long, points: Int): List<Float> {
+        if (points < 2) return emptyList()
+        val e = entries.filter { it.time <= now }.sortedBy { it.time }
+        val start = now - 24 * 3600_000L
+        val out = ArrayList<Float>()
+        var j = 0
+        var last: Entry? = null
+        for (i in 0 until points) {
+            val t = start + (now - start) * i / (points - 1)
+            while (j < e.size && e[j].time <= t) { last = e[j]; j++ }
+            last?.let { out.add(it.level.toFloat()) }
+        }
+        return out
+    }
+
     /** Monitor's own entries and Android's, in time order. */
     fun merge(own: List<Entry>, system: List<Entry>): List<Entry> = (own + system).sortedBy { it.time }
 

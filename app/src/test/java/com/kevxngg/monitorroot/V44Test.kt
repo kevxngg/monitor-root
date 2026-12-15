@@ -33,6 +33,26 @@ class SystemBatteryHistoryTest {
     }
 }
 
+class BatterySeriesTest {
+    private val h = 3600_000L
+
+    @Test
+    fun fullDayGivesEveryPoint() {
+        val now = 100 * h
+        val e = listOf(BatteryLog.Entry(now - 30 * h, 90, 30f, false), BatteryLog.Entry(now - 12 * h, 50, 30f, false))
+        val v = BatteryLog.daySeries(e, now, 5)   // 24, 18, 12 and 6 hours ago, and now
+        assertEquals(listOf(90f, 90f, 50f, 50f, 50f), v)
+    }
+
+    @Test
+    fun shortHistoryStartsLater() {
+        val now = 100 * h
+        val v = BatteryLog.daySeries(listOf(BatteryLog.Entry(now - 5 * h, 40, 30f, true)), now, 5)
+        assertEquals(listOf(40f), v)
+        assertTrue(BatteryLog.daySeries(emptyList(), now, 5).isEmpty())
+    }
+}
+
 class PanelFpsTest {
     @Test
     fun fpsOnlyReadWhenShown() {
