@@ -106,7 +106,7 @@ private class NetReader(private val ctx: Context) {
         val mobileOk = query(map, ConnectivityManager.TYPE_MOBILE, start, now)
         granted = wifiOk || mobileOk
         statsOk = granted
-        if (wifiOk && mobileOk) today = map
+        if (granted) today = map
         todayAt = now
     }
 
@@ -338,9 +338,11 @@ fun NetworkPage(query: String) {
                                         menu = { WinMenu(menuKey == ck, { menuKey = null }, connMenu(c)) },
                                     ) {
                                         Spacer(Modifier.width(34.dp))
+                                        // Two lines: on the phone the name column is narrow and IPv6 addresses are long
                                         Text(
-                                            connText(c), fontSize = 12.5.sp, color = LocalRowText.current ?: win.text,
-                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                            connText(c), fontSize = 12.sp, lineHeight = 14.sp, color = LocalRowText.current ?: win.text,
+                                            maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.padding(vertical = 3.dp),
                                         )
                                     }
                                 }
