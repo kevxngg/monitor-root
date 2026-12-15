@@ -4,48 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Monitor Root: task manager for rooted Android</title>
-<meta name="description" content="Monitor Root is a free system monitor for Android, with root or Shizuku, styled after the Windows 11 Task Manager or the macOS Activity Monitor: processes, CPU, GPU, RAM, disk, network, battery and temperatures in real time.">
-<meta name="keywords" content="monitor root, monitor root android, android task manager, root task manager, android system monitor, magisk, kernelsu, cpu, gpu, temperature, processes">
+<meta name="description" content="Monitor Root is a free task manager for Android with root or Shizuku, styled after the Windows 11 Task Manager: processes, CPU, GPU, memory, network per app, battery and temperatures in real time.">
+<meta name="keywords" content="monitor root, android task manager, root task manager, android system monitor, shizuku, magisk, kernelsu, cpu, gpu, temperature, network per app">
 <meta name="author" content="kevxngg">
 <link rel="canonical" href="https://kevxngg.github.io/monitor-root/">
-<link rel="alternate" hreflang="en" href="https://kevxngg.github.io/monitor-root/">
-<link rel="alternate" hreflang="es" href="https://kevxngg.github.io/monitor-root/es/">
-<link rel="alternate" hreflang="x-default" href="https://kevxngg.github.io/monitor-root/">
-<meta name="theme-color" content="#121416">
-<script>
-// Si el navegador está en español (o ya elegiste español antes), abre la versión en español.
-(function () {
-  try {
-    var saved = localStorage.getItem("lang");
-    if (saved === "es" || (!saved && /^es\b/i.test(navigator.language || ""))) location.replace("es/");
-  } catch (e) {}
-})();
-</script>
+<meta name="theme-color" content="#0B111C">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Monitor Root: task manager for rooted Android">
-<meta property="og:description" content="Processes, CPU, GPU, RAM, disk, network, battery and temperatures in real time, styled after Windows 11.">
+<meta property="og:description" content="Processes, CPU, GPU, memory, network per app, battery and temperatures in real time, styled after Windows 11.">
 <meta property="og:url" content="https://kevxngg.github.io/monitor-root/">
-<meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23117DBB'/%3E%3Cg transform='translate(3.6 3.6) scale(.7)' fill='white'%3E%3Cpath d='M21 8c-1.45 0-2.26 1.44-1.93 2.51l-3.55 3.56c-.3-.09-.74-.09-1.04 0l-2.55-2.55C12.27 10.45 11.46 9 10 9c-1.45 0-2.27 1.44-1.93 2.52l-4.56 4.55C2.44 15.74 1 16.55 1 18c0 1.1.9 2 2 2 1.45 0 2.26-1.44 1.93-2.51l4.55-4.56c.3.09.74.09 1.04 0l2.55 2.55C12.73 16.55 13.54 18 15 18c1.45 0 2.27-1.44 1.93-2.52l3.56-3.55C21.56 12.26 23 11.45 23 10c0-1.1-.9-2-2-2z'/%3E%3Cpath d='M15 9l.94-2.07L18 6l-2.06-.93L15 3l-.92 2.07L12 6l2.08.93zM3.5 11L4 9l2-.5L4 8l-.5-2L3 8l-2 .5L3 9z'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:image" content="https://kevxngg.github.io/monitor-root/img/bg-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23117DBB'/%3E%3Cg transform='translate(3.6 3.6) scale(.7)' fill='white'%3E%3Cpath d='M21 8c-1.45 0-2.26 1.44-1.93 2.51l-3.55 3.56c-.3-.09-.74-.09-1.04 0l-2.55-2.55C12.27 10.45 11.46 9 10 9c-1.45 0-2.27 1.44-1.93 2.52l-4.56 4.55C2.44 15.74 1 16.55 1 18c0 1.1.9 2 2 2 1.45 0 2.26-1.44 1.93-2.51l4.55-4.56c.3.09.74.09 1.04 0l2.55 2.55C12.73 16.55 13.54 18 15 18c1.45 0 2.27-1.44 1.93-2.52l3.56-3.55C21.56 12.26 23 11.45 23 10c0-1.1-.9-2-2-2z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="fonts/oswald-latin.woff2" crossorigin>
+<link rel="preload" as="image" href="img/bg-poster.jpg">
+<link rel="stylesheet" href="site.css?v=6">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Monitor Root",
-  "operatingSystem": "Android 8.0 or later (permanent or temporary root)",
+  "operatingSystem": "Android 8.0 or later (root or Shizuku)",
   "applicationCategory": "UtilitiesApplication",
-  "description": "System monitor for rooted Android, styled after the Windows 11 Task Manager.",
+  "description": "Task manager for Android with root or Shizuku, styled after the Windows 11 Task Manager.",
   "url": "https://kevxngg.github.io/monitor-root/",
   "downloadUrl": "https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk",
   "softwareHelp": "https://github.com/kevxngg/monitor-root",
-  "inLanguage": ["es", "en", "fr", "pt", "de", "it", "ru", "ar", "zh", "ja", "ko"],
+  "inLanguage": ["en", "es", "pt", "fr", "de", "it", "ru", "ar", "hi", "id", "zh", "ja", "ko"],
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "author": { "@type": "Person", "name": "kevxngg", "url": "https://github.com/kevxngg" }
 }
 </script>
-<link rel="stylesheet" href="site.css?v=4.4">
-<link rel="preload" as="image" href="img/bg-poster.jpg">
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -55,21 +44,6 @@
   <div class="bg__shade"></div>
   <div class="bg__dim"></div>
 </div>
-
-<header class="titlebar">
-  <div class="titlebar-inner">
-    <a class="brand" href="#">
-      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-logo"/></svg></span>
-      Monitor Root
-    </a>
-    <nav aria-label="Sections">
-      <a class="optional" href="#features">Features</a>
-      <a class="optional" href="#install">Install</a>
-      <a href="https://github.com/kevxngg/monitor-root">GitHub</a>
-      <a href="es/" lang="es" hreflang="es" onclick="try{localStorage.setItem('lang','es')}catch(e){}">Español</a>
-    </nav>
-  </div>
-</header>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -93,125 +67,159 @@
   </defs>
 </svg>
 
-<main>
-  <div class="hero">
-    <div>
+<header class="hud">
+  <div class="hud__in">
+    <a class="player" href="#top" aria-label="Monitor Root">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-logo"/></svg></span>
+      <span class="player__txt"><b>Monitor Root</b><small data-version>Latest version</small></span>
+    </a>
+    <nav class="tabs" aria-label="Sections" data-i18n-label="nav_label">
+      <a href="#features" data-i18n="nav_features">Features</a>
+      <a href="#install" data-i18n="nav_install">Install</a>
+      <a href="#notes" data-i18n="nav_notes">Patch notes</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+    </nav>
+    <div class="lang">
+      <button class="lang__btn" id="lang" type="button" aria-haspopup="listbox" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#i-lang"/></svg>
+        <span class="lang__cur">English</span>
+        <svg class="lang__chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul class="lang__menu" hidden role="listbox" tabindex="-1" aria-label="Language"></ul>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="lobby">
+    <div class="lobby__copy enter">
       <h1>Monitor Root</h1>
-      <p class="lede">The task manager for rooted Android.</p>
-      <p class="desc">See what your phone is using in real time: processes, CPU, GPU, memory, disk, network, battery and temperatures. With the look of the Windows 11 Task Manager, and free.</p>
+      <p class="tag" data-i18n="hero_tag">The task manager for rooted Android.</p>
+      <p class="lead" data-i18n="hero_lead">See everything your phone is doing in real time: processes, CPU, GPU, memory, network per app, battery and temperatures, with the look of the Windows 11 Task Manager.</p>
       <div class="actions">
-        <a class="btn primary" href="https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk">
-          <svg aria-hidden="true"><use href="#i-down"/></svg>Download APK
+        <a class="play" href="https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk">
+          <svg aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="cta_download">Download APK</span>
         </a>
-        <a class="btn" href="https://github.com/kevxngg/monitor-root">
-          <svg aria-hidden="true"><use href="#i-gh"/></svg>View on GitHub
+        <a class="ghost" href="https://github.com/kevxngg/monitor-root">
+          <svg aria-hidden="true"><use href="#i-gh"/></svg><span data-i18n="cta_source">Source on GitHub</span>
         </a>
       </div>
-      <p class="version" id="version">Requires Android 8.0 or later with permanent or temporary root.</p>
+      <ul class="chips">
+        <li data-i18n="chip_free">Free, no ads</li>
+        <li data-i18n="chip_access">Root or Shizuku</li>
+        <li data-i18n="chip_android">Android 8.0+</li>
+        <li data-i18n="chip_size">About 2 MB</li>
+      </ul>
     </div>
 
-    <!-- Ilustración animada de la pestaña Rendimiento (no es una captura) -->
-    <div class="window" role="img" aria-label="Illustration of the Monitor Root Performance tab with a moving CPU graph">
-      <div class="window-bar"><span class="logo"><svg viewBox="0 0 24 24"><use href="#i-logo"/></svg></span>Performance<span class="caption" aria-hidden="true"><span class="min"></span><span class="max"></span><span class="close"></span></span></div>
-      <div class="window-body">
+    <!-- Live illustration of the Performance tab (simulated values, not a screenshot) -->
+    <div class="window panel enter enter--2" role="img" data-i18n-label="win_alt" aria-label="Illustration of the Monitor Root Performance tab with a moving CPU graph">
+      <div class="window__bar">
+        <span class="logo"><svg viewBox="0 0 24 24"><use href="#i-logo"/></svg></span>
+        <span data-i18n="w_perf">Performance</span>
+        <span class="live" data-i18n="w_live">Live demo</span>
+      </div>
+      <div class="window__body">
         <div class="side">
           <div class="res on"><canvas data-key="cpu" width="104" height="68"></canvas><div><b>CPU</b><span id="s-cpu">12% 1.80 GHz</span></div></div>
-          <div class="res"><canvas data-key="mem" width="104" height="68"></canvas><div><b>Memory</b><span id="s-mem">3.4/7.4 GB (46%)</span></div></div>
-          <div class="res"><canvas data-key="disk" width="104" height="68"></canvas><div><b>Disk 0</b><span id="s-disk">UFS 2%</span></div></div>
-          <div class="res"><canvas data-key="wifi" width="104" height="68"></canvas><div><b>Wi‑Fi</b><span id="s-wifi">E: 48 R: 920 Kbps</span></div></div>
-          <div class="res"><canvas data-key="gpu" width="104" height="68"></canvas><div><b>GPU 0</b><span id="s-gpu">Adreno 610 8%</span></div></div>
+          <div class="res"><canvas data-key="mem" width="104" height="68"></canvas><div><b data-i18n="w_mem">Memory</b><span id="s-mem">3.4/7.4 GB (46%)</span></div></div>
+          <div class="res"><canvas data-key="disk" width="104" height="68"></canvas><div><b data-i18n="w_disk">Disk 0</b><span id="s-disk">UFS 2%</span></div></div>
+          <div class="res"><canvas data-key="wifi" width="104" height="68"></canvas><div><b>Wi‑Fi</b><span id="s-wifi">↓ 920 ↑ 48 Kbps</span></div></div>
+          <div class="res"><canvas data-key="gpu" width="104" height="68"></canvas><div><b>GPU 0</b><span id="s-gpu">8%</span></div></div>
         </div>
         <div class="detail">
-          <div class="detail-head"><strong>CPU</strong><span>Snapdragon</span></div>
-          <div class="axis"><span>% Utilization</span><span>100%</span></div>
+          <div class="detail__head"><strong>CPU</strong><span data-i18n="w_cores">8 cores</span></div>
+          <div class="axis"><span data-i18n="w_util">% Utilization</span><span>100%</span></div>
           <canvas id="big" width="800" height="340"></canvas>
-          <div class="axis"><span>60 seconds</span><span>0</span></div>
+          <div class="axis"><span data-i18n="w_60">60 seconds</span><span>0</span></div>
           <div class="stats">
-            <div>Utilization<b id="b-use">12%</b></div>
-            <div>Speed<b id="b-speed">1.80 GHz</b></div>
-            <div>Processes<b id="b-proc">612</b></div>
+            <div><span data-i18n="w_use">Utilization</span><b id="b-use">12%</b></div>
+            <div><span data-i18n="w_speed">Speed</span><b id="b-speed">1.80 GHz</b></div>
+            <div><span data-i18n="w_proc">Processes</span><b id="b-proc">612</b></div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <section class="reveal" id="features" aria-labelledby="t-funciones">
-    <h2 id="t-funciones">Everything from the Task Manager, on your phone</h2>
-    <p class="section-intro">The same sections you know from Windows 11, adapted to Android. Root access lets you see and control every system process, not just your apps.</p>
-    <div class="settings-list">
-      <div class="setting featured"><svg aria-hidden="true"><use href="#i-net"/></svg><div><h3>Network <span class="badge">New in 4.4</span></h3><p>Live download and upload speed for each app, the data it used today over Wi‑Fi and mobile data, and its open connections with address, service and state. On phones it is a simple list, sorted by speed, today's data, connections or name.</p></div><img class="shot" src="img/screens/network.jpg" width="720" height="1600" loading="lazy" alt="Monitor Root Network tab: apps with their live speed, today's data and open connections"></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-grid"/></svg><div><h3>Processes</h3><p>Apps, background and Android processes with their CPU, memory and disk usage. End tasks or turn on efficiency mode.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-pulse"/></svg><div><h3>Performance</h3><p>60-second graphs for CPU (overall or per core), memory, disk, Wi‑Fi, mobile data, GPU and temperature.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-history"/></svg><div><h3>App history</h3><p>Usage time, CPU time, and Wi‑Fi and mobile data for each app over the last 24 hours, 7 or 30 days.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-speed"/></svg><div><h3>Startup apps</h3><p>See which apps start on their own when the phone turns on, and disable them.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-people"/></svg><div><h3>Users</h3><p>Usage per user and work profile, with options to switch to or stop a user.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-list"/></svg><div><h3>Details</h3><p>Full list by PID: change priority or core affinity, suspend processes or end the whole process tree.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-puzzle"/></svg><div><h3>Services</h3><p>Native Android and app services, with options to start, stop and restart them.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-update"/></svg><div><h3>Automatic updates</h3><p>The app tells you when there's a new version and installs it with one tap, without going through the browser.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-float"/></svg><div><h3>Floating monitor</h3><p>A panel on top of any app with CPU, GPU, RAM and temperature gauges, graphs, network, storage and FPS. Five designs (full, compact, gamer, retro and bar), resizable from the corner, and it minimizes to a bubble that sticks to the screen edge. Double-tap it to open Monitor.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-grid"/></svg><div><h3>Two interface styles</h3><p>Choose the Windows 11 Task Manager or the macOS Activity Monitor look, in light, dark or pure black for AMOLED screens.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-puzzle"/></svg><div><h3>With root or Shizuku</h3><p>With root you get every feature. Without root, through Shizuku, Monitor reads the whole system and can close apps; anything that changes the system is marked "Root only".</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-bolt"/></svg><div><h3>Battery and power mode</h3><p>Battery history for the whole last 24 hours, with estimated time remaining, and power modes like Windows 11.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-game"/></svg><div><h3>Game mode</h3><p>When your games open it applies the power mode and the floating monitor, and saves a summary of each session with FPS, temperature and battery.</p></div></div>
-      <div class="setting"><svg aria-hidden="true"><use href="#i-bell"/></svg><div><h3>Alerts</h3><p>Warnings for high temperature, apps using a lot of CPU in the background and a charge limit.</p></div></div>
-    </div>
-  </section>
+  <section id="features" class="reveal" aria-labelledby="h-features">
+    <h2 id="h-features" data-i18n="f_h">Everything in the Task Manager, on your phone</h2>
+    <p class="intro" data-i18n="f_intro">The sections you know from Windows 11, rebuilt for Android. With root you see and control every system process, not only your apps.</p>
 
-  <section class="reveal" id="install" aria-labelledby="t-instalacion">
-    <h2 id="t-instalacion">Installation</h2>
-    <p class="section-intro">It works with root (Magisk, KernelSU, APatch or temporary) or, without root, with Shizuku. It takes four steps.</p>
-    <ol class="steps">
-      <li><div><strong>Download the APK</strong><span>From the button above or the Releases section of the repository.</span></div></li>
-      <li><div><strong>Allow installing unknown apps</strong><span>Android asks for this the first time, for your browser or file manager.</span></div></li>
-      <li><div><strong>Open Monitor and choose how to connect it</strong><span>"Connect with root" (accept your root manager's prompt) or "Connect with Shizuku" (start Shizuku first and accept its permission). You can change it later in Settings.</span></div></li>
-      <li><div><strong>Done</strong><span>Future versions arrive with an in-app prompt.</span></div></li>
-    </ol>
-  </section>
-
-  <section class="reveal" aria-labelledby="t-req">
-    <div class="two-col">
-      <div>
-        <h2 id="t-req">Requirements</h2>
-        <ul class="req">
-          <li>Android 8.0 or later.</li>
-          <li>Root (Magisk, KernelSU, APatch or temporary) for every feature, or <a href="https://shizuku.rikka.app/">Shizuku</a> to use it without root.</li>
-          <li>Works with Qualcomm Snapdragon, MediaTek and Exynos processors.</li>
-          <li>Takes up about 2 MB.</li>
-        </ul>
+    <article class="hero-slot panel">
+      <div class="hero-slot__txt">
+        <span class="new" data-i18n="new_badge">New in 4.4</span>
+        <h3 data-i18n="f_net">Network per app</h3>
+        <p data-i18n="f_net_p">Live download and upload speed for each app, the data it used today over Wi‑Fi and mobile data, and its open connections: address, service and state. On a phone it is a simple list you sort by speed, today's data, connections or name.</p>
       </div>
+      <img class="hero-slot__shot" data-shot src="img/screens/network.jpg" width="720" height="1600" loading="lazy" data-i18n-alt="f_net_alt" alt="Monitor Root Network tab with each app's live speed, today's data and connections">
+    </article>
+
+    <div class="slots">
+      <article class="slot"><svg aria-hidden="true"><use href="#i-grid"/></svg><h3 data-i18n="f1">Processes</h3><p data-i18n="f1p">Apps, background and Android processes with their CPU, memory and disk use. End tasks or turn on efficiency mode.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-pulse"/></svg><h3 data-i18n="f2">Performance</h3><p data-i18n="f2p">60-second graphs for CPU (overall or per core), memory, disk, Wi‑Fi, mobile data, GPU and temperature.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-float"/></svg><h3 data-i18n="f3">Floating monitor</h3><p data-i18n="f3p">CPU, GPU, RAM, temperature and FPS on top of any app, in five designs. Double-tap it to open Monitor.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-game"/></svg><h3 data-i18n="f4">Game mode</h3><p data-i18n="f4p">Your profile and the floating monitor start with your games, and every session is saved with its FPS, temperature and battery.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-bolt"/></svg><h3 data-i18n="f5">Battery and power</h3><p data-i18n="f5p">Battery history for the whole last 24 hours, time remaining, and power modes like Windows 11.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-history"/></svg><h3 data-i18n="f6">App history</h3><p data-i18n="f6p">Usage time, CPU time and data per app over the last 24 hours, 7 or 30 days.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-speed"/></svg><h3 data-i18n="f7">Startup apps</h3><p data-i18n="f7p">See which apps start on their own when the phone turns on, and turn them off.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-list"/></svg><h3 data-i18n="f8">Details</h3><p data-i18n="f8p">Every process by PID: priority, core affinity, suspend, or end the whole tree.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-puzzle"/></svg><h3 data-i18n="f9">Services</h3><p data-i18n="f9p">Android and app services, with start, stop and restart.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-people"/></svg><h3 data-i18n="f10">Users</h3><p data-i18n="f10p">Usage per user and work profile.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-bell"/></svg><h3 data-i18n="f11">Alerts</h3><p data-i18n="f11p">High temperature, apps eating CPU in the background, and a charge limit.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-update"/></svg><h3 data-i18n="f12">Updates in the app</h3><p data-i18n="f12p">New versions arrive with a prompt and install with one tap.</p></article>
+    </div>
+  </section>
+
+  <section id="install" class="reveal" aria-labelledby="h-install">
+    <div class="split">
       <div>
-        <h2>Languages</h2>
-        <ul class="langs" aria-label="Available languages">
-          <li lang="es">Español</li><li lang="en">English</li><li lang="fr">Français</li><li lang="pt">Português</li>
-          <li lang="de">Deutsch</li><li lang="it">Italiano</li><li lang="ru">Русский</li><li lang="ar" dir="rtl">العربية</li>
-          <li lang="zh">中文</li><li lang="ja">日本語</li><li lang="ko">한국어</li>
-        </ul>
+        <h2 id="h-install" data-i18n="i_h">Install in four steps</h2>
+        <p class="intro" data-i18n="i_intro">Works with root (Magisk, KernelSU, APatch or temporary) or, without root, with Shizuku.</p>
+        <ol class="quests">
+          <li><b data-i18n="i1">Download the APK</b><span data-i18n="i1p">From the button above or the Releases page on GitHub.</span></li>
+          <li><b data-i18n="i2">Allow unknown apps</b><span data-i18n="i2p">Android asks once, for your browser or file manager.</span></li>
+          <li><b data-i18n="i3">Connect Monitor</b><span data-i18n="i3p">Choose "Connect with root" and accept your root manager, or "Connect with Shizuku" with Shizuku running.</span></li>
+          <li><b data-i18n="i4">Done</b><span data-i18n="i4p">Future versions arrive inside the app.</span></li>
+        </ol>
+      </div>
+      <div class="specs panel">
+        <h3 data-i18n="r_h">System requirements</h3>
+        <dl>
+          <div><dt data-i18n="r_os">Android</dt><dd data-i18n="r_os_v">8.0 or later</dd></div>
+          <div><dt data-i18n="r_access">Access</dt><dd data-i18n="r_access_v">Root for every feature, or Shizuku without root</dd></div>
+          <div><dt data-i18n="r_chip">Processors</dt><dd data-i18n="r_chip_v">Snapdragon, MediaTek, Exynos and others</dd></div>
+          <div><dt data-i18n="r_size">Size</dt><dd data-i18n="r_size_v">About 2 MB</dd></div>
+          <div><dt data-i18n="r_lang">App languages</dt><dd data-i18n="r_lang_v">11, including English, Spanish, Russian, Arabic, Chinese, Japanese and Korean</dd></div>
+          <div><dt data-i18n="r_price">Price</dt><dd data-i18n="r_price_v">Free, no ads, open source (MIT)</dd></div>
+        </dl>
       </div>
     </div>
   </section>
 
-  <section class="reveal" id="novedades" aria-labelledby="t-novedades">
-    <h2 id="t-novedades">What's new</h2>
-    <p class="section-intro">The latest published version.</p>
-    <div class="notes" id="notes">
-      <p class="meta">See every version and its changelog in <a href="https://github.com/kevxngg/monitor-root/releases">Releases</a>.</p>
+  <section id="notes" class="reveal" aria-labelledby="h-notes">
+    <h2 id="h-notes" data-i18n="n_h">Patch notes</h2>
+    <div class="patch panel" id="patch">
+      <p class="patch__meta"><span data-version>Latest version</span> · <a href="https://github.com/kevxngg/monitor-root/releases" data-i18n="n_all">Every version on GitHub</a></p>
+      <div class="patch__body" lang="en"></div>
+      <p class="patch__note" data-i18n="n_en" hidden>The notes are written in English.</p>
     </div>
   </section>
 
-  <section class="reveal" aria-labelledby="t-faq">
-    <h2 id="t-faq">FAQ</h2>
-    <details><summary>Does it work without root?</summary><p>Yes, with <a href="https://shizuku.rikka.app/">Shizuku</a>. Monitor reads processes, CPU, memory, network, storage, battery, temperatures and FPS, and can close apps. Anything that changes the system (power mode, CPU and GPU settings, process priority) and a few readings Android blocks (GPU usage and disk activity) still need root, and the app marks them "Root only".</p></details>
-    <details><summary>What's the difference between root and Shizuku?</summary><p>Shizuku gives ADB-level permissions: it can read almost the whole system, but can't write to the files that control the CPU and GPU. With root, Monitor can do everything. With neither, Android doesn't let apps see other apps' processes.</p></details>
-    <details><summary>Does it work with temporary root?</summary><p>Yes. The app works the same while temporary root is active. Because that kind of root is lost when the phone restarts, you need to enable it again after every restart so the app can read system data and install updates on its own.</p></details>
-    <details><summary>Is it free?</summary><p>Yes. It's free, has no ads, and the code is published on GitHub.</p></details>
-    <details><summary>Can it damage my phone?</summary><p>Viewing information is safe. Ending system processes or services can restart the phone, so the app asks for confirmation first.</p></details>
-    <details><summary>Why doesn't the GPU temperature show up?</summary><p>Some processors don't have their own GPU temperature sensor. In that case the app shows the processor temperature and marks it "(SoC)".</p></details>
-    <details><summary>How do I report a problem?</summary><p>Open a report in <a href="https://github.com/kevxngg/monitor-root/issues/new">GitHub Issues</a>. In the app, under Settings, About, you can copy your device information to include it.</p></details>
+  <section id="faq" class="reveal" aria-labelledby="h-faq">
+    <h2 id="h-faq" data-i18n="q_h">Questions</h2>
+    <div class="faq">
+      <details><summary data-i18n="q1">Does it work without root?</summary><p data-i18n="a1">Yes, with Shizuku. Monitor reads processes, CPU, memory, network, storage, battery, temperatures and FPS, and can close apps. Anything that changes the system, and a few readings Android blocks, still need root; the app marks them "Root only".</p></details>
+      <details><summary data-i18n="q2">Does it work with temporary root?</summary><p data-i18n="a2">Yes. It works the same while temporary root is active. That root is lost on restart, so turn it on again after each restart.</p></details>
+      <details><summary data-i18n="q3">Is it free?</summary><p data-i18n="a3">Yes. Free, no ads, and the code is on GitHub.</p></details>
+      <details><summary data-i18n="q4">Can it damage my phone?</summary><p data-i18n="a4">Looking is safe. Ending system processes or services can restart the phone, so the app asks first.</p></details>
+      <details><summary data-i18n="q5">Does it send my data anywhere?</summary><p data-i18n="a5">No. Everything stays on your phone. The only connection is to GitHub, to check for a new version.</p></details>
+      <details><summary data-i18n="q6">How do I report a problem?</summary><p><span data-i18n="a6">Open an issue on GitHub. In the app, Settings → About copies your device information for the report.</span> <a href="https://github.com/kevxngg/monitor-root/issues/new" data-i18n="a6l">Open an issue</a></p></details>
+    </div>
   </section>
 </main>
 
-<footer>
+<footer class="foot">
   <p class="social">
     <a href="https://github.com/kevxngg" rel="me">GitHub</a>
     <a href="https://www.instagram.com/kevxngg" rel="me">Instagram</a>
@@ -221,138 +229,18 @@
     <a href="https://t.me/kevxngg" rel="me">Telegram</a>
     <span>Discord: kevxngg</span>
   </p>
-  Monitor Root is a project by <a href="https://github.com/kevxngg">kevxngg</a>. Not affiliated with Microsoft or Apple.
+  <p data-i18n="foot">Monitor Root is a project by kevxngg. Not affiliated with Microsoft or Apple.</p>
 </footer>
 
-<script>
-(function () {
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var css = getComputedStyle(document.documentElement);
-  function color(name) { return css.getPropertyValue(name).trim(); }
-  var colors = { cpu: "--cpu", mem: "--mem", disk: "--disk", wifi: "--wifi", gpu: "--gpu" };
-  var N = 60;
+<nav class="dock" aria-label="Sections" data-i18n-label="nav_label">
+  <a href="#features"><svg aria-hidden="true"><use href="#i-grid"/></svg><span data-i18n="nav_features">Features</span></a>
+  <a href="#install"><svg aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="nav_install">Install</span></a>
+  <a class="dock__play" href="https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk"><svg aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="dock_get">Get</span></a>
+  <a href="#notes"><svg aria-hidden="true"><use href="#i-update"/></svg><span data-i18n="nav_notes">Patch notes</span></a>
+  <a href="#faq"><svg aria-hidden="true"><use href="#i-bell"/></svg><span data-i18n="nav_faq">FAQ</span></a>
+</nav>
 
-  // Valores simulados que se mueven como un teléfono real en reposo
-  function walk(start, min, max, jitter, spike) {
-    var v = start, out = [];
-    for (var i = 0; i < N; i++) out.push(next());
-    function next() {
-      v += (Math.random() - 0.5) * jitter;
-      if (Math.random() < spike) v += Math.random() * (max - min) * 0.5;
-      v = Math.max(min, Math.min(max, v * 0.92 + start * 0.08));
-      return v;
-    }
-    return { data: out, next: function () { out.push(next()); out.shift(); } };
-  }
-  var series = {
-    cpu: walk(14, 3, 95, 8, 0.08),
-    mem: walk(46, 44, 50, 0.6, 0),
-    disk: walk(2, 0, 60, 3, 0.05),
-    wifi: walk(20, 0, 90, 12, 0.1),
-    gpu: walk(6, 0, 70, 6, 0.06)
-  };
-
-  function draw(canvas, values, c, grid) {
-    var ctx = canvas.getContext("2d"), w = canvas.width, h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-    if (grid) {
-      ctx.strokeStyle = c; ctx.globalAlpha = 0.16; ctx.lineWidth = 1;
-      for (var i = 1; i < 10; i++) { var y = Math.round(h * i / 10) + 0.5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-      for (var j = 1; j < 20; j++) { var x = Math.round(w * j / 20) + 0.5; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    }
-    var step = w / (N - 1);
-    ctx.beginPath();
-    values.forEach(function (v, i) { var x = i * step, y = h - (v / 100) * h; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-    ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath();
-    ctx.globalAlpha = 0.32;
-    ctx.fillStyle = c; ctx.fill();
-    ctx.globalAlpha = 1; ctx.beginPath();
-    values.forEach(function (v, i) { var x = i * step, y = h - (v / 100) * h; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-    ctx.strokeStyle = c; ctx.lineWidth = grid ? 2 : 1.5; ctx.stroke();
-    ctx.lineWidth = grid ? 2 : 1.5; ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
-  }
-
-  var big = document.getElementById("big");
-  var minis = document.querySelectorAll(".res canvas");
-  function fmt(n) { return n.toFixed(2); }
-  function render() {
-    css = getComputedStyle(document.documentElement);
-    draw(big, series.cpu.data, color("--cpu"), true);
-    minis.forEach(function (cv) { var k = cv.dataset.key; draw(cv, series[k].data, color(colors[k]), false); });
-    var cpu = series.cpu.data[N - 1];
-    var ghz = 1.2 + cpu / 100 * 1.6;
-    document.getElementById("b-use").textContent = Math.round(cpu) + "%";
-    document.getElementById("b-speed").textContent = fmt(ghz) + " GHz";
-    document.getElementById("s-cpu").textContent = Math.round(cpu) + "% " + fmt(ghz) + " GHz";
-    document.getElementById("s-mem").textContent = "3.4/7.4 GB (" + Math.round(series.mem.data[N - 1]) + "%)";
-    document.getElementById("s-disk").textContent = "UFS " + Math.round(series.disk.data[N - 1]) + "%";
-    document.getElementById("s-gpu").textContent = "Adreno 610 " + Math.round(series.gpu.data[N - 1]) + "%";
-  }
-  render();
-  if (!reduce) {
-    setInterval(function () { Object.keys(series).forEach(function (k) { series[k].next(); }); render(); }, 1000);
-  }
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
-
-  // Última versión publicada y sus notas
-  fetch("https://api.github.com/repos/kevxngg/monitor-root/releases/latest")
-    .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-    .then(function (rel) {
-      var build = (rel.tag_name || "").replace("build-", "");
-      var date = new Date(rel.published_at).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric" });
-      document.getElementById("version").textContent = "Latest version: build " + build + ", released " + date + ". Requires Android 8.0 or later with permanent or temporary root.";
-      var box = document.getElementById("notes");
-      var html = '<p class="meta">Build ' + build + ", released " + date + '.</p><p>See the full changelog in <a href="' + rel.html_url + '">Releases</a>.</p>';
-      var body = notesHtml(rel.body || "");
-      if (body) html = html.replace(/<p>[^]*$/, "") + '<div>' + body + "</div>" + html.slice(html.indexOf("<p>", 4));
-      box.innerHTML = html;
-    })
-    .catch(function () { /* se queda el texto con el enlace a Releases */ });
-})();
-</script>
-
-<script>
-// Release text -> HTML: escape everything, then headings, bullets and **bold** only.
-function notesHtml(md) {
-  var esc = function (x) { return x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
-  var bold = function (x) { return x.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); };
-  var out = "", open = false;
-  md.split(/\r?\n/).forEach(function (line) {
-    var l = line.trim();
-    if (/^#{1,3} /.test(l)) { if (open) { out += "</ul>"; open = false; } out += "<h3>" + esc(l.replace(/^#+ /, "")) + "</h3>"; }
-    else if (/^[-*] /.test(l)) { if (!open) { out += "<ul>"; open = true; } out += "<li>" + bold(esc(l.slice(2))) + "</li>"; }
-  });
-  if (open) out += "</ul>";
-  return out;
-}
-(function () {
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var video = document.querySelector(".bg__video");
-  if (video) {
-    if (reduce) { video.removeAttribute("autoplay"); video.pause(); }
-    else video.playbackRate = 0.9;
-    // Pause the wallpaper while the tab is hidden (saves battery on phones)
-    document.addEventListener("visibilitychange", function () {
-      if (reduce) return;
-      if (document.hidden) video.pause(); else video.play().catch(function () {});
-    });
-  }
-  // The desktop dims as the page scrolls past the hero
-  var root = document.documentElement, ticking = false;
-  function dim() {
-    var k = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.75)));
-    root.style.setProperty("--dim", (k * 0.6).toFixed(3));
-    ticking = false;
-  }
-  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(dim); } }, { passive: true });
-  dim();
-  var items = document.querySelectorAll(".reveal");
-  if (reduce || !("IntersectionObserver" in window)) { items.forEach(function (el) { el.classList.add("is-in"); }); return; }
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
-  }, { rootMargin: "0px 0px -10% 0px", threshold: 0.06 });
-  items.forEach(function (el) { io.observe(el); });
-})();
-</script>
+<script src="i18n.js?v=6"></script>
+<script src="main.js?v=5"></script>
 </body>
 </html>
