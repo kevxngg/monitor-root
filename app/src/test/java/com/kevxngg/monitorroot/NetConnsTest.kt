@@ -72,4 +72,17 @@ class NetConnsTest {
         assertFalse(NetConns.isLoopback("142.250.200.4"))
         assertEquals("[::1]:53", NetConns.endpoint("::1", 53))
     }
+
+    @Test
+    fun parsesLiveUidCounters() {
+        val lines = listOf(
+            "@@uidstats", "10300 103300745 12507633", "1073 1234346 3088610", "bad line",
+            "@@tcp", "  sl  local_address rem_address   st", "10300 1 1",
+        )
+        val m = NetConns.parseUidStats(lines)
+        assertEquals(2, m.size)
+        assertEquals(103300745L, m[10300]!![0])
+        assertEquals(12507633L, m[10300]!![1])
+        assertEquals(3088610L, m[1073]!![1])
+    }
 }

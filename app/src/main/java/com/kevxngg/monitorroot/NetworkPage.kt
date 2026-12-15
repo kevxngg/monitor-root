@@ -4,6 +4,7 @@ import android.app.usage.NetworkStats
 import android.app.usage.NetworkStatsManager
 import android.content.Context
 import android.net.ConnectivityManager
+import android.os.SystemClock
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -51,17 +52,24 @@ private class Traffic(var wifiRx: Long = 0, var wifiTx: Long = 0, var mobRx: Lon
  * the live speed by comparing two readings) and the open connections (the kernel's socket tables).
  */
 private class NetReader(private val ctx: Context) {
-    private var prev: Map<Int, Traffic> = emptyMap()
-    private var prevTime = 0L
-    private var dayStart = 0L
+    // Live totals per uid (kernel counters) from the previous reading, for the speed
+    private var prevLive: Map<Int, LongArray> = emptyMap()
+    private var prevLiveTime = 0L
+    // Today's bytes per app (Android's statistics), refreshed every 15 s
+    private var today: Map<Int, Traffic> = emptyMap()
+    private var todayAt = 0L
     private var granted = false
+    /** false if Android refused its network statistics (no usage-stats permission). */
+    @Volatile var statsOk = true
+        private set
 
     private fun midnight(): Long = Calendar.getInstance().apply {
         set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
     }.timeInMillis
 
-    private fun query(map: HashMap<Int, Traffic>, type: Int, start: Long, end: Long) {
-        try {
+    /** false if the statistics could not be read. */
+    private fun query(map: HashMap<Int, Traffic>, type: Int, start: Long, end: Long): Boolean {
+        return try {
             val nsm = ctx.getSystemService(Context.NETWORK_STATS_SERVICE) as NetworkStatsManager
             val stats = nsm.querySummary(type, null, start, end)
             val b = NetworkStats.Bucket()
@@ -73,45 +81,64 @@ private class NetReader(private val ctx: Context) {
                 else { t.mobRx += b.rxBytes; t.mobTx += b.txBytes }
             }
             stats.close()
+            true
         } catch (_: Exception) {
+            false
         }
     }
 
-    fun read(): List<NetRow> {
+    /**
+     * Today's Wi‑Fi and mobile bytes. Android refreshes them itself when they are asked for
+     * (at most every 15 s), so nothing is forced: forcing it writes its files to storage every time.
+     */
+    private fun readToday(now: Long) {
+        if (todayAt != 0L && now - todayAt < 15_000L && statsOk) return
         if (!granted) {
             // The usage-stats permission lets Monitor read every app's network statistics
+            // (tried again until the statistics can be read)
             RootShell.run("appops set ${ctx.packageName} GET_USAGE_STATS allow")
-            granted = true
         }
-        // --poll: Android collects the latest bytes now (otherwise it only does so every half hour)
-        val lines = RootShell.run("dumpsys netstats --poll >/dev/null 2>&1; " + NetConns.SCRIPT)
-        val conns = NetConns.parse(lines)
-        val now = System.currentTimeMillis()
         val start = midnight()
-        val today = HashMap<Int, Traffic>()
+        val map = HashMap<Int, Traffic>()
         @Suppress("DEPRECATION")
-        query(today, ConnectivityManager.TYPE_WIFI, start, now)
+        val wifiOk = query(map, ConnectivityManager.TYPE_WIFI, start, now)
         @Suppress("DEPRECATION")
-        query(today, ConnectivityManager.TYPE_MOBILE, start, now)
+        val mobileOk = query(map, ConnectivityManager.TYPE_MOBILE, start, now)
+        granted = wifiOk || mobileOk
+        statsOk = granted
+        if (wifiOk && mobileOk) today = map
+        todayAt = now
+    }
 
-        // Speed: bytes since the previous reading (not across midnight, when the totals start again)
-        val dt = if (prevTime > 0 && start == dayStart) (now - prevTime) / 1000f else 0f
+    // Synchronized: a quick return to the tab can start a new reading while the previous one finishes
+    @Synchronized
+    fun read(): List<NetRow> {
+        val lines = RootShell.run(NetConns.UID_STATS_SCRIPT + "; " + NetConns.SCRIPT)
+        val live = NetConns.parseUidStats(lines)
+        val conns = NetConns.parse(lines)
+        val now = SystemClock.elapsedRealtime()
+        readToday(System.currentTimeMillis())
+
+        // Speed: bytes since the previous reading, from the kernel's counters per app
+        val dt = if (prevLiveTime > 0) (now - prevLiveTime) / 1000f else 0f
         val byUid = conns.groupBy { it.uid }
-        val uids = today.keys + byUid.keys
+        val uids = today.keys + byUid.keys + live.keys
         val rows = uids.mapNotNull { uid ->
             if (uid == NetworkStats.Bucket.UID_REMOVED) return@mapNotNull null
             val t = today[uid] ?: Traffic()
-            val p = prev[uid]
-            val down = if (dt > 0 && p != null) ((t.rx - p.rx) / dt).roundToLong().coerceAtLeast(0) else 0L
-            val up = if (dt > 0 && p != null) ((t.tx - p.tx) / dt).roundToLong().coerceAtLeast(0) else 0L
+            val l = live[uid]
+            val p = prevLive[uid]
+            val down = if (dt > 0 && l != null && p != null) ((l[0] - p[0]) / dt).roundToLong().coerceAtLeast(0) else 0L
+            val up = if (dt > 0 && l != null && p != null) ((l[1] - p[1]) / dt).roundToLong().coerceAtLeast(0) else 0L
             val c = byUid[uid].orEmpty()
-            if (t.rx + t.tx == 0L && c.isEmpty()) return@mapNotNull null
+            if (t.rx + t.tx == 0L && c.isEmpty() && down == 0L && up == 0L) return@mapNotNull null
             val (name, icon, pkg) = who(uid)
             NetRow(uid, name, icon, pkg, down, up, t.wifiRx + t.wifiTx, t.mobRx + t.mobTx, c)
         }
-        prev = today
-        prevTime = now
-        dayStart = start
+        if (live.isNotEmpty()) {
+            prevLive = live
+            prevLiveTime = now
+        }
         return rows
     }
 
@@ -197,7 +224,7 @@ fun NetworkPage(query: String) {
                 r.conns.filter { !NetConns.isLoopback(it.localIp) || (it.remote != null && !NetConns.isLoopback(it.remoteIp)) },
             )
         }.filter { r ->
-            (r.wifiToday + r.mobileToday > 0 || r.conns.isNotEmpty()) &&
+            (r.wifiToday + r.mobileToday > 0 || r.conns.isNotEmpty() || r.downBps > 0 || r.upBps > 0) &&
                 (matches(query, r.name, r.pkg, r.uid.toString()) || r.conns.any { matches(query, it.remoteIp) })
         }
         sortNetRows(l, sortId, asc)
@@ -269,6 +296,7 @@ fun NetworkPage(query: String) {
                 when {
                     data == null -> EmptyText(tr("Leyendo la red…"))
                     rows.isEmpty() && query.isNotBlank() -> NoMatchText(query)
+                    rows.isEmpty() && !reader.statsOk -> EmptyText(tr("Android no dejó leer las estadísticas de red. Monitor necesita root o Shizuku para darse ese permiso."))
                     rows.isEmpty() -> EmptyText(tr("Ninguna app usó la red hoy."))
                     // No item keys: with keys the list follows the top row when it moves (live sorting)
                     else -> LazyColumn(Modifier.fillMaxSize()) {

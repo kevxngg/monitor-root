@@ -104,7 +104,9 @@ object BatteryLog {
     /** [own] completed with Android's history (read with root or Shizuku, at most every 5 minutes). */
     fun withSystem(own: List<Entry>): List<Entry> {
         val now = android.os.SystemClock.elapsedRealtime()
-        if (systemAt == 0L || now - systemAt > SYSTEM_TTL_MS) {
+        // An empty answer (no access yet, command failed) is tried again a minute later, not in 5
+        val ttl = if (systemCache.isEmpty()) 60_000L else SYSTEM_TTL_MS
+        if (systemAt == 0L || now - systemAt > ttl) {
             systemCache = try { if (RootShell.open()) parseSystem(RootShell.run(SYSTEM_SCRIPT)) else emptyList() } catch (_: Exception) { emptyList() }
             systemAt = now
         }

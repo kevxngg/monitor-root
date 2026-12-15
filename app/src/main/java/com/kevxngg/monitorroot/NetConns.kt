@@ -25,6 +25,33 @@ object NetConns {
     const val SCRIPT = "echo @@tcp; cat /proc/net/tcp; echo @@tcp6; cat /proc/net/tcp6; " +
         "echo @@udp; cat /proc/net/udp; echo @@udp6; cat /proc/net/udp6"
 
+    /**
+     * Live bytes per app since boot (the kernel's counters, as Android's network service prints
+     * them): lines "uid received sent" after "@@uidstats". Reading them writes nothing to storage,
+     * unlike forcing Android to refresh its statistics.
+     */
+    const val UID_STATS_SCRIPT = "echo @@uidstats; dumpsys netstats 2>/dev/null | awk '" +
+        "/mAppUidStatsMap:/{f=1;next} f&&\$1~/^[0-9]+\$/{print \$1\" \"\$2\" \"\$4;next} f&&\$1!=\"uid\"{f=0}'"
+
+    /** Lines of [UID_STATS_SCRIPT] -> uid to [received, sent] bytes. */
+    fun parseUidStats(lines: List<String>): Map<Int, LongArray> {
+        val out = HashMap<Int, LongArray>()
+        var inside = false
+        for (raw in lines) {
+            val line = raw.trim()
+            if (line.startsWith("@@")) { inside = line == "@@uidstats"; continue }
+            if (!inside) continue
+            val f = line.split(WS)
+            if (f.size < 3) continue
+            val uid = f[0].toIntOrNull() ?: continue
+            val rx = f[1].toLongOrNull() ?: continue
+            val tx = f[2].toLongOrNull() ?: continue
+            val cur = out[uid]
+            if (cur == null) out[uid] = longArrayOf(rx, tx) else { cur[0] += rx; cur[1] += tx }
+        }
+        return out
+    }
+
     private val WS = Regex("\\s+")
 
     fun parse(lines: List<String>): List<Conn> {
