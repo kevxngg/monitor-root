@@ -8,7 +8,14 @@ Source code is available under the [MIT license](LICENSE). Copyright (c) 2026 ke
 
 **[Download the latest version (APK)](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/) · [All releases](https://github.com/kevxngg/monitor-root/releases)
 
-## What's new in 4.4
+## What's new in 4.5
+
+| | |
+|---|---|
+| **Fixed** | On some phones the keyboard closed as soon as you tapped the search box. Thanks to @PsykoRider for the report! |
+| **Fixed** | Update notes show titles in bold instead of literal asterisks. |
+
+### 4.4
 
 | | |
 |---|---|
