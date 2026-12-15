@@ -7,13 +7,17 @@ import android.net.ConnectivityManager
 import android.os.SystemClock
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,6 +28,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -199,6 +204,7 @@ private fun ConnRow(
     c: NetConns.Conn,
     selected: Boolean,
     last: Boolean,
+    indent: androidx.compose.ui.unit.Dp = 42.dp,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     menu: @Composable () -> Unit,
@@ -216,7 +222,7 @@ private fun ConnRow(
                 .fillMaxWidth()
                 .background(if (selected) win.select else win.card)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .padding(start = 42.dp, end = 12.dp, top = 4.dp, bottom = if (last) 8.dp else 4.dp),
+                .padding(start = indent, end = 12.dp, top = 4.dp, bottom = if (last) 8.dp else 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -239,6 +245,127 @@ private fun ConnRow(
     }
 }
 
+/** Second line of an app on the phone: today's data by network and its connections (only what it has). */
+private fun netSummary(r: NetRow): String {
+    val parts = listOfNotNull(
+        if (r.wifiToday > 0) "Wi‑Fi ${formatBytes(r.wifiToday)}" else null,
+        if (r.mobileToday > 0) tr("Datos") + " " + formatBytes(r.mobileToday) else null,
+        when (r.conns.size) {
+            0 -> null
+            1 -> tr("1 conexión")
+            else -> tr("%d conexiones", r.conns.size)
+        },
+    )
+    return if (parts.isEmpty()) tr("Sin datos hoy") else parts.joinToString("  ·  ")
+}
+
+/** A speed with its arrow: strong when there is traffic, faint at zero. */
+@Composable
+private fun SpeedLine(down: Boolean, bps: Long, size: Float) {
+    val win = LocalWin.current
+    val active = bps >= 1024
+    val tint = when {
+        !active -> win.sub.copy(alpha = 0.6f)
+        down -> win.accent
+        else -> win.text
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            if (down) Icons.Outlined.ArrowDownward else Icons.Outlined.ArrowUpward, null,
+            tint = tint, modifier = Modifier.size((size + 1f).dp),
+        )
+        Spacer(Modifier.width(3.dp))
+        Text(
+            formatRate(bps.toFloat()), fontSize = size.sp, color = if (active) win.text else win.sub,
+            fontWeight = if (down && active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1,
+        )
+    }
+}
+
+/**
+ * One app on the phone: no columns to scroll sideways. Name and today's data on the left,
+ * the live speed on the right; its connections open underneath.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun NetListRow(
+    r: NetRow,
+    expanded: Boolean,
+    selected: Boolean,
+    onToggle: () -> Unit,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    menu: @Composable () -> Unit,
+) {
+    val win = LocalWin.current
+    val textColor = if (selected && win.mac) Color.White else win.text
+    CompositionLocalProvider(LocalRowText provides textColor) {
+        Box(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .background(if (selected) win.select else Color.Transparent)
+                    .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                    .padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Chevron(expanded, r.conns.isNotEmpty(), onToggle)
+                Spacer(Modifier.width(2.dp))
+                AppIcon(r.icon, r.name, 26.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(r.name, fontSize = 14.sp, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        netSummary(r), fontSize = 11.5.sp, lineHeight = 14.sp,
+                        color = if (selected && win.mac) Color.White.copy(alpha = 0.85f) else win.sub,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Column(horizontalAlignment = Alignment.End) {
+                    SpeedLine(down = true, bps = r.downBps, size = 13f)
+                    SpeedLine(down = false, bps = r.upBps, size = 11.5f)
+                }
+            }
+            menu()
+        }
+    }
+}
+
+/** Sort order of the phone list: one tap per choice, the same choice again flips the direction. */
+@Composable
+private fun NetSortBar(sortId: String, asc: Boolean, onSort: (String) -> Unit) {
+    val win = LocalWin.current
+    val options = listOf("speed" to tr("Velocidad"), "today" to tr("Hoy"), "conns" to tr("Conexiones"), "name" to tr("Nombre"))
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        options.forEach { (id, label) ->
+            val on = id == sortId
+            Row(
+                Modifier
+                    .clip(corner(6))
+                    .background(if (on) win.select else Color.Transparent)
+                    .border(1.dp, if (on) win.accent.copy(alpha = 0.6f) else win.border, corner(6))
+                    .clickable { onSort(id) }
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(label, fontSize = 12.sp, color = if (on) win.text else win.sub, maxLines = 1)
+                if (on) {
+                    Spacer(Modifier.width(2.dp))
+                    Icon(
+                        if (asc) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown, null,
+                        tint = win.text, modifier = Modifier.size(14.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** Equal values keep a fixed order: by name, then by uid. */
 private val NET_TIE = compareBy<NetRow>({ it.name.lowercase() }, { it.uid })
 
@@ -252,6 +379,8 @@ fun sortNetRows(rows: List<NetRow>, id: String, asc: Boolean): List<NetRow> = Li
         "wifi" -> r.wifiToday
         "mobile" -> r.mobileToday
         "conns" -> r.conns.size
+        "speed" -> kbs(r.downBps + r.upBps)
+        "today" -> r.wifiToday + r.mobileToday
         else -> r.name.lowercase()
     }
 }
@@ -263,7 +392,8 @@ fun NetworkPage(query: String) {
     val clipboard = LocalClipboardManager.current
     val reader = remember { NetReader(ctx.applicationContext) }
     var data by remember { mutableStateOf<List<NetRow>?>(null) }
-    var sortId by remember { mutableStateOf("down") }
+    val compact = LocalCompact.current
+    var sortId by remember { mutableStateOf(if (compact) "speed" else "down") }
     var asc by remember { mutableStateOf(false) }
     var selKey by remember { mutableStateOf<String?>(null) }
     var menuKey by remember { mutableStateOf<String?>(null) }
@@ -341,11 +471,64 @@ fun NetworkPage(query: String) {
                 )
             )
         }
-        Text(
-            tr("Velocidad actual, datos usados hoy y conexiones abiertas de cada app."),
-            fontSize = 12.sp, color = win.sub, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
-        )
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+        // All apps together, right now and today
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SpeedLine(down = true, bps = totalDown, size = 13f)
+            Spacer(Modifier.width(14.dp))
+            SpeedLine(down = false, bps = totalUp, size = 13f)
+            Spacer(Modifier.weight(1f))
+            Text(
+                tr("Hoy: %s", formatBytes(rows.sumOf { it.wifiToday + it.mobileToday })),
+                fontSize = 12.sp, color = win.sub, maxLines = 1,
+            )
+        }
+        if (compact) {
+            NetSortBar(sortId, asc) { id ->
+                if (sortId == id) asc = !asc else { sortId = id; asc = id == "name" }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth().padding(top = 2.dp)) {
+                when {
+                    data == null -> EmptyText(tr("Leyendo la red…"))
+                    rows.isEmpty() && query.isNotBlank() -> NoMatchText(query)
+                    rows.isEmpty() && !reader.statsOk -> EmptyText(tr("Android no dejó leer las estadísticas de red. Monitor necesita root o Shizuku para darse ese permiso."))
+                    rows.isEmpty() -> EmptyText(tr("Ninguna app usó la red hoy."))
+                    // No item keys: with keys the list follows the top row when it moves (live sorting)
+                    else -> LazyColumn(Modifier.fillMaxSize()) {
+                        rows.forEach { r ->
+                            item {
+                                val isOpen = r.key in expanded
+                                NetListRow(
+                                    r, expanded = isOpen, selected = selKey == r.key,
+                                    onToggle = { expanded = if (isOpen) expanded - r.key else expanded + r.key },
+                                    onClick = {
+                                        selKey = r.key
+                                        // A tap opens or closes its connections (nothing else to do on the phone)
+                                        if (r.conns.isNotEmpty()) expanded = if (isOpen) expanded - r.key else expanded + r.key
+                                    },
+                                    onLongClick = { selKey = r.key; menuKey = r.key },
+                                    menu = { WinMenu(menuKey == r.key, { menuKey = null }, appMenu(r)) },
+                                )
+                            }
+                            if (r.key in expanded && r.conns.isNotEmpty()) {
+                                val list = r.conns.sortedWith(compareBy({ it.state.ordinal }, { it.proto }, { it.remoteIp }, { it.remotePort }, { it.localPort }))
+                                itemsIndexed(list) { ci, c ->
+                                    val ck = "${r.key}|${c.proto}|${c.local}|${c.remote}"
+                                    ConnRow(
+                                        c, selected = selKey == ck, last = ci == list.lastIndex, indent = 72.dp,
+                                        onClick = { selKey = ck },
+                                        onLongClick = { selKey = ck; menuKey = ck },
+                                        menu = { WinMenu(menuKey == ck, { menuKey = null }, connMenu(c)) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val nameW = nameWidth(maxWidth, cols)
             Column(Modifier.fillMaxSize()) {
                 TableHeader(tr("Nombre"), nameW, cols, h, sortId, asc) { id ->
