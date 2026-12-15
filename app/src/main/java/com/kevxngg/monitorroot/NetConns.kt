@@ -137,6 +137,17 @@ object NetConns {
         return "$head::$tail"
     }
 
+    /**
+     * IPv6 addresses longer than [max] characters keep their start and their last group
+     * ("2803:1800:138f:fa01…:a1b2"), so they fit the narrow name column; IPv4 is never shortened.
+     */
+    fun shortIp(ip: String, max: Int = 22): String {
+        if (!ip.contains(':') || ip.length <= max) return ip
+        val last = ip.substringAfterLast(':')
+        val head = ip.take(max - last.length - 2).trimEnd(':')
+        return "$head…:$last"
+    }
+
     fun endpoint(ip: String, port: Int) = if (ip.contains(':')) "[$ip]:$port" else "$ip:$port"
 
     /** Loopback (127.x, ::1): traffic inside the phone, not to the internet. */

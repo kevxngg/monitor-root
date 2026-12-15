@@ -173,11 +173,15 @@ private fun connStateText(s: NetConns.State): String = when (s) {
 }
 
 /** Text of a connection: protocol, the other end (or the local port it listens on) and its service. */
-private fun connText(c: NetConns.Conn): String {
-    val target = c.remote ?: c.local
+private fun connKind(c: NetConns.Conn): String {
     val svc = NetConns.service(c.proto, if (c.remote != null) c.remotePort else c.localPort)
-    return "${c.proto}  $target" + (svc?.let { "  ·  $it" } ?: "")
+    return c.proto + (svc?.let { "  ·  $it" } ?: "")
 }
+
+/** The other end (or the local port it listens on), with long IPv6 addresses shortened in the middle. */
+private fun connAddress(c: NetConns.Conn): String =
+    if (c.remote != null) NetConns.endpoint(NetConns.shortIp(c.remoteIp), c.remotePort)
+    else NetConns.endpoint(NetConns.shortIp(c.localIp), c.localPort)
 
 /** Equal values keep a fixed order: by name, then by uid. */
 private val NET_TIE = compareBy<NetRow>({ it.name.lowercase() }, { it.uid })
@@ -338,12 +342,14 @@ fun NetworkPage(query: String) {
                                         menu = { WinMenu(menuKey == ck, { menuKey = null }, connMenu(c)) },
                                     ) {
                                         Spacer(Modifier.width(34.dp))
-                                        // Two lines: on the phone the name column is narrow and IPv6 addresses are long
-                                        Text(
-                                            connText(c), fontSize = 12.sp, lineHeight = 14.sp, color = LocalRowText.current ?: win.text,
-                                            maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.padding(vertical = 3.dp),
-                                        )
+                                        // Address on top, protocol and service below: the name column is narrow on the phone
+                                        Column(Modifier.padding(vertical = 3.dp)) {
+                                            Text(
+                                                connAddress(c), fontSize = 12.sp, lineHeight = 14.sp,
+                                                color = LocalRowText.current ?: win.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Text(connKind(c), fontSize = 10.5.sp, lineHeight = 12.sp, color = win.sub, maxLines = 1)
+                                        }
                                     }
                                 }
                             }

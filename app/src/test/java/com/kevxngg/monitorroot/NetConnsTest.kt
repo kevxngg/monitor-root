@@ -85,4 +85,15 @@ class NetConnsTest {
         assertEquals(12507633L, m[10300]!![1])
         assertEquals(3088610L, m[1073]!![1])
     }
+
+    @Test
+    fun longIpv6IsShortenedInTheMiddle() {
+        val ip = "2803:1800:138f:fa01:1c2d:3e4f:5a6b:a1b2"
+        val short = NetConns.shortIp(ip)
+        assertTrue(short.length <= 22)
+        assertTrue(short.startsWith("2803:1800:138f"))
+        assertTrue(short.endsWith("…:a1b2"))
+        assertEquals("142.250.200.4", NetConns.shortIp("142.250.200.4"))
+        assertEquals("2a00:1450::200e", NetConns.shortIp("2a00:1450::200e"))
+    }
 }
