@@ -5,6 +5,9 @@ import android.app.usage.NetworkStatsManager
 import android.content.Context
 import android.net.ConnectivityManager
 import android.os.SystemClock
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -13,7 +16,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -183,6 +189,56 @@ private fun connAddress(c: NetConns.Conn): String =
     if (c.remote != null) NetConns.endpoint(NetConns.shortIp(c.remoteIp), c.remotePort)
     else NetConns.endpoint(NetConns.shortIp(c.localIp), c.localPort)
 
+/**
+ * One connection under its app: a full-width row (not split into the table's columns, which
+ * have nothing to show for a connection), on a soft background so it reads as part of the app.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ConnRow(
+    c: NetConns.Conn,
+    selected: Boolean,
+    last: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    menu: @Composable () -> Unit,
+) {
+    val win = LocalWin.current
+    val tint = when (c.state) {
+        NetConns.State.ESTABLISHED -> win.eco
+        NetConns.State.CONNECTING -> win.warn
+        NetConns.State.LISTENING -> win.accent
+        else -> win.sub
+    }
+    Box(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(if (selected) win.select else win.card)
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .padding(start = 42.dp, end = 12.dp, top = 4.dp, bottom = if (last) 8.dp else 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    connAddress(c), fontSize = 12.sp, lineHeight = 15.sp,
+                    color = if (selected && win.mac) Color.White else win.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Text(connKind(c), fontSize = 10.5.sp, lineHeight = 13.sp, color = win.sub, maxLines = 1)
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                connStateText(c.state), fontSize = 11.sp, color = tint, maxLines = 1,
+                modifier = Modifier
+                    .clip(corner(10))
+                    .background(tint.copy(alpha = 0.12f))
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
+        menu()
+    }
+}
+
 /** Equal values keep a fixed order: by name, then by uid. */
 private val NET_TIE = compareBy<NetRow>({ it.name.lowercase() }, { it.uid })
 
@@ -332,25 +388,12 @@ fun NetworkPage(query: String) {
                                 val list = r.conns.sortedWith(compareBy({ it.state.ordinal }, { it.proto }, { it.remoteIp }, { it.remotePort }, { it.localPort }))
                                 itemsIndexed(list) { ci, c ->
                                     val ck = "${r.key}|${c.proto}|${c.local}|${c.remote}"
-                                    TableRow(
-                                        nameW, cols,
-                                        listOf(Cell(""), Cell(""), Cell(""), Cell(""), Cell(connStateText(c.state))),
-                                        h, row = ci,
-                                        selected = selKey == ck,
+                                    ConnRow(
+                                        c, selected = selKey == ck, last = ci == list.lastIndex,
                                         onClick = { selKey = ck },
                                         onLongClick = { selKey = ck; menuKey = ck },
                                         menu = { WinMenu(menuKey == ck, { menuKey = null }, connMenu(c)) },
-                                    ) {
-                                        Spacer(Modifier.width(34.dp))
-                                        // Address on top, protocol and service below: the name column is narrow on the phone
-                                        Column(Modifier.padding(vertical = 3.dp)) {
-                                            Text(
-                                                connAddress(c), fontSize = 12.sp, lineHeight = 14.sp,
-                                                color = LocalRowText.current ?: win.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                            )
-                                            Text(connKind(c), fontSize = 10.5.sp, lineHeight = 12.sp, color = win.sub, maxLines = 1)
-                                        }
-                                    }
+                                    )
                                 }
                             }
                         }
