@@ -103,8 +103,13 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
 
     fun setEnabled(r: StartRow, on: Boolean) {
         scope.launch(Dispatchers.IO) {
-            val verb = if (on) "enable" else "disable"
-            RootShell.run(r.comps.joinToString("; ") { "pm $verb ${Actions.q("${it.packageName}/${it.className}")}" })
+            if (SelfStartup.isOwn(r.pkg, ctx)) {
+                // Monitor itself: without `pm`, which would force-stop the app while changing it
+                runCatching { SelfStartup.set(ctx, on) }
+            } else {
+                val verb = if (on) "enable" else "disable"
+                RootShell.run(r.comps.joinToString("; ") { "pm $verb ${Actions.q("${it.packageName}/${it.className}")}" })
+            }
             val fresh = loadStartup()
             data = fresh
             // Read back: only says it worked if the system really changed it
@@ -129,7 +134,8 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
         PageHeader(tr("Aplicaciones de arranque")) {
             CmdButton(Icons.Outlined.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
             // Android does not let the "shell" user (Shizuku) change other apps' components
-            val canChange = !RootShell.viaShizuku
+            // (Monitor's own row is changed by the app itself, so it works with Shizuku too)
+            val canChange = !RootShell.viaShizuku || (selected != null && SelfStartup.isOwn(selected.pkg, ctx))
             CmdButton(Icons.Outlined.CheckCircle, tr("Habilitar"), enabled = canChange && selected != null && selected.enabledCount < selected.comps.size) {
                 selected?.let { setEnabled(it, true) }
             }
@@ -178,14 +184,15 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
                                 onClick = { selPkg = r.pkg },
                                 onLongClick = { selPkg = r.pkg; menuPkg = r.pkg },
                                 menu = {
+                                    val own = SelfStartup.isOwn(r.pkg, ctx)
                                     WinMenu(
                                         menuPkg == r.pkg, { menuPkg = null },
                                         listOf(
                                             MenuEntry(
                                                 (if (r.enabled) tr("Deshabilitar") else tr("Habilitar")) +
-                                                    (if (RootShell.viaShizuku) " (${tr("solo con root")})" else ""),
+                                                    (if (RootShell.viaShizuku && !own) " (${tr("solo con root")})" else ""),
                                                 if (r.enabled) Icons.Outlined.DoNotDisturbOn else Icons.Outlined.CheckCircle,
-                                                enabled = !RootShell.viaShizuku,
+                                                enabled = !RootShell.viaShizuku || own,
                                             ) {
                                                 setEnabled(r, !r.enabled)
                                             },

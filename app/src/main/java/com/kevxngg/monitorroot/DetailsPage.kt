@@ -158,6 +158,7 @@ fun DetailsPage(
                             menu = { WinMenu(menuPid == p.pid, { menuPid = null }, menuFor(p)) },
                             height = 30.dp,
                             row = i,
+                            tint = ProcColors.tint(ProcColors.kindOf(p, ctx.packageName), win.dark),
                         ) {
                             AppIcon(p.icon, p.name, 16.dp)
                             Spacer(Modifier.width(8.dp))

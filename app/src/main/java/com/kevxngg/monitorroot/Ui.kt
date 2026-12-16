@@ -24,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -192,11 +194,15 @@ fun WinMenu(expanded: Boolean, onDismiss: () -> Unit, entries: List<MenuEntry>) 
 fun CmdMore(entries: List<MenuEntry>) {
     val win = LocalWin.current
     var open by remember { mutableStateOf(false) }
+    val table = LocalTable.current
+    val withColumns = if (table.isNotEmpty() && TableLayouts.known.containsKey(table)) {
+        entries + MenuEntry(tr("Columnas…"), Icons.Outlined.ViewColumn) { TableLayouts.chooser = table }
+    } else entries
     Box {
         Box(Modifier.clip(corner(4)).clickable { open = true }.padding(11.dp)) {
             Icon(Icons.Outlined.MoreHoriz, tr("Más"), tint = win.text, modifier = Modifier.size(18.dp))
         }
-        WinMenu(open, { open = false }, entries)
+        WinMenu(open, { open = false }, withColumns)
     }
 }
 
@@ -211,9 +217,11 @@ class Cell(
     val iconTint: Color? = null,
 )
 
-/** Width of the Name column: fills the screen if there is spare space. */
+/** Width of the Name column: fills the screen if there is spare space. Hidden columns don't count. */
+@Composable
 fun nameWidth(total: Dp, cols: List<Col>, min: Dp = 170.dp): Dp {
-    val rest = cols.fold(0.dp) { acc, c -> acc + c.width }
+    val table = LocalTable.current
+    val rest = cols.fold(0.dp) { acc, c -> if (TableLayouts.isHidden(table, c.id)) acc else acc + TableLayouts.width(table, c) }
     val w = total - rest
     return if (w < min) min else w
 }
@@ -230,28 +238,103 @@ fun TableHeader(
     onSort: ((String) -> Unit)?,
 ) {
     val win = LocalWin.current
+    val table = LocalTable.current
+    // Lets the "Columnas…" menu and dialog know this table's columns
+    if (table.isNotEmpty()) {
+        SideEffect {
+            val now = TableLayouts.known[table]
+            if (now == null || now.map { it.id to it.title } != cols.map { it.id to it.title }) TableLayouts.known[table] = cols
+        }
+        DisposableEffect(table) { onDispose { TableLayouts.known.remove(table) } }
+    }
+    val openColumns: (() -> Unit)? = if (table.isEmpty()) null else ({ TableLayouts.chooser = table })
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min)
             .then(if (win.mac) Modifier.background(win.mica) else Modifier)
             .bottomLine(win.border),
     ) {
-        HeaderCell(nameTitle, null, sortId == "name", asc, nameW, false, onSort?.let { { it("name") } })
+        HeaderCell(nameTitle, null, sortId == "name", asc, nameW, false, onSort?.let { { it("name") } }, openColumns)
         Row(Modifier.horizontalScroll(h)) {
             cols.forEach { c ->
+                if (TableLayouts.isHidden(table, c.id)) return@forEach
+                val w = TableLayouts.width(table, c)
                 Box(Modifier.width(1.dp).fillMaxHeight().padding(vertical = 6.dp).background(win.divider))
-                HeaderCell(c.title, c.top, sortId == c.id, asc, c.width - 1.dp, c.end, onSort?.let { { it(c.id) } })
+                Box(Modifier.width(w - 1.dp).fillMaxHeight()) {
+                    HeaderCell(c.title, c.top, sortId == c.id, asc, w - 1.dp, c.end, onSort?.let { { it(c.id) } }, openColumns)
+                    if (table.isNotEmpty()) ResizeHandle(table, c, Modifier.align(Alignment.CenterEnd))
+                }
             }
         }
     }
+    if (table.isNotEmpty() && TableLayouts.chooser == table) ColumnsDialog(table, nameTitle) { TableLayouts.chooser = null }
+}
+
+/** Edge of a column title: dragging it sideways changes the column's width. */
+@Composable
+private fun ResizeHandle(table: String, c: Col, modifier: Modifier) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val id = c.id
+    val default = c.width
+    Box(
+        modifier.width(14.dp).fillMaxHeight().pointerInput(table, id, default) {
+            detectHorizontalDragGestures(onDragEnd = { TableLayouts.save() }, onDragCancel = { TableLayouts.save() }) { change, dx ->
+                change.consume()
+                val col = Col(id, "", default)
+                val now = TableLayouts.width(table, col).value
+                TableLayouts.resize(table, col, now + (if (rtl) -dx else dx) / density.density)
+            }
+        },
+    )
 }
 
 @Composable
-private fun HeaderCell(title: String, top: String?, active: Boolean, asc: Boolean, width: Dp, end: Boolean, onClick: (() -> Unit)?) {
+private fun ColumnsDialog(table: String, nameTitle: String, onDismiss: () -> Unit) {
+    val win = LocalWin.current
+    val cols = TableLayouts.known[table] ?: return
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("Columnas"), fontSize = 18.sp) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    tr("Elige qué columnas ver. Para cambiar el ancho de una columna, arrastra el borde derecho de su título."),
+                    fontSize = 13.sp, color = win.sub, modifier = Modifier.padding(bottom = 6.dp),
+                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = true, onCheckedChange = null, enabled = false, modifier = Modifier.padding(12.dp))
+                    Text(nameTitle, fontSize = 14.sp, color = win.sub)
+                }
+                cols.forEach { c ->
+                    val shown = !TableLayouts.isHidden(table, c.id)
+                    Row(
+                        Modifier.fillMaxWidth().clickable { TableLayouts.setHidden(table, c.id, shown) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(checked = shown, onCheckedChange = { TableLayouts.setHidden(table, c.id, !it) })
+                        Text(c.title, fontSize = 14.sp, color = win.text)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Aceptar")) } },
+        dismissButton = {
+            TextButton(enabled = TableLayouts.isCustom(table), onClick = { TableLayouts.reset(table) }) { Text(tr("Restablecer")) }
+        },
+    )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun HeaderCell(title: String, top: String?, active: Boolean, asc: Boolean, width: Dp, end: Boolean, onClick: (() -> Unit)?, onLongClick: (() -> Unit)?) {
     val win = LocalWin.current
     val align = if (end) Alignment.End else Alignment.Start
     Column(
         Modifier.width(width).fillMaxHeight()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(
+                if (onClick != null || onLongClick != null) Modifier.combinedClickable(onClick = { onClick?.invoke() }, onLongClick = onLongClick)
+                else Modifier
+            )
             .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalAlignment = align,
         verticalArrangement = Arrangement.Bottom,
@@ -283,11 +366,15 @@ fun TableRow(
     menu: @Composable () -> Unit = {},
     height: Dp = 34.dp,
     row: Int = 0,                    // row position, for the gray/white zebra striping of the Mac style
+    /** Process highlighting colour for the whole row (see [ProcColors]). */
+    tint: Color? = null,
     name: @Composable RowScope.() -> Unit,
 ) {
     val win = LocalWin.current
+    val table = LocalTable.current
     val rowBg = when {
         selected -> win.select
+        tint != null -> tint
         win.mac && row % 2 == 1 -> win.card
         else -> Color.Transparent
     }
@@ -309,10 +396,11 @@ fun TableRow(
             )
             Row(Modifier.fillMaxHeight().horizontalScroll(h)) {
                 cols.forEachIndexed { i, c ->
+                    if (TableLayouts.isHidden(table, c.id)) return@forEachIndexed
                     val cell = cells.getOrNull(i) ?: Cell("")
                     val bg = if (!selected && !win.mac && cell.heat != null) win.heat(cell.heat) else Color.Transparent
                     Row(
-                        Modifier.width(c.width).fillMaxHeight().padding(start = 1.dp).background(bg).padding(horizontal = 8.dp),
+                        Modifier.width(TableLayouts.width(table, c)).fillMaxHeight().padding(start = 1.dp).background(bg).padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = if (c.end) Arrangement.End else Arrangement.Start,
                     ) {

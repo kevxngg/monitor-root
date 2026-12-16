@@ -8,7 +8,15 @@ Source code is available under the [MIT license](LICENSE). Copyright (c) 2026 ke
 
 **[Download the latest version (APK)](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/) · [All releases](https://github.com/kevxngg/monitor-root/releases)
 
-## What's new in 4.5
+## What's new in 4.6
+
+| | |
+|---|---|
+| **New** | **Choose and resize columns** in every table: hold a column title (or **More → Columns…**) to pick columns, drag a title's edge to change its width. Thanks to Osval! |
+| **New** | **Process colors** (Settings): tint Processes and Details rows by kind — Monitor, suspended, system, services and apps. Thanks to Osval! |
+| **Fixed** | Turning Monitor off in **Startup apps** no longer closes the app or stops its background checks. Thanks to Osval for the report! |
+
+### 4.5
 
 | | |
 |---|---|

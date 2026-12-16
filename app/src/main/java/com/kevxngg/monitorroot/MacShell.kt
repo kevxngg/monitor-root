@@ -59,17 +59,19 @@ fun MacShell(
             if (snap == null) {
                 CenterText(tr("Leyendo datos del sistema…"))
             } else {
-                when (page) {
-                    Page.PROCESSES -> ProcessesPage(snap, query, onRun) { onFocusPid(it); onPage(Page.DETAILS) }
-                    Page.PERFORMANCE -> PerformancePage(snap, hist, onRun)
-                    Page.HISTORY -> HistoryPage(snap, query, onRun)
-                    Page.STARTUP -> StartupPage(snap, query, onRun)
-                    Page.USERS -> UsersPage(snap, query, onRun)
-                    Page.DETAILS -> DetailsPage(snap, query, focusPid, { onFocusPid(null) }, onRun)
-                    Page.SERVICES -> ServicesPage(snap, query, onRun) { onFocusPid(it); onPage(Page.DETAILS) }
-                    Page.GAMES -> GamesPage(onRun)
-                    Page.NETWORK -> NetworkPage(query)
-                    Page.SETTINGS -> SettingsPage(onLatest)
+                CompositionLocalProvider(LocalTable provides page.name) {
+                    when (page) {
+                        Page.PROCESSES -> ProcessesPage(snap, query, onRun) { onFocusPid(it); onPage(Page.DETAILS) }
+                        Page.PERFORMANCE -> PerformancePage(snap, hist, onRun)
+                        Page.HISTORY -> HistoryPage(snap, query, onRun)
+                        Page.STARTUP -> StartupPage(snap, query, onRun)
+                        Page.USERS -> UsersPage(snap, query, onRun)
+                        Page.DETAILS -> DetailsPage(snap, query, focusPid, { onFocusPid(null) }, onRun)
+                        Page.SERVICES -> ServicesPage(snap, query, onRun) { onFocusPid(it); onPage(Page.DETAILS) }
+                        Page.GAMES -> GamesPage(onRun)
+                        Page.NETWORK -> NetworkPage(query)
+                        Page.SETTINGS -> SettingsPage(onLatest)
+                    }
                 }
             }
         }

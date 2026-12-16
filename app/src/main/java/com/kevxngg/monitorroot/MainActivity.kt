@@ -95,9 +95,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Diag.init(applicationContext)
         Prefs.init(applicationContext)
+        TableLayouts.init(applicationContext)
+        ProcColors.init(applicationContext)
         Apps.init(applicationContext)
         I18n.init(applicationContext)
         UpdateWorker.schedule(applicationContext)
+        runCatching { SelfStartup.repair(applicationContext) }
         setContent {
             val style = Prefs.uiStyle.coerceIn(0, UiStyles.NAMES.size - 1)
             // On macOS the default theme is light; on Windows it follows the system
@@ -426,21 +429,23 @@ fun Shell() {
                                 CenterText(tr("Leyendo datos del sistema…"))
                             } else {
                                 val onRun = { runOpen = true }
-                                when (page) {
-                                    Page.PROCESSES -> ProcessesPage(s, query, onRun) { pid ->
-                                        focusPid = pid; page = Page.DETAILS
+                                CompositionLocalProvider(LocalTable provides page.name) {
+                                    when (page) {
+                                        Page.PROCESSES -> ProcessesPage(s, query, onRun) { pid ->
+                                            focusPid = pid; page = Page.DETAILS
+                                        }
+                                        Page.PERFORMANCE -> PerformancePage(s, hist, onRun)
+                                        Page.HISTORY -> HistoryPage(s, query, onRun)
+                                        Page.STARTUP -> StartupPage(s, query, onRun)
+                                        Page.USERS -> UsersPage(s, query, onRun)
+                                        Page.DETAILS -> DetailsPage(s, query, focusPid, { focusPid = null }, onRun)
+                                        Page.SERVICES -> ServicesPage(s, query, onRun) { pid ->
+                                            focusPid = pid; page = Page.DETAILS
+                                        }
+                                        Page.GAMES -> GamesPage(onRun)
+                                        Page.NETWORK -> NetworkPage(query)
+                                        Page.SETTINGS -> SettingsPage { latestInfo = it }
                                     }
-                                    Page.PERFORMANCE -> PerformancePage(s, hist, onRun)
-                                    Page.HISTORY -> HistoryPage(s, query, onRun)
-                                    Page.STARTUP -> StartupPage(s, query, onRun)
-                                    Page.USERS -> UsersPage(s, query, onRun)
-                                    Page.DETAILS -> DetailsPage(s, query, focusPid, { focusPid = null }, onRun)
-                                    Page.SERVICES -> ServicesPage(s, query, onRun) { pid ->
-                                        focusPid = pid; page = Page.DETAILS
-                                    }
-                                    Page.GAMES -> GamesPage(onRun)
-                                    Page.NETWORK -> NetworkPage(query)
-                                    Page.SETTINGS -> SettingsPage { latestInfo = it }
                                 }
                             }
                         }
