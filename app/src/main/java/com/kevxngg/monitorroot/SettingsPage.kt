@@ -240,6 +240,11 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
             SettingCard(Icons.Outlined.Badge, tr("Mostrar nombres de paquete"), tr("Muestra com.ejemplo.app en lugar del nombre de la app")) {
                 WinSwitch(Prefs.showPackageNames) { Prefs.showPackageNames = it; Prefs.save() }
             }
+            ProcColorsCard()
+            Text(
+                tr("Para elegir las columnas de una pestaña, mantén pulsado el título de una columna o usa Más → Columnas…"),
+                fontSize = 12.sp, color = win.sub, modifier = Modifier.padding(start = 4.dp),
+            )
             Spacer(Modifier.height(8.dp))
             SectionLabel(tr("Modo de eficiencia"))
             SettingCard(Icons.Outlined.Eco, tr("Apps en modo de eficiencia"), tr("%d apps con prioridad baja", Prefs.efficiency.size)) {

@@ -8,7 +8,15 @@ Source code is available under the [MIT license](LICENSE). Copyright (c) 2026 ke
 
 **[Download the latest version (APK)](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/) · [All releases](https://github.com/kevxngg/monitor-root/releases)
 
-## What's new in 4.5
+## What's new in 4.6
+
+| | |
+|---|---|
+| **New** | **Choose and resize columns** in every table: hold a column title (or **More → Columns…**) to pick columns, drag a title's edge to change its width. Thanks to @Ozz_Val! |
+| **New** | **Process colors** (Settings): tint Processes and Details rows by kind — Monitor, suspended, system, services and apps. Thanks to @Ozz_Val! |
+| **Fixed** | Turning Monitor off in **Startup apps** no longer closes the app or stops its background checks. Thanks to @Ozz_Val for the report! |
+
+### 4.5
 
 | | |
 |---|---|
@@ -20,7 +28,7 @@ Source code is available under the [MIT license](LICENSE). Copyright (c) 2026 ke
 | | |
 |---|---|
 | **New** | **Network tab:** live download and upload speed per app, the data each app used today over Wi‑Fi and mobile data, and its open connections (address, service and state). |
-| **New** | **Double-tap the floating monitor** to open Monitor. Thanks to Osval for the idea! |
+| **New** | **Double-tap the floating monitor** to open Monitor. Thanks to @Ozz_Val for the idea! |
 | **Improved** | **Full battery history:** the chart now uses Android's own history, so it covers the whole last 24 hours. |
 | **Improved** | **Less battery use:** the floating monitor skips FPS when it doesn't show them, and processes are read only in the tabs that list them. |
 | **Improved** | Power and current show plain numbers while charging and keep the minus sign while discharging. |

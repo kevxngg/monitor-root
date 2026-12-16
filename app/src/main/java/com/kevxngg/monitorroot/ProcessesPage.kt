@@ -227,6 +227,10 @@ fun ProcessesPage(
                             item {
                                 TableRow(
                                     nameW, cols, cells(r), h, row = ri,
+                                    tint = ProcColors.tint(
+                                        ProcColors.kindOf(r.pkg, ctx.packageName, r.suspended, r.pkg?.let { Apps.meta(it)?.system } == true, r.launchable),
+                                        win.dark,
+                                    ),
                                     selected = selKey == r.key,
                                     onClick = { selKey = r.key },
                                     onLongClick = { selKey = r.key; menuKey = r.key },
@@ -250,6 +254,7 @@ fun ProcessesPage(
                                     val cr = childRow(p)
                                     TableRow(
                                         nameW, cols, cells(cr), h, row = ci,
+                                        tint = ProcColors.tint(ProcColors.kindOf(p, ctx.packageName), win.dark),
                                         selected = selKey == cr.key,
                                         onClick = { selKey = cr.key },
                                         onLongClick = { selKey = cr.key; menuKey = cr.key },

@@ -4,7 +4,9 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.SystemClock
 
 /**
@@ -19,7 +21,10 @@ class UpdateAlarm : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 schedule(app)
                 // After updating, the "Downloading…" notification of the previous version is removed
-                if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) UpdateWorker.cancelNotification(app)
+                if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+                    UpdateWorker.cancelNotification(app)
+                    SelfStartup.repair(app)
+                }
                 Prefs.init(app)
                 if (Prefs.gameMode) Thread { GameMode.start(app) }.start()
                 return
@@ -77,5 +82,42 @@ class InstallUpdateReceiver : BroadcastReceiver() {
                 pending.finish()
             }
         }.start()
+    }
+}
+
+/** Start with the phone. Kept apart from [UpdateAlarm] so turning it off leaves the 5-minute alarm working. */
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) UpdateAlarm().onReceive(ctx, intent)
+    }
+}
+
+/**
+ * Monitor's own row in "Aplicaciones de arranque". `pm disable` force-stops the package that owns
+ * the component, so changing Monitor through it closed Monitor itself: the app changes its own
+ * component through PackageManager with DONT_KILL_APP instead (no root needed for its own components).
+ */
+object SelfStartup {
+    fun isOwn(pkg: String, ctx: Context) = pkg == ctx.packageName
+
+    fun set(ctx: Context, on: Boolean) {
+        ctx.packageManager.setComponentEnabledSetting(
+            ComponentName(ctx, BootReceiver::class.java),
+            if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP,
+        )
+    }
+
+    /**
+     * Up to 4.5 the start with the phone lived in [UpdateAlarm]: whoever turned it off also stopped the
+     * background alarm. Turns the alarm back on and keeps the choice on the new boot receiver.
+     */
+    fun repair(ctx: Context) {
+        val pm = ctx.packageManager
+        val alarm = ComponentName(ctx, UpdateAlarm::class.java)
+        if (pm.getComponentEnabledSetting(alarm) != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) return
+        pm.setComponentEnabledSetting(alarm, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP)
+        set(ctx, false)
+        UpdateAlarm.schedule(ctx)
     }
 }
