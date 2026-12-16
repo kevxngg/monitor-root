@@ -42,7 +42,8 @@ private val BOOT_ACTIONS = listOf(
     "android.intent.action.QUICKBOOT_POWERON",
 )
 
-private fun loadStartup(): List<StartRow> {
+/** [own]: Monitor's package. Its row only counts [BootReceiver]: WorkManager's own boot receiver is managed by WorkManager. */
+private fun loadStartup(own: String): List<StartRow> {
     val pm = Apps.pm() ?: return emptyList()
     val byPkg = LinkedHashMap<String, MutableMap<ComponentName, Boolean>>()
     BOOT_ACTIONS.forEach { action ->
@@ -50,6 +51,7 @@ private fun loadStartup(): List<StartRow> {
         val list = pm.queryBroadcastReceivers(Intent(action), PackageManager.MATCH_DISABLED_COMPONENTS)
         list.forEach { ri ->
             val ai = ri.activityInfo ?: return@forEach
+            if (ai.packageName == own && ai.name != BootReceiver::class.java.name) return@forEach
             val cn = ComponentName(ai.packageName, ai.name)
             val enabled = when (pm.getComponentEnabledSetting(cn)) {
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
@@ -87,7 +89,7 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
     var menuPkg by remember { mutableStateOf<String?>(null) }
     val h = rememberScrollState()
 
-    LaunchedEffect(reload) { data = withContext(Dispatchers.IO) { loadStartup() } }
+    LaunchedEffect(reload) { data = withContext(Dispatchers.IO) { loadStartup(ctx.packageName) } }
 
     val rows = remember(data, query, showSystem, sortId, asc) {
         val l = (data ?: emptyList()).filter { (showSystem || !it.system) && matches(query, it.label, it.pkg, it.publisher) }
@@ -110,7 +112,7 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
                 val verb = if (on) "enable" else "disable"
                 RootShell.run(r.comps.joinToString("; ") { "pm $verb ${Actions.q("${it.packageName}/${it.className}")}" })
             }
-            val fresh = loadStartup()
+            val fresh = loadStartup(ctx.packageName)
             data = fresh
             // Read back: only says it worked if the system really changed it
             val now = fresh.firstOrNull { it.pkg == r.pkg }?.enabled
