@@ -102,13 +102,19 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
         withContext(Dispatchers.IO) {
             // Apps that turned themselves back on are turned off again before the list is shown
             runCatching { StartupGuard.enforce(ctx, atBoot = false) }
-            val list = loadStartup(ctx.packageName)
+                .onFailure { Diag.log("startup", "guard: ${it.javaClass.simpleName}: ${it.message}") }
+            val list = runCatching { loadStartup(ctx.packageName) }
+                .onFailure { Diag.log("startup", "list: ${it.javaClass.simpleName}: ${it.message}") }
+                .getOrDefault(emptyList())
+            // Apps already turned off before 4.7 are kept off too
+            StartupGuard.seedOnce(ctx, list.filter { !it.system && !it.enabled }.map { it.pkg })
             // Only the apps hibernated from Monitor are asked: one command per app is slow.
-            // Opening an app wakes it, so the remembered list is checked against the system.
+            // Opening an app wakes it, so the remembered list is checked against the system;
+            // an app is forgotten only when the system clearly says it is awake.
             val remembered = StartupGuard.hibernated(ctx)
-            val now = if (remembered.isEmpty() || rootOnly) emptySet() else StartupGuard.hibernatedNow(remembered)
-            (remembered - now).forEach { StartupGuard.rememberHibernated(ctx, it, false) }
-            hibernated = now
+            val states = if (remembered.isEmpty() || RootShell.viaShizuku) null else StartupGuard.hibernatedNow(remembered)
+            states?.filterValues { !it }?.keys?.forEach { StartupGuard.rememberHibernated(ctx, it, false) }
+            hibernated = if (states == null) remembered else remembered.filter { states[it] != false }.toSet()
             counts = StartupGuard.counts(ctx)
             data = list
         }
@@ -122,7 +128,7 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
 
     fun setEnabled(r: StartRow, on: Boolean) {
         busy = busy + r.pkg
-        scope.launch(Dispatchers.IO) {
+        scope.launch(Dispatchers.IO) { try {
             val own = SelfStartup.isOwn(r.pkg, ctx)
             if (own) {
                 // Monitor itself: without `pm`, which would force-stop the app while changing it
@@ -131,13 +137,13 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
                 val verb = if (on) "enable" else "disable"
                 RootShell.run(r.comps.joinToString("; ") { "pm $verb ${Actions.q("${it.packageName}/${it.className}")}" })
             }
-            val fresh = loadStartup(ctx.packageName)
+            val fresh = runCatching { loadStartup(ctx.packageName) }.getOrNull()
             // Read back: only says it worked if the system really changed it
-            val now = fresh.firstOrNull { it.pkg == r.pkg }?.enabled
-            if (now == on && !own) StartupGuard.remember(ctx, r.pkg, off = !on)
+            val now = fresh?.firstOrNull { it.pkg == r.pkg }?.enabled
+            // Turning off is remembered even when only part of it worked: the guard finishes it later
+            if (!own && (now == on || !on)) StartupGuard.remember(ctx, r.pkg, off = !on)
             counts = StartupGuard.counts(ctx)
-            data = fresh
-            busy = busy - r.pkg
+            if (fresh != null) data = fresh
             Feedback.show(
                 when (now) {
                     on -> if (on) tr("%s se iniciará con el teléfono", r.label) else tr("%s ya no se iniciará con el teléfono", r.label)
@@ -145,13 +151,13 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
                 },
                 ok = now == on,
             )
-        }
+        } finally { busy = busy - r.pkg } }
     }
 
     fun setHibernated(r: StartRow, on: Boolean) {
         busy = busy + r.pkg
         scope.launch(Dispatchers.IO) {
-            val ok = StartupGuard.hibernate(r.pkg, on)
+            val ok = runCatching { StartupGuard.hibernate(r.pkg, on) }.getOrDefault(false)
             if (ok) {
                 StartupGuard.rememberHibernated(ctx, r.pkg, on)
                 hibernated = if (on) hibernated + r.pkg else hibernated - r.pkg

@@ -91,7 +91,11 @@ fun BatteryPage(s: Snapshot, query: String, onRun: () -> Unit) {
     val h = rememberScrollState()
 
     suspend fun load() {
-        val u = withContext(Dispatchers.IO) { runCatching { BatteryStats.parse(RootShell.run(BatteryStats.COMMAND)) }.getOrNull() }
+        val u = withContext(Dispatchers.IO) {
+            runCatching { BatteryStats.parse(RootShell.run(BatteryStats.COMMAND)) }
+                .onFailure { Diag.log("battery", "parse: ${it.javaClass.simpleName}: ${it.message}") }
+                .getOrNull()
+        }
         failed = u == null || (u.uids.isEmpty() && u.parts.isEmpty())
         if (u != null && !failed) usage = u
     }
@@ -139,7 +143,10 @@ fun BatteryPage(s: Snapshot, query: String, onRun: () -> Unit) {
         add(MenuEntry(tr("Forzar detención"), Icons.Outlined.Close) {
             scope.launch(Dispatchers.IO) {
                 Actions.forceStop(pkg)
-                Feedback.show(tr("Se finalizó %s", r.name))
+                // Read back: the app has no process left only if it really stopped
+                val left = RootShell.run("pidof ${Actions.q(pkg)} || echo none").firstOrNull()?.trim()
+                val ok = left == "none"
+                Feedback.show(if (ok) tr("Se finalizó %s", r.name) else tr("No se pudo finalizar %s", r.name), ok = ok)
             }
         })
         add(MenuEntry(tr("Información de la app"), Icons.Outlined.Info) { openAppInfo(ctx, pkg) })
@@ -159,6 +166,12 @@ fun BatteryPage(s: Snapshot, query: String, onRun: () -> Unit) {
             }
         }
         BatterySummary(s.batt, u)
+        if (u != null && failed) {
+            Text(
+                tr("No se pudo actualizar: se muestran los últimos datos leídos."),
+                color = win.sub, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+            )
+        }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val nameW = nameWidth(maxWidth, cols)
             Column(Modifier.fillMaxSize()) {

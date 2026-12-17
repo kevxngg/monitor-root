@@ -33,6 +33,7 @@ class UpdateAlarm : BroadcastReceiver() {
                     Thread {
                         try {
                             runCatching { StartupGuard.enforce(app, atBoot = true) }
+                                .onFailure { Diag.log("startup", "boot guard: ${it.javaClass.simpleName}: ${it.message}") }
                         } finally {
                             pending.finish()
                         }
@@ -51,9 +52,11 @@ class UpdateAlarm : BroadcastReceiver() {
         val pending = goAsync()
         Thread {
             try {
-                BatteryLog.record(app)
-                Prefs.ensure(app)
+                // Each task on its own: one failing does not stop the others or crash the app
+                runCatching { Prefs.ensure(app) }
+                runCatching { BatteryLog.record(app) }
                 runCatching { StartupGuard.enforce(app, atBoot = false) }
+                    .onFailure { Diag.log("startup", "guard: ${it.javaClass.simpleName}: ${it.message}") }
             } finally {
                 pending.finish()
             }

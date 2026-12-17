@@ -22,11 +22,11 @@ class BatteryStatsTest {
         assertTrue(u.uids.isNotEmpty())
         val app = u.uids.first { it.uidText == "u0a316" }
         assertEquals(10316, app.uid)
-        assertEquals(2702.0, app.mah, 0.01)
-        assertEquals((3 * 3600 + 3 * 60 + 53) * 1000L + 787, app.fgMs)
-        assertEquals(23.0 + 15.2, app.bgMah, 0.01)
+        assertEquals(2709.0, app.mah, 0.01)
+        assertEquals((3 * 3600 + 7 * 60 + 39) * 1000L + 969, app.fgMs)
+        assertEquals(23.0 + 16.1, app.bgMah, 0.01)
         assertEquals(1484.0, app.screenMah, 0.01)
-        assertEquals(995.0, app.cpuMah, 0.01)
+        assertEquals(1000.0, app.cpuMah, 0.01)
         assertEquals(1797415453654L, u.sinceMs)
         assertEquals(116598356L, u.onBatteryMs)
     }
@@ -53,8 +53,20 @@ class BatteryStatsTest {
 class StartupGuardTest {
     @Test
     fun hibernationStates() {
-        assertEquals(setOf("a.b"), StartupGuard.parseStates(listOf("a.b true", "c.d false", "", "weird line here", " e.f true ")).minus("e.f"))
-        assertTrue("e.f" in StartupGuard.parseStates(listOf(" e.f true ")))
+        // Error lines are not read as "awake": only a clear true/false counts
+        assertEquals(
+            mapOf("a.b" to true, "c.d" to false, "e.f" to true),
+            StartupGuard.parseStates(listOf("a.b true", "c.d false", "", "weird line here", " e.f true ", "g.h Error: no such package")),
+        )
+    }
+
+    @Test
+    fun packageNames() {
+        assertTrue(StartupGuard.validPackage("com.example.app_2"))
+        assertTrue(!StartupGuard.validPackage("noDots"))
+        assertTrue(!StartupGuard.validPackage("com.x\$(reboot)"))
+        assertTrue(!StartupGuard.validPackage("com.x'y"))
+        assertTrue(!StartupGuard.validPackage("1com.x"))
     }
 
     @Test

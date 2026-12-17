@@ -32,12 +32,19 @@ object StartupGuard {
     fun enabled(ctx: Context) = sp(ctx).getBoolean(KEY_ON, true)
     fun setEnabled(ctx: Context, on: Boolean) = sp(ctx).edit().putBoolean(KEY_ON, on).apply()
 
-    fun watched(ctx: Context): Set<String> = sp(ctx).getStringSet(KEY_OFF, null)?.toSet() ?: emptySet()
-    fun hibernated(ctx: Context): Set<String> = sp(ctx).getStringSet(KEY_HIB, null)?.toSet() ?: emptySet()
+    private val PACKAGE = Regex("""^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$""")
+
+    /** Only real package names go into shell commands (Android allows letters, digits, _ and dots). */
+    fun validPackage(s: String) = PACKAGE.matches(s)
+
+    fun watched(ctx: Context): Set<String> = sp(ctx).getStringSet(KEY_OFF, null)?.filter(::validPackage)?.toSet() ?: emptySet()
+    fun hibernated(ctx: Context): Set<String> = sp(ctx).getStringSet(KEY_HIB, null)?.filter(::validPackage)?.toSet() ?: emptySet()
 
     /** How many times each watched app turned itself back on. */
     fun counts(ctx: Context): Map<String, Int> = decodeCounts(sp(ctx).getStringSet(KEY_COUNT, null))
 
+    /** Sets the user turned off. The alarm and the page can write at the same time: one at a time. */
+    @Synchronized
     fun remember(ctx: Context, pkg: String, off: Boolean) {
         val p = sp(ctx)
         val now = watched(ctx)
@@ -47,9 +54,24 @@ object StartupGuard {
         edit.apply()
     }
 
+    @Synchronized
     fun rememberHibernated(ctx: Context, pkg: String, on: Boolean) {
         val now = hibernated(ctx)
         sp(ctx).edit().putStringSet(KEY_HIB, if (on) now + pkg else now - pkg).apply()
+    }
+
+    private const val KEY_SEEDED = "startupSeeded"
+
+    /**
+     * First time on 4.7: the apps already turned off before (by Monitor or any other tool) are
+     * watched too, so they stay off. Only user apps; Monitor's own row is never watched.
+     */
+    @Synchronized
+    fun seedOnce(ctx: Context, offUserApps: Collection<String>) {
+        val p = sp(ctx)
+        if (p.getBoolean(KEY_SEEDED, false)) return
+        val add = offUserApps.filter { validPackage(it) && it != ctx.packageName }
+        p.edit().putStringSet(KEY_OFF, watched(ctx) + add).putBoolean(KEY_SEEDED, true).apply()
     }
 
     /** Boot receivers of [pkg] that are on right now. */
@@ -58,6 +80,7 @@ object StartupGuard {
         BOOT_ACTIONS.forEach { action ->
             @Suppress("DEPRECATION")
             val list = runCatching { pm.queryBroadcastReceivers(Intent(action).setPackage(pkg), PackageManager.MATCH_DISABLED_COMPONENTS) }
+                .onFailure { Diag.log("startup", "could not read the boot receivers of $pkg: ${it.javaClass.simpleName}") }
                 .getOrDefault(emptyList())
             list.forEach { ri ->
                 val ai = ri.activityInfo ?: return@forEach
@@ -89,16 +112,17 @@ object StartupGuard {
         val script = todo.entries.joinToString("\n") { (pkg, comps) ->
             val off = comps.joinToString("; ") { "pm disable ${Actions.q("${it.packageName}/${it.className}")} >/dev/null 2>&1" }
             if (atBoot) "$off; echo ${Actions.q("done $pkg")}"
-            else "if ! pidof ${Actions.q(pkg)} >/dev/null 2>&1 && [ -z \"\$(pgrep -f ${Actions.q("^$pkg")})\" ]; then $off; echo ${Actions.q("done $pkg")}; fi"
+            else "if ! pidof ${Actions.q(pkg)} >/dev/null 2>&1 && [ -z \"\$(pgrep -f ${Actions.q("^" + pkg.replace(".", "\\.") + "(:[^ ]*)?( |\$)")})\" ]; then $off; echo ${Actions.q("done $pkg")}; fi"
         }
         val done = RootShell.run(script).mapNotNull { it.trim().removePrefix("done ").takeIf { l -> l != it.trim() } }
         // Counted only when the system really changed it
         val fixed = done.filter { enabledBootReceivers(pm, it).isEmpty() }
-        if (fixed.isNotEmpty()) {
+        if (fixed.isNotEmpty()) synchronized(this) {
             val c = counts(ctx).toMutableMap()
             fixed.forEach { c[it] = (c[it] ?: 0) + 1 }
             sp(ctx).edit().putStringSet(KEY_COUNT, encodeCounts(c)).apply()
         }
+        if (fixed.size < todo.size) Diag.log("startup", "${todo.size - fixed.size} app(s) left for the next check (open or not changed)")
         return fixed
     }
 
@@ -115,18 +139,22 @@ object StartupGuard {
         return out.lastOrNull { it.isNotBlank() }?.trim() == v
     }
 
-    /** Which of [pkgs] are hibernated now; apps open on their own when the user starts them. */
-    fun hibernatedNow(pkgs: Collection<String>): Set<String> {
-        if (pkgs.isEmpty()) return emptySet()
-        val out = RootShell.run(pkgs.joinToString("\n") { "echo \"${it} \$(cmd app_hibernation get-state ${Actions.q(it)})\"" })
-        return parseStates(out)
+    /**
+     * The hibernation state of [pkgs] as the system reports it (apps wake up when the user opens them).
+     * Only packages with a clear answer are in the map; null when nothing could be read.
+     */
+    fun hibernatedNow(pkgs: Collection<String>): Map<String, Boolean>? {
+        val list = pkgs.filter(::validPackage)
+        if (list.isEmpty()) return emptyMap()
+        val out = RootShell.run(list.joinToString("\n") { "echo ${Actions.q(it)} \"\$(cmd app_hibernation get-state ${Actions.q(it)})\"" })
+        return parseStates(out).takeIf { it.isNotEmpty() }
     }
 
-    /** "pkg true|false" lines → the packages that are true. Pure, for the tests. */
-    fun parseStates(lines: List<String>): Set<String> = lines.mapNotNull { l ->
+    /** "pkg true|false" lines → each package's state; other lines are skipped. Pure, for the tests. */
+    fun parseStates(lines: List<String>): Map<String, Boolean> = lines.mapNotNull { l ->
         val parts = l.trim().split(' ')
-        if (parts.size == 2 && parts[1] == "true" && parts[0].isNotEmpty()) parts[0] else null
-    }.toSet()
+        if (parts.size == 2 && parts[0].isNotEmpty() && (parts[1] == "true" || parts[1] == "false")) parts[0] to (parts[1] == "true") else null
+    }.toMap()
 
     /** "pkg=3" entries. Pure, for the tests. */
     fun encodeCounts(m: Map<String, Int>): Set<String> = m.filterValues { it > 0 }.map { "${it.key}=${it.value}" }.toSet()
