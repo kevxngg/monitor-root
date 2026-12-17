@@ -15,7 +15,13 @@ import android.os.SystemClock
  * looks for updates.
  */
 class UpdateAlarm : BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) {
+    override fun onReceive(ctx: Context, intent: Intent) = handle(this, ctx, intent)
+
+    /**
+     * [receiver] is the receiver the system called: goAsync() only works on that one, not on a
+     * receiver created by hand ([BootReceiver] passes itself).
+     */
+    private fun handle(receiver: BroadcastReceiver, ctx: Context, intent: Intent) {
         val app = ctx.applicationContext
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
@@ -29,13 +35,13 @@ class UpdateAlarm : BroadcastReceiver() {
                 if (Prefs.gameMode) Thread { GameMode.start(app) }.start()
                 // Start-up apps that turned themselves back on are turned off again
                 if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-                    val pending = goAsync()
+                    val pending: BroadcastReceiver.PendingResult? = receiver.goAsync()
                     Thread {
                         try {
                             runCatching { StartupGuard.enforce(app, atBoot = true) }
                                 .onFailure { Diag.log("startup", "boot guard: ${it.javaClass.simpleName}: ${it.message}") }
                         } finally {
-                            pending.finish()
+                            pending?.finish()
                         }
                     }.start()
                 }
@@ -49,7 +55,7 @@ class UpdateAlarm : BroadcastReceiver() {
         // Quick tasks on every alarm: widget, alerts, and the battery history (file work, off the main thread)
         WidgetUpdater.requestRefresh(app)
         Alerts.enqueue(app)
-        val pending = goAsync()
+        val pending: BroadcastReceiver.PendingResult? = receiver.goAsync()
         Thread {
             try {
                 // Each task on its own: one failing does not stop the others or crash the app
@@ -58,12 +64,15 @@ class UpdateAlarm : BroadcastReceiver() {
                 runCatching { StartupGuard.enforce(app, atBoot = false) }
                     .onFailure { Diag.log("startup", "guard: ${it.javaClass.simpleName}: ${it.message}") }
             } finally {
-                pending.finish()
+                pending?.finish()
             }
         }.start()
     }
 
     companion object {
+        /** Entry for [BootReceiver]: runs the start-up work on that receiver. */
+        fun onBoot(receiver: BroadcastReceiver, ctx: Context, intent: Intent) = UpdateAlarm().handle(receiver, ctx, intent)
+
         private const val INTERVAL = 5 * 60 * 1000L
 
         fun schedule(ctx: Context) {
@@ -104,7 +113,7 @@ class InstallUpdateReceiver : BroadcastReceiver() {
 /** Start with the phone. Kept apart from [UpdateAlarm] so turning it off leaves the 5-minute alarm working. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) UpdateAlarm().onReceive(ctx, intent)
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) UpdateAlarm.onBoot(this, ctx, intent)
     }
 }
 

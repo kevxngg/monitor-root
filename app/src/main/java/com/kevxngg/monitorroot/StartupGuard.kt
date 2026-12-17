@@ -120,7 +120,8 @@ object StartupGuard {
         if (fixed.isNotEmpty()) synchronized(this) {
             val c = counts(ctx).toMutableMap()
             fixed.forEach { c[it] = (c[it] ?: 0) + 1 }
-            sp(ctx).edit().putStringSet(KEY_COUNT, encodeCounts(c)).apply()
+            // commit(): written before a boot receiver finishes and the process may be closed
+            sp(ctx).edit().putStringSet(KEY_COUNT, encodeCounts(c)).commit()
         }
         if (fixed.size < todo.size) Diag.log("startup", "${todo.size - fixed.size} app(s) left for the next check (open or not changed)")
         return fixed
