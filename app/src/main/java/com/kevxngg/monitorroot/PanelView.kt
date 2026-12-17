@@ -374,21 +374,27 @@ class PanelView(ctx: Context) : View(ctx) {
 
     // ---------- Style 1: compact (columns with the chosen data) ----------
     /** Columns of the compact style, in a fixed order, among the chosen data. */
-    private fun compactCols() = listOf("cpu", "gpu", "ram", "temp", "fps").filter { it in items }
+    private fun compactCols() = listOf("cpu", "gpu", "ram", "temp", "fps", "batt").filter { it in items }
 
-    /** Footer of the compact style (network and battery, if chosen). */
-    private fun compactFoot(d: QuickStats.Data?): String = listOfNotNull(
-        if ("net" in items) "↓ ${net(d?.netDownKbs)}    ↑ ${net(d?.netUpKbs)}" else null,
-        if ("batt" in items) batt(d)?.let { "BAT $it" } ?: "BAT —" else null,
-    ).joinToString("    ")
+    /**
+     * Battery colour: green (or the chosen colour), orange when low, red when almost empty.
+     * The warnings keep their own colours even with one chosen colour, so they are never missed.
+     */
+    private fun battColor(level: Int?) = when {
+        level == null -> cSub
+        level <= 15 -> cHot
+        level <= 30 -> if (light) 0xFFD97706.toInt() else 0xFFFF9F43.toInt()
+        else -> cGreen
+    }
+
+    /** Footer of the compact style: the network, if chosen (the battery has its own column). */
+    private fun compactFoot(d: QuickStats.Data?): String =
+        if ("net" in items) "↓ ${net(d?.netDownKbs)}    ↑ ${net(d?.netUpKbs)}" else ""
 
     private fun compactSize(): Pair<Float, Float> {
         val cols = compactCols().size
         // Widest footer the values can produce, so the panel does not change size every second
-        val foot = listOfNotNull(
-            if ("net" in items) "↓ 999.9 MB/s    ↑ 999.9 MB/s" else null,
-            if ("batt" in items) "BAT 100% · 50°C" else null,
-        ).joinToString("    ")
+        val foot = if ("net" in items) "↓ 999.9 MB/s    ↑ 999.9 MB/s" else ""
         val footW = if (foot.isEmpty()) 0f else textW(foot, 9.5f) + dp(28f)
         val w = max(max(cols * dp(66f), footW), dp(140f))
         val h = when {
@@ -412,14 +418,17 @@ class PanelView(ctx: Context) : View(ctx) {
                     "gpu" -> Triple("GPU", pct(d?.gpu), cPurple)
                     "ram" -> Triple("RAM", pct(d?.ram), load(d?.ram))
                     "temp" -> Triple("TEMP", d?.cpuTemp?.let { "%.0f°".format(it) } ?: "—", tempColor(d?.cpuTemp))
+                    "batt" -> Triple("BAT", pct(d?.battLevel), battColor(d?.battLevel))
                     else -> Triple("FPS", d?.fps?.toString() ?: "—", cGreenFps)
                 }
                 text(c, label, cx, dp(22f), 10f, cSub, center = true)
-                text(c, value, cx, dp(44f), 16f, cText, bold = true, center = true)
+                // The battery value takes its colour, like in the Gamer style, so it reads at a glance
+                text(c, value, cx, dp(44f), 16f, if (key == "batt") color else cText, bold = true, center = true)
                 // small activity bar under each value (FPS gets a mini graph instead)
                 if (key != "fps") {
                     val frac = when (key) {
                         "temp" -> (d?.cpuTemp ?: 0f) / 100f
+                        "batt" -> (d?.battLevel ?: 0) / 100f
                         "cpu" -> (d?.cpu ?: 0) / 100f
                         "gpu" -> (d?.gpu ?: 0) / 100f
                         else -> (d?.ram ?: 0) / 100f

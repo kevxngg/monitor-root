@@ -1,0 +1,69 @@
+{
+ "_help": "Dated messages shown once per phone when Monitor opens. from/until are local dates (until counts the whole day). title/message per app language; English is the fallback. icon: tree, spark or heart.",
+ "announcements": [
+  {
+   "id": "christmas-2026",
+   "from": "2026-12-24",
+   "until": "2026-12-26",
+   "icon": "tree",
+   "title": {
+    "es": "¡Feliz Navidad!",
+    "en": "Merry Christmas!",
+    "fr": "Joyeux Noël !",
+    "pt": "Feliz Natal!",
+    "de": "Frohe Weihnachten!",
+    "it": "Buon Natale!",
+    "ru": "С Рождеством!",
+    "ar": "عيد ميلاد مجيد!",
+    "zh": "圣诞快乐！",
+    "ja": "メリークリスマス！",
+    "ko": "메리 크리스마스!"
+   },
+   "message": {
+    "es": "¡Feliz Navidad a todos! Para ti y los tuyos: disfruta esta Navidad y disfruta cada momento con tu familia y con las personas que tienes cerca. Que estos días te traigan paz, alegría y muchos buenos recuerdos. Gracias por estar aquí.\n\nAtentamente,\nKevin (@kevxngg)",
+    "en": "Merry Christmas, everyone! To you and yours: enjoy this Christmas and enjoy every moment with your family and the people around you. May these days bring you peace, joy and lots of good memories. Thank you for being here.\n\nBest wishes,\nKevin (@kevxngg)",
+    "fr": "Joyeux Noël à tous ! Pour toi et tes proches : profite de ce Noël et de chaque moment avec ta famille et les personnes qui t'entourent. Que ces jours t'apportent la paix, la joie et beaucoup de beaux souvenirs. Merci d'être là.\n\nBien à toi,\nKevin (@kevxngg)",
+    "pt": "Feliz Natal a todos! Para você e os seus: aproveite este Natal e cada momento com sua família e com as pessoas ao seu redor. Que estes dias tragam paz, alegria e muitas boas lembranças. Obrigado por estar aqui.\n\nUm abraço,\nKevin (@kevxngg)",
+    "de": "Frohe Weihnachten euch allen! Für dich und deine Liebsten: Genieß dieses Weihnachten und jeden Moment mit deiner Familie und den Menschen um dich herum. Mögen diese Tage dir Frieden, Freude und viele schöne Erinnerungen bringen. Danke, dass du da bist.\n\nHerzliche Grüße,\nKevin (@kevxngg)",
+    "it": "Buon Natale a tutti! A te e ai tuoi cari: goditi questo Natale e ogni momento con la tua famiglia e con le persone che hai vicino. Che questi giorni ti portino pace, gioia e tanti bei ricordi. Grazie di essere qui.\n\nUn caro saluto,\nKevin (@kevxngg)",
+    "ru": "С Рождеством всех! Тебе и твоим близким: наслаждайся этим Рождеством и каждым моментом с семьёй и людьми, которые рядом. Пусть эти дни принесут мир, радость и много хороших воспоминаний. Спасибо, что ты здесь.\n\nС наилучшими пожеланиями,\nKevin (@kevxngg)",
+    "ar": "عيد ميلاد مجيد للجميع! لك ولأحبّتك: استمتع بعيد الميلاد هذا وبكل لحظة مع عائلتك ومع من حولك. نتمنى أن تحمل لك هذه الأيام السلام والفرح والكثير من الذكريات الجميلة. شكرًا لوجودك هنا.\n\nمع أطيب التحيات،\nKevin (@kevxngg)",
+    "zh": "祝大家圣诞快乐！送给你和你的家人朋友：好好享受这个圣诞节，珍惜和家人以及身边的人在一起的每一刻。愿这些日子带给你平安、快乐和许多美好的回忆。谢谢你一直都在。\n\n此致\nKevin (@kevxngg)",
+    "ja": "みなさん、メリークリスマス！あなたと大切な人たちへ。このクリスマスを、家族やそばにいる人たちとの一瞬一瞬を楽しんでください。この日々が平和と喜び、そしてたくさんの素敵な思い出をもたらしますように。いつもありがとう。\n\nKevin (@kevxngg)",
+    "ko": "모두 메리 크리스마스! 당신과 소중한 사람들에게: 이번 크리스마스, 가족과 곁에 있는 사람들과 함께하는 모든 순간을 즐기세요. 이 날들이 평화와 기쁨, 그리고 많은 좋은 추억을 가져다주길 바랍니다. 함께해 주셔서 고맙습니다.\n\n진심을 담아,\nKevin (@kevxngg)"
+   }
+  },
+  {
+   "id": "new-year-2027",
+   "from": "2027-01-01",
+   "until": "2027-01-02",
+   "icon": "spark",
+   "title": {
+    "es": "¡Feliz Año Nuevo 2027!",
+    "en": "Happy New Year 2027!",
+    "fr": "Bonne année 2027 !",
+    "pt": "Feliz Ano Novo 2027!",
+    "de": "Frohes neues Jahr 2027!",
+    "it": "Buon anno 2027!",
+    "ru": "С Новым 2027 годом!",
+    "ar": "سنة جديدة سعيدة 2027!",
+    "zh": "2027 新年快乐！",
+    "ja": "あけましておめでとう 2027！",
+    "ko": "2027 새해 복 많이 받으세요!"
+   },
+   "message": {
+    "es": "¡Feliz Año Nuevo a todos! Para ti y los tuyos: que este 2027 llegue lleno de salud, alegría y momentos bonitos con tu familia y con quienes te quieren. Disfruta cada día y que se cumpla todo lo que te propongas.\n\nAtentamente,\nKevin (@kevxngg)",
+    "en": "Happy New Year, everyone! To you and yours: may 2027 arrive full of health, joy and beautiful moments with your family and the people who love you. Enjoy every day, and may everything you set out to do come true.\n\nBest wishes,\nKevin (@kevxngg)",
+    "fr": "Bonne année à tous ! Pour toi et tes proches : que 2027 arrive plein de santé, de joie et de beaux moments avec ta famille et ceux qui t'aiment. Profite de chaque jour, et que tout ce que tu entreprends se réalise.\n\nBien à toi,\nKevin (@kevxngg)",
+    "pt": "Feliz Ano Novo a todos! Para você e os seus: que 2027 chegue cheio de saúde, alegria e momentos bonitos com sua família e com quem te ama. Aproveite cada dia, e que tudo o que você planejar se realize.\n\nUm abraço,\nKevin (@kevxngg)",
+    "de": "Frohes neues Jahr euch allen! Für dich und deine Liebsten: Möge 2027 voller Gesundheit, Freude und schöner Momente mit deiner Familie und den Menschen sein, die dich lieben. Genieß jeden Tag, und möge alles in Erfüllung gehen, was du dir vornimmst.\n\nHerzliche Grüße,\nKevin (@kevxngg)",
+    "it": "Buon anno a tutti! A te e ai tuoi cari: che il 2027 arrivi pieno di salute, gioia e bei momenti con la tua famiglia e con chi ti vuole bene. Goditi ogni giorno, e che si realizzi tutto ciò che ti proponi.\n\nUn caro saluto,\nKevin (@kevxngg)",
+    "ru": "С Новым годом всех! Тебе и твоим близким: пусть 2027 год будет полон здоровья, радости и прекрасных моментов с семьёй и теми, кто тебя любит. Наслаждайся каждым днём, и пусть сбудется всё задуманное.\n\nС наилучшими пожеланиями,\nKevin (@kevxngg)",
+    "ar": "سنة جديدة سعيدة للجميع! لك ولأحبّتك: نتمنى أن يأتي 2027 مليئًا بالصحة والفرح واللحظات الجميلة مع عائلتك ومع من يحبونك. استمتع بكل يوم، وأتمنى أن يتحقق كل ما تسعى إليه.\n\nمع أطيب التحيات،\nKevin (@kevxngg)",
+    "zh": "祝大家新年快乐！送给你和你的家人朋友：愿 2027 年充满健康、快乐，以及与家人和爱你的人共度的美好时光。享受每一天，愿你心想事成。\n\n此致\nKevin (@kevxngg)",
+    "ja": "みなさん、あけましておめでとうございます！あなたと大切な人たちへ。2027年が健康と喜び、そして家族や大切な人たちとの素敵な時間にあふれた一年になりますように。毎日を楽しんで、目標がすべて叶いますように。\n\nKevin (@kevxngg)",
+    "ko": "모두 새해 복 많이 받으세요! 당신과 소중한 사람들에게: 2027년이 건강과 기쁨, 그리고 가족과 사랑하는 사람들과의 아름다운 순간으로 가득하길 바랍니다. 매일을 즐기고, 계획한 모든 일이 이루어지길 바랍니다.\n\n진심을 담아,\nKevin (@kevxngg)"
+   }
+  }
+ ]
+}

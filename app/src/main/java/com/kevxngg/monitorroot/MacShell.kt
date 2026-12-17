@@ -66,6 +66,7 @@ fun MacShell(
                         Page.HISTORY -> HistoryPage(snap, query, onRun)
                         Page.STARTUP -> StartupPage(snap, query, onRun)
                         Page.USERS -> UsersPage(snap, query, onRun)
+                        Page.BATTERY -> BatteryPage(snap, query, onRun)
                         Page.DETAILS -> DetailsPage(snap, query, focusPid, { onFocusPid(null) }, onRun)
                         Page.SERVICES -> ServicesPage(snap, query, onRun) { onFocusPid(it); onPage(Page.DETAILS) }
                         Page.GAMES -> GamesPage(onRun)

@@ -163,6 +163,11 @@ object Prefs {
     var historyResetAt by mutableStateOf(0L)
     var skippedBuild by mutableIntStateOf(0)
 
+    /** Reads the settings only if nothing has read them yet (background receivers). */
+    fun ensure(ctx: Context) {
+        if (sp == null) init(ctx)
+    }
+
     fun init(ctx: Context) {
         val p = ctx.getSharedPreferences("prefs", Context.MODE_PRIVATE)
         sp = p

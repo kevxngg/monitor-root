@@ -68,6 +68,8 @@ enum class Page(val title: String, val icon: ImageVector, val procs: Boolean = f
     GAMES("Juegos", Icons.Outlined.SportsEsports),
     // Last before Settings: the saved start page is an index, so the earlier pages keep theirs
     NETWORK("Red", Icons.Outlined.NetworkCheck),
+    // Added after Network for the same reason
+    BATTERY("Batería", Icons.Outlined.BatteryChargingFull),
     SETTINGS("Configuración", Icons.Outlined.Settings),
 }
 
@@ -138,6 +140,7 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize().background(win.mica)) {
                         App()
                         FeedbackHost(Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 48.dp))
+                        AnnouncementHost()
                     }
                 }
             }
@@ -438,6 +441,7 @@ fun Shell() {
                                         Page.HISTORY -> HistoryPage(s, query, onRun)
                                         Page.STARTUP -> StartupPage(s, query, onRun)
                                         Page.USERS -> UsersPage(s, query, onRun)
+                                        Page.BATTERY -> BatteryPage(s, query, onRun)
                                         Page.DETAILS -> DetailsPage(s, query, focusPid, { focusPid = null }, onRun)
                                         Page.SERVICES -> ServicesPage(s, query, onRun) { pid ->
                                             focusPid = pid; page = Page.DETAILS

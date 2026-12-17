@@ -2,8 +2,8 @@ name: Build APK
 
 on:
   push:
-    # "pruebas" (test branch): builds without publishing anything to Releases
-    branches: [ main, pruebas ]
+    # main = production (publishes releases). develop = development: builds and tests, publishes nothing.
+    branches: [ main, develop ]
     # Changes only to the website, the README or this workflow do not produce a new app version
     paths-ignore:
       - 'docs/**'
