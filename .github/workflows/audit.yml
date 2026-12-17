@@ -4,9 +4,9 @@ name: Audit
 # Read-only: no secrets, no signing, nothing published.
 on:
   push:
-    branches: [ 'audit/**', 'ui-audit/**' ]
+    branches: [ develop, 'audit/**', 'ui-audit/**' ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, develop ]
   workflow_dispatch:
 
 permissions:
