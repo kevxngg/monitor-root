@@ -9,4 +9,4 @@
 ## Improvements
 - Startup apps is now a simple list: one switch per app, with its state and publisher. Idea by @Ozz_Val.
 - New Battery tab: overall battery use since the last full charge and how much each app used, split into on screen, background and CPU, plus the main parts of the phone (screen, CPU, mobile network, Wi‑Fi…). Hold an app to stop it or open its info. Needs root or Shizuku. Idea by @Ozz_Val.
-- Compact floating monitor: the battery is now a main item, with its level, a bar and a color (green, orange or red), like the other main items. Idea by @Ozz_Val.
+- Compact floating monitor: the battery is now a main item, with its level and a bar, like the other main items. It turns orange when the battery is low and red when it is almost empty, whatever color you chose for the monitor. Idea by @Ozz_Val.

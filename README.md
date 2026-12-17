@@ -14,7 +14,7 @@ Source code is available under the [MIT license](LICENSE). Copyright (c) 2026 ke
 |---|---|
 | **New** | **Battery tab:** overall use and each app's share — on screen, background and CPU. Thanks to @Ozz_Val! |
 | **New** | **Startup apps** is a simple list with one switch per app, and a **Hibernate** option for apps that keep coming back. Thanks to @Ozz_Val! |
-| **New** | The **compact floating monitor** shows the battery as a main item, with level, bar and color. Thanks to @Ozz_Val! |
+| **New** | The **compact floating monitor** shows the battery as a main item, with level and bar; it turns orange or red when the battery runs low. Thanks to @Ozz_Val! |
 | **Fixed** | Apps turned off in Startup apps no longer turn themselves back on: Monitor turns them off again at start-up and every few minutes. Thanks to @Ozz_Val for the report! |
 
 ### 4.6

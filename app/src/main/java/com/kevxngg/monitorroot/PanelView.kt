@@ -376,11 +376,14 @@ class PanelView(ctx: Context) : View(ctx) {
     /** Columns of the compact style, in a fixed order, among the chosen data. */
     private fun compactCols() = listOf("cpu", "gpu", "ram", "temp", "fps", "batt").filter { it in items }
 
-    /** Battery colour: green, orange when low, red when almost empty. */
+    /**
+     * Battery colour: green (or the chosen colour), orange when low, red when almost empty.
+     * The warnings keep their own colours even with one chosen colour, so they are never missed.
+     */
     private fun battColor(level: Int?) = when {
         level == null -> cSub
         level <= 15 -> cHot
-        level <= 30 -> cOrange
+        level <= 30 -> if (light) 0xFFD97706.toInt() else 0xFFFF9F43.toInt()
         else -> cGreen
     }
 
