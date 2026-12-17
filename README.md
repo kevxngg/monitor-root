@@ -8,7 +8,16 @@ Source code is available under the [MIT license](LICENSE). Copyright (c) 2026 ke
 
 **[Download the latest version (APK)](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/) · [All releases](https://github.com/kevxngg/monitor-root/releases)
 
-## What's new in 4.6
+## What's new in 4.7
+
+| | |
+|---|---|
+| **New** | **Battery tab:** overall use and each app's share — on screen, background and CPU. Thanks to @Ozz_Val! |
+| **New** | **Startup apps** is a simple list with one switch per app, and a **Hibernate** option for apps that keep coming back. Thanks to @Ozz_Val! |
+| **New** | The **compact floating monitor** shows the battery as a main item, with level, bar and color. Thanks to @Ozz_Val! |
+| **Fixed** | Apps turned off in Startup apps no longer turn themselves back on: Monitor turns them off again at start-up and every few minutes. Thanks to @Ozz_Val for the report! |
+
+### 4.6
 
 | | |
 |---|---|
@@ -109,8 +118,9 @@ All screenshots were taken on a real phone with root.
 
 ### More sections
 - **App history:** usage time, CPU time, and Wi‑Fi and mobile data per app.
-- **Startup apps:** apps that start with the phone, with an option to disable them.
+- **Startup apps:** apps that start with the phone, one switch each; keeps them off if they turn themselves back on, and can hibernate them.
 - **Users:** usage per user or work profile.
+- **Battery:** overall battery use and how much each app used — on screen, in the background and CPU.
 - **Details:** full list by PID with priority, core affinity, suspend, end process tree and properties.
 - **Services:** native Android and app services, with options to start, stop and restart them.
 - **Run new task:** open an app by name or run a command, with or without root.

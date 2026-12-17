@@ -62,13 +62,14 @@ enum class Page(val title: String, val icon: ImageVector, val procs: Boolean = f
     PERFORMANCE("Rendimiento", Icons.Outlined.MonitorHeart),
     HISTORY("Historial de aplicaciones", Icons.Outlined.History),
     STARTUP("Aplicaciones de arranque", Icons.Outlined.Speed),
-    // Where "Usuarios" was: the saved start page is an index, so the other pages keep theirs
-    BATTERY("Batería", Icons.Outlined.BatteryChargingFull),
+    USERS("Usuarios", Icons.Outlined.People, procs = true),
     DETAILS("Detalles", Icons.Outlined.FormatListBulleted, procs = true),
     SERVICES("Servicios", Icons.Outlined.Extension, procs = true),
     GAMES("Juegos", Icons.Outlined.SportsEsports),
     // Last before Settings: the saved start page is an index, so the earlier pages keep theirs
     NETWORK("Red", Icons.Outlined.NetworkCheck),
+    // Added after Network for the same reason
+    BATTERY("Batería", Icons.Outlined.BatteryChargingFull),
     SETTINGS("Configuración", Icons.Outlined.Settings),
 }
 
@@ -439,6 +440,7 @@ fun Shell() {
                                         Page.PERFORMANCE -> PerformancePage(s, hist, onRun)
                                         Page.HISTORY -> HistoryPage(s, query, onRun)
                                         Page.STARTUP -> StartupPage(s, query, onRun)
+                                        Page.USERS -> UsersPage(s, query, onRun)
                                         Page.BATTERY -> BatteryPage(s, query, onRun)
                                         Page.DETAILS -> DetailsPage(s, query, focusPid, { focusPid = null }, onRun)
                                         Page.SERVICES -> ServicesPage(s, query, onRun) { pid ->

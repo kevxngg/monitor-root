@@ -228,7 +228,7 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
                             }
                         )
                         if (isHib) add(tr("Hibernada"))
-                        if (back > 0) add(tr("Se reactivó sola %d veces", back))
+                        if (back == 1) add(tr("Se reactivó sola 1 vez")) else if (back > 1) add(tr("Se reactivó sola %d veces", back))
                     }.joinToString("  ·  ")
                     Box {
                         Row(
