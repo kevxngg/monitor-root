@@ -3,18 +3,26 @@ package com.kevxngg.monitorroot
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,17 +44,11 @@ class StartRow(
     val enabled get() = enabledCount > 0
 }
 
-private val BOOT_ACTIONS = listOf(
-    Intent.ACTION_BOOT_COMPLETED,
-    Intent.ACTION_LOCKED_BOOT_COMPLETED,
-    "android.intent.action.QUICKBOOT_POWERON",
-)
-
 /** [own]: Monitor's package. Its row only counts [BootReceiver]: WorkManager's own boot receiver is managed by WorkManager. */
 private fun loadStartup(own: String): List<StartRow> {
     val pm = Apps.pm() ?: return emptyList()
     val byPkg = LinkedHashMap<String, MutableMap<ComponentName, Boolean>>()
-    BOOT_ACTIONS.forEach { action ->
+    StartupGuard.BOOT_ACTIONS.forEach { action ->
         @Suppress("DEPRECATION")
         val list = pm.queryBroadcastReceivers(Intent(action), PackageManager.MATCH_DISABLED_COMPONENTS)
         list.forEach { ri ->
@@ -75,37 +77,54 @@ private fun loadStartup(own: String): List<StartRow> {
     }
 }
 
+/**
+ * Start-up apps as a plain list, one switch per app: on a phone it reads better than a table and
+ * the choice is a single tap. Turned-off apps are watched ([StartupGuard]) and can be hibernated.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
     val win = LocalWin.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var data by remember { mutableStateOf<List<StartRow>?>(null) }
+    var hibernated by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var counts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var reload by remember { mutableIntStateOf(0) }
     var showSystem by remember { mutableStateOf(false) }
-    var sortId by remember { mutableStateOf("name") }
-    var asc by remember { mutableStateOf(true) }
-    var selPkg by remember { mutableStateOf<String?>(null) }
+    var guardOn by remember { mutableStateOf(StartupGuard.enabled(ctx)) }
     var menuPkg by remember { mutableStateOf<String?>(null) }
-    val h = rememberScrollState()
+    var busy by remember { mutableStateOf<Set<String>>(emptySet()) }
+    // Android does not let the "shell" user (Shizuku) change other apps' components or hibernate them
+    val rootOnly = RootShell.viaShizuku
 
-    LaunchedEffect(reload) { data = withContext(Dispatchers.IO) { loadStartup(ctx.packageName) } }
-
-    val rows = remember(data, query, showSystem, sortId, asc) {
-        val l = (data ?: emptyList()).filter { (showSystem || !it.system) && matches(query, it.label, it.pkg, it.publisher) }
-        val sorted = when (sortId) {
-            "pub" -> l.sortedBy { it.publisher.lowercase() }
-            "state" -> l.sortedBy { if (it.enabled) 0 else 1 }
-            "count" -> l.sortedBy { it.comps.size }
-            else -> l.sortedBy { it.label.lowercase() }
+    LaunchedEffect(reload) {
+        withContext(Dispatchers.IO) {
+            // Apps that turned themselves back on are turned off again before the list is shown
+            runCatching { StartupGuard.enforce(ctx, atBoot = false) }
+            val list = loadStartup(ctx.packageName)
+            // Only the apps hibernated from Monitor are asked: one command per app is slow.
+            // Opening an app wakes it, so the remembered list is checked against the system.
+            val remembered = StartupGuard.hibernated(ctx)
+            val now = if (remembered.isEmpty() || rootOnly) emptySet() else StartupGuard.hibernatedNow(remembered)
+            (remembered - now).forEach { StartupGuard.rememberHibernated(ctx, it, false) }
+            hibernated = now
+            counts = StartupGuard.counts(ctx)
+            data = list
         }
-        if (asc) sorted else sorted.reversed()
     }
-    val selected = rows.firstOrNull { it.pkg == selPkg }
+
+    val rows = remember(data, query, showSystem) {
+        (data ?: emptyList())
+            .filter { (showSystem || !it.system) && matches(query, it.label, it.pkg, it.publisher) }
+            .sortedWith(compareBy({ !it.enabled }, { it.label.lowercase() }))
+    }
 
     fun setEnabled(r: StartRow, on: Boolean) {
+        busy = busy + r.pkg
         scope.launch(Dispatchers.IO) {
-            if (SelfStartup.isOwn(r.pkg, ctx)) {
+            val own = SelfStartup.isOwn(r.pkg, ctx)
+            if (own) {
                 // Monitor itself: without `pm`, which would force-stop the app while changing it
                 runCatching { SelfStartup.set(ctx, on) }
             } else {
@@ -113,9 +132,12 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
                 RootShell.run(r.comps.joinToString("; ") { "pm $verb ${Actions.q("${it.packageName}/${it.className}")}" })
             }
             val fresh = loadStartup(ctx.packageName)
-            data = fresh
             // Read back: only says it worked if the system really changed it
             val now = fresh.firstOrNull { it.pkg == r.pkg }?.enabled
+            if (now == on && !own) StartupGuard.remember(ctx, r.pkg, off = !on)
+            counts = StartupGuard.counts(ctx)
+            data = fresh
+            busy = busy - r.pkg
             Feedback.show(
                 when (now) {
                     on -> if (on) tr("%s se iniciará con el teléfono", r.label) else tr("%s ya no se iniciará con el teléfono", r.label)
@@ -126,27 +148,37 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
         }
     }
 
-    val cols = listOf(
-        Col("pub", tr("Publicador"), 130.dp, end = false),
-        Col("state", tr("Estado"), 110.dp, end = false),
-        Col("count", tr("Receptores de inicio"), 150.dp),
-    )
+    fun setHibernated(r: StartRow, on: Boolean) {
+        busy = busy + r.pkg
+        scope.launch(Dispatchers.IO) {
+            val ok = StartupGuard.hibernate(r.pkg, on)
+            if (ok) {
+                StartupGuard.rememberHibernated(ctx, r.pkg, on)
+                hibernated = if (on) hibernated + r.pkg else hibernated - r.pkg
+            }
+            busy = busy - r.pkg
+            Feedback.show(
+                when {
+                    !ok -> tr("No se pudo cambiar %s", r.label)
+                    on -> tr("%s está hibernada: no se abrirá sola hasta que la abras tú", r.label)
+                    else -> tr("%s ya no está hibernada", r.label)
+                },
+                ok = ok,
+            )
+        }
+    }
 
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("Aplicaciones de arranque")) {
             CmdButton(Icons.Outlined.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
-            // Android does not let the "shell" user (Shizuku) change other apps' components
-            // (Monitor's own row is changed by the app itself, so it works with Shizuku too)
-            val canChange = !RootShell.viaShizuku || (selected != null && SelfStartup.isOwn(selected.pkg, ctx))
-            CmdButton(Icons.Outlined.CheckCircle, tr("Habilitar"), enabled = canChange && selected != null && selected.enabledCount < selected.comps.size) {
-                selected?.let { setEnabled(it, true) }
-            }
-            CmdButton(Icons.Outlined.DoNotDisturbOn, tr("Deshabilitar"), enabled = canChange && selected?.enabled == true) {
-                selected?.let { setEnabled(it, false) }
-            }
             CmdMore(
                 listOf(
                     MenuEntry(tr("Mostrar apps del sistema"), checked = showSystem) { showSystem = !showSystem },
+                    MenuEntry(tr("Mantener deshabilitadas"), checked = guardOn, enabled = !rootOnly) {
+                        guardOn = !guardOn
+                        StartupGuard.setEnabled(ctx, guardOn)
+                        if (guardOn) reload++
+                    },
                     MenuEntry(tr("Actualizar"), Icons.Outlined.Refresh) { reload++ },
                 )
             )
@@ -157,59 +189,86 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
         LaunchedEffect(Unit) { bootSeconds = withContext(Dispatchers.IO) { DeviceInfo.get(s.disk?.name).bootSeconds } }
         Text(
             tr("Último arranque: %s", bootAt) + (bootSeconds?.let { "  ·  " + tr("Tiempo de arranque: %s s", "%.1f".format(it)) } ?: ""),
-            fontSize = 12.sp, color = win.sub, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            fontSize = 12.sp, color = win.sub, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
         )
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val nameW = nameWidth(maxWidth, cols)
-            Column(Modifier.fillMaxSize()) {
-                TableHeader(tr("Nombre"), nameW, cols, h, sortId, asc) { id ->
-                    if (sortId == id) asc = !asc else {
-                        sortId = id; asc = true
-                    }
-                }
-                when {
-                    data == null -> EmptyText(tr("Buscando apps que se inician con el teléfono…"))
-                    rows.isEmpty() && query.isNotBlank() -> NoMatchText(query)
-                    rows.isEmpty() -> EmptyText(tr("No hay aplicaciones de arranque para mostrar."))
-                    else -> LazyColumn(Modifier.fillMaxSize()) {
-                        itemsIndexed(rows, key = { _, r -> r.pkg }) { i, r ->
-                            val state = when {
+        Text(
+            when {
+                rootOnly -> tr("Con Shizuku solo se puede cambiar Monitor. Las demás apps necesitan root.")
+                guardOn -> tr("Algunas apps vuelven a activarse solas. Monitor las desactiva otra vez. Si una sigue volviendo, hibérnala: no se abrirá hasta que la abras tú.")
+                else -> tr("Algunas apps vuelven a activarse solas. Activa “Mantener deshabilitadas” en Más para que Monitor las desactive otra vez.")
+            },
+            fontSize = 12.sp, lineHeight = 16.sp, color = win.sub, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+        )
+        when {
+            data == null -> EmptyText(tr("Buscando apps que se inician con el teléfono…"))
+            rows.isEmpty() && query.isNotBlank() -> NoMatchText(query)
+            rows.isEmpty() -> EmptyText(tr("No hay aplicaciones de arranque para mostrar."))
+            else -> LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                items(rows, key = { it.pkg }) { r ->
+                    val own = SelfStartup.isOwn(r.pkg, ctx)
+                    val canChange = (!rootOnly || own) && r.pkg !in busy
+                    val isHib = r.pkg in hibernated
+                    val back = counts[r.pkg] ?: 0
+                    val state = buildList {
+                        add(
+                            when {
                                 r.enabledCount == 0 -> tr("Deshabilitado")
                                 r.enabledCount < r.comps.size -> tr("Parcial")
                                 else -> tr("Habilitado")
                             }
-                            TableRow(
-                                nameW, cols,
-                                listOf(Cell(r.publisher), Cell(state), Cell(r.comps.size.toString())),
-                                h,
-                                selected = selPkg == r.pkg,
-                                onClick = { selPkg = r.pkg },
-                                onLongClick = { selPkg = r.pkg; menuPkg = r.pkg },
-                                menu = {
-                                    val own = SelfStartup.isOwn(r.pkg, ctx)
-                                    WinMenu(
-                                        menuPkg == r.pkg, { menuPkg = null },
-                                        listOf(
-                                            MenuEntry(
-                                                (if (r.enabled) tr("Deshabilitar") else tr("Habilitar")) +
-                                                    (if (RootShell.viaShizuku && !own) " (${tr("solo con root")})" else ""),
-                                                if (r.enabled) Icons.Outlined.DoNotDisturbOn else Icons.Outlined.CheckCircle,
-                                                enabled = !RootShell.viaShizuku || own,
-                                            ) {
-                                                setEnabled(r, !r.enabled)
-                                            },
-                                            MenuEntry(tr("Información de la app"), Icons.Outlined.Info) { openAppInfo(ctx, r.pkg) },
-                                            MenuEntry(tr("Buscar en línea"), Icons.Outlined.Search) { searchOnline(ctx, r.label) },
-                                        ),
-                                    )
-                                },
-                                row = i,
-                            ) {
-                                AppIcon(r.icon, r.label)
-                                Spacer(Modifier.width(8.dp))
-                                Text(r.label, fontSize = 13.sp, color = LocalRowText.current ?: win.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        )
+                        if (isHib) add(tr("Hibernada"))
+                        if (back > 0) add(tr("Se reactivó sola %d veces", back))
+                    }.joinToString("  ·  ")
+                    Box {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(corner(8))
+                                .background(win.card)
+                                .border(1.dp, win.border, corner(8))
+                                .combinedClickable(onClick = { if (canChange) setEnabled(r, !r.enabled) }, onLongClick = { menuPkg = r.pkg })
+                                .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            AppIcon(r.icon, r.label, 32.dp)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(r.label, fontSize = 14.sp, color = win.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(r.publisher, fontSize = 12.sp, color = win.sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(state, fontSize = 12.sp, color = if (r.enabled) win.accent else win.sub, maxLines = 2)
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Box(Modifier.semantics { contentDescription = r.label }) {
+                                WinSwitch(r.enabled, if (canChange) ({ on -> setEnabled(r, on) }) else null)
+                            }
+                            IconButton(onClick = { menuPkg = r.pkg }) {
+                                Icon(Icons.Outlined.MoreVert, tr("Más"), tint = win.sub, modifier = Modifier.size(20.dp))
                             }
                         }
+                        WinMenu(
+                            menuPkg == r.pkg, { menuPkg = null },
+                            listOfNotNull(
+                                MenuEntry(
+                                    (if (r.enabled) tr("Deshabilitar") else tr("Habilitar")) +
+                                        (if (rootOnly && !own) " (${tr("solo con root")})" else ""),
+                                    if (r.enabled) Icons.Outlined.DoNotDisturbOn else Icons.Outlined.CheckCircle,
+                                    enabled = canChange,
+                                ) { setEnabled(r, !r.enabled) },
+                                // Hibernating Monitor itself would stop its own background checks
+                                if (own) null else MenuEntry(
+                                    (if (isHib) tr("Despertar") else tr("Hibernar")) + (if (rootOnly) " (${tr("solo con root")})" else ""),
+                                    Icons.Outlined.Bedtime,
+                                    enabled = !rootOnly && r.pkg !in busy,
+                                ) { setHibernated(r, !isHib) },
+                                MenuEntry(tr("Información de la app"), Icons.Outlined.Info) { openAppInfo(ctx, r.pkg) },
+                                MenuEntry(tr("Buscar en línea"), Icons.Outlined.Search) { searchOnline(ctx, r.label) },
+                            ),
+                        )
                     }
                 }
             }

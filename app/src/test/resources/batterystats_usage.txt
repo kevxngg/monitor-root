@@ -1,0 +1,77 @@
+    Estimated power use (mAh):
+      Capacity: 5500, Computed drain: 8.83, actual drain: 8.83
+    Global
+      screen: 8131 apps: 8131
+      cpu: 12180 apps: 12073 duration: 3d 15h 6m 13s 517ms 
+      camera: 38.5 apps: 38.5 duration: 3m 55s 926ms 
+      audio: 283 apps: 283 duration: 10h 33m 33s 951ms 
+      video: 182 apps: 182 duration: 3h 2m 36s 790ms 
+      flashlight: 3.19 apps: 1.12 duration: 1m 41s 757ms 
+      mobile_radio: 0.148 apps: 0
+      sensors: 18.5 apps: 18.5
+      gnss: 2.58 apps: 2.58 duration: 6m 5s 890ms 
+      wakelock: 26.3 apps: 26.3 duration: 3h 36m 51s 852ms 
+      ambient_display: 0.0354 apps: 0
+      (on battery, screen on)
+        screen: 8106 apps: 8106
+        cpu: 10841 apps: 10741 duration: 3d 4h 5m 53s 346ms 
+        camera: 27.1 apps: 27.1 duration: 2m 46s 214ms 
+        audio: 204 apps: 204 duration: 7h 35m 9s 181ms 
+        video: 162 apps: 162 duration: 2h 42m 33s 493ms 
+        flashlight: 1.12 apps: 1.12 duration: 35s 590ms 
+        mobile_radio: 0.148 apps: 0
+        sensors: 0.0552 apps: 0.0552
+        gnss: 0.922 apps: 0.922 duration: 2m 10s 671ms 
+        wakelock: 5.69 apps: 5.72 duration: 46m 59s 831ms 
+      (on battery, screen off/doze)
+        cpu: 714 apps: 708 duration: 7h 15m 25s 965ms 
+        camera: 11.0 apps: 11.0 duration: 1m 7s 582ms 
+        audio: 43.2 apps: 43.2 duration: 1h 36m 37s 193ms 
+        video: 1.40 apps: 1.40 duration: 1m 24s 224ms 
+        flashlight: 1.96 apps: 0 duration: 1m 2s 557ms 
+        sensors: 0.0658 apps: 0.0658
+        gnss: 1.63 apps: 1.63 duration: 3m 51s 584ms 
+        wakelock: 19.9 apps: 19.9 duration: 2h 44m 5s 210ms 
+        ambient_display: 0.0354 apps: 0
+      (not on battery, screen on)
+        screen: 25.8 apps: 25.8
+        cpu: 569 apps: 568 duration: 2h 59m 2s 630ms 
+        camera: 0.347 apps: 0.347 duration: 2s 130ms 
+        audio: 36.5 apps: 36.5 duration: 1h 21m 34s 269ms 
+        video: 18.5 apps: 18.5 duration: 18m 32s 458ms 
+        flashlight: 0.113 apps: 0 duration: 3s 610ms 
+        sensors: 18.3 apps: 18.3
+        gnss: 0.0249 apps: 0.0249 duration: 3s 524ms 
+        wakelock: 0.700 apps: 0.700 duration: 5m 46s 795ms 
+      (not on battery, screen off/doze)
+        cpu: 56.3 apps: 56.3 duration: 45m 51s 576ms 
+        audio: 0.0992 apps: 0.0992 duration: 13s 308ms 
+        video: 0.110 apps: 0.110 duration: 6s 615ms 
+        sensors: 0.00286 apps: 0.00285
+        gnss: 0.000783 apps: 0.000782 duration: 111ms 
+        wakelock: 0.0000330 apps: 0.0000280 duration: 16ms 
+        ambient_display: 0.0000490 apps: 0
+    UID 1000: 3986 bg: 3986
+      cpu=3958 (2d 21h 30m 8s 388ms) cpu:bg=3958 (2d 21h 30m 8s 388ms) audio=3.34 (7m 28s 86ms) audio:bg=3.34 (7m 28s 86ms) flashlight=1.12 (1m 41s 759ms) flashlight:bg=1.12 (1m 41s 759ms) sensors=18.3 sensors:bg=18.3 wakelock=5.52 (14m 28s 407ms) wakelock:bg=5.52 (14m 28s 407ms)
+      (on battery, screen on) cpu=3495 (2d 13h 14m 40s 971ms) cpu:bg=3495 (2d 13h 14m 40s 971ms) audio=1.32 (2m 57s 645ms) audio:bg=1.32 (2m 57s 645ms) flashlight=1.12 (1m 41s 759ms) flashlight:bg=1.12 (1m 41s 759ms) wakelock=0.906 (3m 11s 93ms) wakelock:bg=0.906 (3m 11s 93ms)
+      (on battery, screen off/doze) cpu=265 (4h 43m 56s 579ms) cpu:bg=265 (4h 43m 56s 579ms) audio=1.74 (3m 53s 123ms) audio:bg=1.74 (3m 53s 123ms) wakelock=4.41 (10m 35s 564ms) wakelock:bg=4.41 (10m 35s 564ms)
+      (not on battery, screen on) cpu=178 (3h 10m 54s 970ms) cpu:bg=178 (3h 10m 54s 970ms) audio=0.213 (28s 599ms) audio:bg=0.213 (28s 599ms) sensors=18.3 sensors:bg=18.3 wakelock=0.199 (41s 750ms) wakelock:bg=0.199 (41s 750ms)
+      (not on battery, screen off/doze) cpu=20.0 (20m 35s 868ms) cpu:bg=20.0 (20m 35s 868ms) audio=0.0650 (8s 719ms) audio:bg=0.0650 (8s 719ms) wakelock=0.00000900 wakelock:bg=0.00000900
+    UID u0a316: 2709 fg: 1186 (3h 7m 39s 969ms) bg: 23.0 (3h 5m 9s 890ms) cached: 16.1 (3h 7m 16s 984ms)
+      screen=1484 cpu=1000 (14h 15m 28s 194ms) cpu:fg=966 (13h 40m 15s 927ms) cpu:bg=20.3 (20m 47s 611ms) cpu:cached=13.5 (14m 24s 656ms) audio=76.5 (2h 50m 57s 818ms) audio:fg=75.7 (2h 49m 12s 283ms) audio:bg=0.305 (40s 969ms) audio:cached=0.481 (1m 4s 566ms) video=149 (2h 29m 29s 659ms) video:fg=144 (2h 25m 3s 309ms) video:bg=2.36 (2m 20s 422ms) video:cached=2.09 (2m 5s 928ms) sensors=0.00895 sensors:fg=0.000774 sensors:bg=0.00740 sensors:cached=0.000772 gnss=0.0563 (7s 986ms) gnss:fg=0.00539 (779ms) gnss:bg=0.0479 (6s 768ms) gnss:cached=0.00304 (439ms) wakelock=0.0323 (7s 617ms) wakelock:fg=0.00144 (96ms) wakelock:bg=0.0116 (3s 242ms) wakelock:cached=0.0193 (4s 279ms)
+      (on battery, screen on) screen=1481 cpu=939 (13h 20m 56s 608ms) cpu:fg=917 (12h 58m 55s 142ms) cpu:bg=14.8 (14m 6s 914ms) cpu:cached=7.89 (7m 54s 552ms) audio=65.7 (2h 26m 53s 636ms) audio:fg=65.1 (2h 25m 28s 911ms) audio:bg=0.261 (35s 28ms) audio:cached=0.370 (49s 697ms) video=133 (2h 13m 50s 355ms) video:fg=129 (2h 9m 53s 729ms) video:bg=2.06 (2m 4s 489ms) video:cached=1.86 (1m 52s 137ms) sensors=0.00378 sensors:fg=0.000673 sensors:bg=0.00263 sensors:cached=0.000480 gnss=0.0178 (2s 572ms) gnss:fg=0.00501 (725ms) gnss:bg=0.0102 (1s 473ms) gnss:cached=0.00258 (374ms) wakelock=0.0152 (4s 272ms) wakelock:fg=0.00144 (96ms) wakelock:bg=0.00272 (925ms) wakelock:cached=0.0111 (3s 251ms)
+      (on battery, screen off/doze) cpu=22.6 (21m 55s 984ms) cpu:fg=18.1 (15m 51s 104ms) cpu:bg=4.00 (5m 13s 467ms) cpu:cached=0.549 (51s 413ms) audio=0.00647 (867ms) audio:fg=0.00208 (279ms) audio:bg=0.00439 (588ms) video=0.289 (15s 626ms) video:fg=0.00503 (272ms) video:bg=0.284 (15s 354ms) sensors=0.00426 sensors:bg=0.00411 sensors:cached=0.000147 gnss=0.0311 (4s 361ms) gnss:bg=0.0310 (4s 340ms) gnss:cached=0.000149 (21ms) wakelock=0.0126 (2s 180ms) wakelock:bg=0.00618 (1s 623ms) wakelock:cached=0.00640 (557ms)
+      (not on battery, screen on) screen=3.40 cpu=36.8 (31m 28s 871ms) cpu:fg=31.3 (25m 29s 681ms) cpu:bg=0.840 (52s 782ms) cpu:cached=4.70 (5m 6s 408ms) audio=10.8 (24m 3s 315ms) audio:fg=10.6 (23m 43s 93ms) audio:bg=0.0399 (5s 353ms) audio:cached=0.111 (14s 869ms) video=15.3 (15m 23s 678ms) video:fg=15.1 (15m 9s 308ms) video:bg=0.00960 (579ms) video:cached=0.229 (13s 791ms) sensors=0.000719 sensors:fg=0.000101 sensors:bg=0.000482 sensors:cached=0.000136 gnss=0.00666 (943ms) gnss:fg=0.000381 (54ms) gnss:bg=0.00600 (850ms) gnss:cached=0.000275 (39ms) wakelock=0.00452 (1s 165ms) wakelock:bg=0.00269 (694ms) wakelock:cached=0.00183 (471ms)
+      (not on battery, screen off/doze) cpu=1.01 (1m 6s 731ms) cpu:bg=0.668 (34s 448ms) cpu:cached=0.341 (32s 283ms) sensors=0.000189 sensors:bg=0.000180 sensors:cached=0.00000900 gnss=0.000782 (110ms) gnss:bg=0.000747 (105ms) gnss:cached=0.0000350 (5ms)
+    UID u0a373: 1661 fg: 52.3 (2h 52m 13s 967ms) bg: 219 (4h 43m 45s 709ms) fgs: 20.3 (6h 41m 13s 41ms) cached: 19.6 (13h 45m 17s 519ms)
+      screen=1350 cpu=298 (4h 40m 35s 717ms) cpu:fg=42.6 (35m 24s 220ms) cpu:bg=218 (3h 27m 12s 157ms) cpu:fgs=17.6 (16m 42s 933ms) cpu:cached=19.0 (21m 16s 407ms) camera=1.06 (6s 595ms) camera:fg=0.591 (3s 685ms) camera:bg=0.327 (2s 37ms) camera:cached=0.140 (873ms) audio=9.58 (21m 25s 2ms) audio:fg=6.69 (14m 57s 323ms) audio:bg=0.245 (32s 843ms) audio:fgs=2.54 (5m 40s 460ms) audio:cached=0.107 (14s 376ms) video=2.57 (2m 34s 130ms) video:fg=2.38 (2m 23s 675ms) video:bg=0.101 (5s 543ms) video:fgs=0.0374 (2s 125ms) video:cached=0.0470 (2s 787ms) sensors=0.0459 sensors:fg=0.00364 sensors:bg=0.0163 sensors:fgs=0.00849 sensors:cached=0.0175 wakelock=0.723 (2m 8s 89ms) wakelock:fg=0.0660 (11s 829ms) wakelock:bg=0.297 (58s 368ms) wakelock:fgs=0.130 (15s 629ms) wakelock:cached=0.230 (42s 263ms)
+      (on battery, screen on) screen=1344 cpu=256 (3h 57m 54s 855ms) cpu:fg=30.9 (26m 11s 500ms) cpu:bg=203 (3h 9m 57s 945ms) cpu:fgs=13.6 (12m 49s 875ms) cpu:cached=9.23 (8m 55s 535ms) camera=1.06 (6s 595ms) camera:fg=0.591 (3s 685ms) camera:bg=0.327 (2s 37ms) camera:cached=0.140 (873ms) audio=8.57 (19m 9s 890ms) audio:fg=5.75 (12m 51s 9ms) audio:bg=0.237 (31s 852ms) audio:fgs=2.54 (5m 40s 386ms) audio:cached=0.0495 (6s 643ms) video=1.91 (1m 55s 321ms) video:fg=1.88 (1m 53s 517ms) video:bg=0.0100 (605ms) video:fgs=0.00310 (187ms) video:cached=0.0168 (1s 12ms) sensors=0.0170 sensors:fg=0.00298 sensors:bg=0.00376 sensors:fgs=0.00201 sensors:cached=0.00824 wakelock=0.146 (30s 215ms) wakelock:fg=0.0660 (11s 827ms) wakelock:bg=0.0326 (7s 970ms) wakelock:fgs=0.00201 (419ms) wakelock:cached=0.0458 (9s 999ms)
+      (on battery, screen off/doze) cpu=19.6 (21m 53s 719ms) cpu:fg=0.0216 (1s 126ms) cpu:bg=13.6 (14m 59s 127ms) cpu:fgs=3.40 (3m 17s 471ms) cpu:cached=2.62 (3m 35s 995ms) audio=0.0224 (3s 4ms) audio:fg=0.0224 (3s 4ms) video=0.114 (6s 169ms) video:fg=0.0000550 (3ms) video:bg=0.0860 (4s 649ms) video:fgs=0.0209 (1s 130ms) video:cached=0.00716 (387ms) sensors=0.0242 sensors:fg=0.00000100 sensors:bg=0.0108 sensors:fgs=0.00631 sensors:cached=0.00708 wakelock=0.577 (1m 37s 865ms) wakelock:fg=0.0000110 (2ms) wakelock:bg=0.264 (50s 392ms) wakelock:fgs=0.128 (15s 210ms) wakelock:cached=0.184 (32s 261ms)
+      (not on battery, screen on) screen=6.26 cpu=19.5 (18m 43s 743ms) cpu:fg=11.6 (9m 11s 578ms) cpu:bg=0.929 (59s 356ms) cpu:fgs=0.320 (20s 30ms) cpu:cached=6.62 (8m 12s 779ms) audio=0.985 (2m 12s 108ms) audio:fg=0.919 (2m 3s 310ms) audio:bg=0.00739 (991ms) audio:fgs=0.000551 (74ms) audio:cached=0.0577 (7s 733ms) video=0.529 (31s 876ms) video:fg=0.500 (30s 155ms) video:bg=0.00436 (263ms) video:fgs=0.00139 (84ms) video:cached=0.0228 (1s 374ms) sensors=0.00370 sensors:fg=0.000666 sensors:bg=0.00107 sensors:fgs=0.000113 sensors:cached=0.00185 wakelock=0.0000560 (9ms) wakelock:bg=0.0000420 (6ms) wakelock:cached=0.0000140 (3ms)
+      (not on battery, screen off/doze) cpu=2.07 (2m 3s 400ms) cpu:fg=0.000254 (16ms) cpu:bg=1.26 (1m 15s 729ms) cpu:fgs=0.278 (15s 557ms) cpu:cached=0.538 (32s 98ms) video=0.0127 (764ms) video:bg=0.000430 (26ms) video:fgs=0.0120 (724ms) video:cached=0.000232 (14ms) sensors=0.000968 sensors:bg=0.000603 sensors:fgs=0.0000620 sensors:cached=0.000303
+    UID u0a317: 1507 fg: 212 (1h 41m 15s 407ms) bg: 45.4 (9h 11m 44s 31ms) fgs: 0.000317 (7s 53ms) cached: 758 (11h 0m 12s 421ms)
+      screen=492 cpu=977 (13h 7m 59s 410ms) cpu:fg=174 (2h 10m 16s 574ms) cpu:bg=45.0 (45m 19s 962ms) cpu:fgs=0.000317 (25ms) cpu:cached=758 (10h 12m 22s 849ms) audio=36.4 (1h 21m 16s 194ms) audio:fg=35.6 (1h 19m 34s 814ms) audio:bg=0.323 (43s 391ms) audio:cached=0.432 (57s 989ms) video=2.07 (2m 4s 527ms) video:fg=2.03 (2m 2s 500ms) video:bg=0.0337 (1s 960ms) video:cached=0.00116 (67ms) sensors=0.00149 sensors:fg=0.0000690 sensors:bg=0.000966 sensors:cached=0.000453 wakelock=0.105 (16s 287ms) wakelock:bg=0.0742 (11s 574ms) wakelock:cached=0.0304 (4s 713ms)
+      (on battery, screen on) screen=482 cpu=820 (11h 8m 16s 637ms) cpu:fg=59.0 (50m 39s 469ms) cpu:bg=28.4 (27m 13s 729ms) cpu:fgs=0.000317 (25ms) cpu:cached=733 (9h 50m 23s 414ms) audio=14.0 (31m 15s 39ms) audio:fg=13.5 (30m 5s 531ms) audio:bg=0.252 (33s 753ms) audio:cached=0.267 (35s 755ms) video=1.86 (1m 52s 312ms) video:fg=1.84 (1m 51s 259ms) video:bg=0.0171 (1s 30ms) video:cached=0.000381 (23ms) sensors=0.000583 sensors:fg=0.0000320 sensors:bg=0.000240 sensors:cached=0.000311 wakelock=0.0103 (2s 743ms) wakelock:bg=0.00669 (1s 96ms) wakelock:cached=0.00357 (1s 647ms)
+      (on battery, screen off/doze) cpu=27.7 (26m 38s 417ms) cpu:fg=0.000305 (16ms) cpu:bg=7.34 (9m 38s 633ms) cpu:cached=20.3 (16m 59s 768ms) video=0.0117 (633ms) video:bg=0.0112 (606ms) video:cached=0.000499 (27ms) sensors=0.000756 sensors:bg=0.000680 sensors:cached=0.0000760 wakelock=0.0943 (13s 544ms) wakelock:bg=0.0675 (10s 478ms) wakelock:cached=0.0268 (3s 66ms)
+##MONITOR_BT
+9,0,l,bt,1,116598356,66851653,129840763,80094060,1797415453654,67744574,17997870,5500,5350000,5350000,1574804

@@ -27,6 +27,17 @@ class UpdateAlarm : BroadcastReceiver() {
                 }
                 Prefs.init(app)
                 if (Prefs.gameMode) Thread { GameMode.start(app) }.start()
+                // Start-up apps that turned themselves back on are turned off again
+                if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+                    val pending = goAsync()
+                    Thread {
+                        try {
+                            runCatching { StartupGuard.enforce(app, atBoot = true) }
+                        } finally {
+                            pending.finish()
+                        }
+                    }.start()
+                }
                 return
             }
         }
@@ -41,6 +52,8 @@ class UpdateAlarm : BroadcastReceiver() {
         Thread {
             try {
                 BatteryLog.record(app)
+                Prefs.ensure(app)
+                runCatching { StartupGuard.enforce(app, atBoot = false) }
             } finally {
                 pending.finish()
             }
