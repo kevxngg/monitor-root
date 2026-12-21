@@ -14,8 +14,8 @@ object BatteryStats {
         val mah: Double,
         /** Time with the app on screen, in ms. */
         val fgMs: Long,
-        /** Use while the app was not on screen: background, foreground service and cached. */
-        val bgMah: Double,
+        /** Use while the app was not on screen: background, foreground service and cached. Null on Android 11 and older, which do not split it. */
+        val bgMah: Double?,
         val screenMah: Double,
         val cpuMah: Double,
     )
@@ -27,15 +27,32 @@ object BatteryStats {
         /** When the statistics start (epoch ms) and how long the phone ran on battery since then. */
         val sinceMs: Long?,
         val onBatteryMs: Long?,
+        /** Which of Android's two formats was read; null if the output was in neither (nothing to show). */
+        val format: Format? = Format.USAGE,
     ) {
         val partsTotal get() = parts.sumOf { it.mah }
         val uidsTotal get() = uids.sumOf { it.mah }
     }
 
-    const val MARK = "##MONITOR_BT"
+    enum class Format { USAGE, LEGACY }
 
-    /** One root call: the estimate plus the "since" line of the compact format. */
-    const val COMMAND = "dumpsys batterystats --usage; echo '$MARK'; dumpsys batterystats --checkin | grep -m1 ',l,bt,'"
+    const val MARK = "##MONITOR_BT"
+    const val LEGACY_MARK = "##MONITOR_LEGACY"
+    private const val CHECKIN_FILE = "/data/system/batterystats-checkin.bin"
+
+    /**
+     * One root call. Android 12 and newer: the estimate (`--usage`) plus the "since" line of the
+     * compact format. `--checkin` is only run when Android has no pending report of its own:
+     * with one, `--checkin` hands that report over and deletes it.
+     * Android 11 and older have no `--usage`: the statistics since the last charge are read
+     * (`--charged`, without the long history) and only the lines Monitor uses are kept.
+     */
+    const val COMMAND = "o=\"$(dumpsys batterystats --usage 2>&1)\"; " +
+        "if printf '%s\\n' \"${'$'}o\" | grep -q '^ *Global *${'$'}'; then " +
+        "printf '%s\\n' \"${'$'}o\"; echo '$MARK'; [ -e $CHECKIN_FILE ] || dumpsys batterystats --checkin | grep -m1 ',l,bt,'; " +
+        "else echo '$LEGACY_MARK'; dumpsys batterystats --charged | " +
+        "sed -n -e '/^  Start clock time:/p' -e '/^  Time on battery:/p' -e '/Estimated power use/,/^  [^ ]/p' " +
+        "-e '/^  [u0-9][0-9ai]*:${'$'}/p' -e '/^    Foreground activities:/p'; fi"
 
     private val CAPACITY = Regex("""Capacity:\s*([\d.]+)""")
     private val PART = Regex("""^\s{6}([a-z_]+):\s+([\d.]+(?:E-?\d+)?)\b""")
@@ -45,6 +62,8 @@ object BatteryStats {
     private val DUR = Regex("""(\d+)(d|h|ms|m|s)""")
 
     fun parse(lines: List<String>): Usage {
+        if (lines.any { it.trim() == LEGACY_MARK }) return parseLegacy(lines)
+        if (lines.none { it.trim() == "Global" }) return Usage(null, emptyList(), emptyList(), null, null, format = null)
         var capacity: Int? = null
         val parts = ArrayList<Part>()
         val uids = ArrayList<UidUse>()
@@ -108,6 +127,71 @@ object BatteryStats {
             sinceMs = f?.getOrNull(9)?.toLongOrNull()?.takeIf { it > 0 },
             onBatteryMs = f?.getOrNull(5)?.toLongOrNull()?.takeIf { it > 0 },
         )
+    }
+
+    private val LEGACY_ITEM = Regex("""^ {4}(Uid (\S+)|[A-Z][A-Za-z -]*?): ([\d.]+(?:E-?\d+)?)\b(.*)$""")
+    private val LEGACY_UID = Regex("""^ {2}(u\d+[ai]\d+|\d+):$""")
+
+    /** Names Android 11 and older give to the parts of the phone, mapped to the newer keys. */
+    private val LEGACY_PARTS = mapOf(
+        "Screen" to "screen",
+        "Idle" to "idle",
+        "Cell standby" to "mobile_radio",
+        "Phone calls" to "phone",
+        "Wifi" to "wifi",
+        "Bluetooth" to "bluetooth",
+        "Flashlight" to "flashlight",
+        "Camera" to "camera",
+        "Ambient display" to "ambient_display",
+    )
+
+    /**
+     * Android 11 and older (`dumpsys batterystats --charged`, trimmed by [COMMAND]): the
+     * "Estimated power use" list, the time each app spent on screen and the start of the period.
+     * Android does not split an app's use into foreground and background there.
+     */
+    fun parseLegacy(lines: List<String>): Usage {
+        var capacity: Int? = null
+        var since: Long? = null
+        var onBattery: Long? = null
+        val parts = ArrayList<Part>()
+        val items = ArrayList<Triple<String, Double, Map<String, Double>>>()
+        val fg = HashMap<String, Long>()
+        var inEstimate = false
+        var uid: String? = null
+        for (l in lines) {
+            val t = l.trim()
+            when {
+                l.startsWith("  Start clock time:") -> since = runCatching {
+                    java.text.SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", java.util.Locale.US).parse(t.substringAfter(':').trim())?.time
+                }.getOrNull()
+                l.startsWith("  Time on battery:") -> onBattery = duration(t.substringAfter(':').substringBefore('(')).takeIf { it > 0 }
+                t.startsWith("Estimated power use") -> { inEstimate = true; uid = null }
+                inEstimate && l.startsWith("    Capacity:") -> capacity = CAPACITY.find(l)?.groupValues?.get(1)?.toDoubleOrNull()?.toInt()
+                inEstimate && LEGACY_ITEM.matches(l) -> {
+                    val m = LEGACY_ITEM.find(l)!!
+                    val mah = m.groupValues[3].toDoubleOrNull() ?: 0.0
+                    val uidText = m.groupValues[2]
+                    if (uidText.isNotEmpty()) {
+                        val comps = COMP.findAll(m.groupValues[4]).associate { it.groupValues[1] to (it.groupValues[2].toDoubleOrNull() ?: 0.0) }
+                        items += Triple(uidText, mah, comps)
+                    } else {
+                        LEGACY_PARTS[m.groupValues[1]]?.let { if (mah > 0) parts += Part(it, mah) }
+                    }
+                }
+                LEGACY_UID.matches(l) -> { inEstimate = false; uid = t.removeSuffix(":") }
+                uid != null && t.startsWith("Foreground activities:") -> fg[uid!!] = duration(t.substringAfter(':').substringBefore("realtime"))
+                inEstimate && l.isNotBlank() && !l.startsWith("    ") -> inEstimate = false
+            }
+        }
+        val uids = items.filter { it.second > 0 }.map { (text, mah, comps) ->
+            UidUse(
+                uid = uidOf(text), uidText = text, mah = mah,
+                fgMs = fg[text] ?: 0L, bgMah = null,
+                screenMah = comps["screen"] ?: 0.0, cpuMah = comps["cpu"] ?: 0.0,
+            )
+        }
+        return Usage(capacity, parts, uids, since, onBattery, format = if (capacity != null || items.isNotEmpty() || parts.isNotEmpty()) Format.LEGACY else null)
     }
 
     /** "1d 3h 3m 53s 787ms" → ms. */

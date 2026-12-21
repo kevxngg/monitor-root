@@ -1,12 +1,16 @@
 ## Bugs found
-- Some apps turned off in Startup apps turned themselves back on after a while or after a restart. Reported by @Ozz_Val.
+- In Processes, the Disk column always showed 0 MB/s, even for an app that was using the disk a lot. Reported by @Ozz_Val.
+- The Battery tab could not read battery use on Android 11 and older.
 
 ## Fixes
-- Startup apps keeps them off: Monitor checks when the phone starts and every few minutes, and turns off again any app that turned itself back on. Each app shows how many times it did. You can switch this off in More → Keep turned off. Needs root.
-- Apps you had already turned off before this update are kept off too.
-- For apps that keep coming back, the new Hibernate option (hold an app or tap ⋮) stops the app and keeps it closed until you open it yourself. Needs root and Android 12 or newer.
+- Disk in Processes, Users and Details: small amounts are now shown in KB/s instead of being rounded down to 0.0 MB/s, so an app that is using the disk no longer looks idle.
+- When Android does not let Monitor read the disk use of each process (for example with Shizuku), the column shows "—" instead of a false 0.
+- The disk activity at the top of Processes now watches every storage chip of the phone, not only one of them.
+- Battery now works on Android 11 and older too. Android does not split an app's use into screen and background there, so that column stays empty.
+- Battery explains why it has nothing to show: no root or Shizuku, a format Monitor does not know yet, or no data yet since the last charge.
+- Battery no longer uses the command Android keeps for its own statistics reports, so it never takes a pending report away from the system.
 
 ## Improvements
-- Startup apps is now a simple list: one switch per app, with its state and publisher. Idea by @Ozz_Val.
-- New Battery tab: overall battery use since the last full charge and how much each app used, split into on screen, background and CPU, plus the main parts of the phone (screen, CPU, mobile network, Wi‑Fi…). Hold an app to stop it or open its info. Needs root or Shizuku. Idea by @Ozz_Val.
-- Compact floating monitor: the battery is now a main item, with its level and a bar, like the other main items. It turns orange when the battery is low and red when it is almost empty, whatever color you chose for the monitor. Idea by @Ozz_Val.
+- The bar and gamer floating monitors also turn the battery orange when it is low and red when it is almost empty, like the compact one.
+- New Check now button in the diagnostics report (Settings): Monitor tries every feature on your phone at that moment and says which ones work, which are not available on it and which fail, and why. The result is saved in the report, so you can send it if something goes wrong.
+- After an update, Monitor points out what is new: the screen goes grey, only the new option stays lit, and a short note explains it. Each note is shown once, and you can skip them.

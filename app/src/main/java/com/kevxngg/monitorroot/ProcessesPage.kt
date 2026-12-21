@@ -161,7 +161,8 @@ fun ProcessesPage(
     val stateCol = Col("state", tr("Estado"), if (compact) 70.dp else 104.dp, end = false)
     val cpuCol = Col("cpu", "CPU", 64.dp, "%.0f%%".format(s.cpuTotal))
     val memCol = Col("mem", tr("Memoria"), 88.dp, "%.0f%%".format(s.mem.usedPct))
-    val diskCol = Col("disk", tr("Disco"), 84.dp, "%.0f%%".format(diskPct))
+    // Without disk statistics (Shizuku) there is no activity to show: "—", not a false 0 %
+    val diskCol = Col("disk", tr("Disco"), 84.dp, if (s.disk?.ioAvailable == true) "%.0f%%".format(diskPct) else "—")
     // On the phone, CPU and Memory first so they are visible without scrolling
     val cols = if (compact) listOf(cpuCol, memCol, diskCol, stateCol) else listOf(stateCol, cpuCol, memCol, diskCol)
 
@@ -177,7 +178,7 @@ fun ProcessesPage(
             }
             "cpu" -> Cell("%.1f %%".format(r.cpu), heat = r.cpu / 50f)
             "mem" -> Cell(formatKb(r.rssKb), heat = if (s.mem.totalKb > 0) r.rssKb * 6f / s.mem.totalKb else 0f)
-            else -> Cell(formatMBs(r.diskBps), heat = r.diskBps / 20_971_520f)
+            else -> Cell(formatDiskRate(r.diskBps, s.procIoAvailable), heat = r.diskBps / 20_971_520f)
         }
     }
 

@@ -83,6 +83,8 @@ fun BatteryPage(s: Snapshot, query: String, onRun: () -> Unit) {
     val scope = rememberCoroutineScope()
     var usage by remember { mutableStateOf<BatteryStats.Usage?>(null) }
     var failed by remember { mutableStateOf(false) }
+    // Why there is nothing to show: no access, a format Monitor does not know, or no data yet
+    var failText by remember { mutableStateOf("No se pudo leer el uso de batería. Hace falta root o Shizuku.") }
     var reload by remember { mutableIntStateOf(0) }
     var sortId by remember { mutableStateOf("mah") }
     var asc by remember { mutableStateOf(false) }
@@ -91,12 +93,24 @@ fun BatteryPage(s: Snapshot, query: String, onRun: () -> Unit) {
     val h = rememberScrollState()
 
     suspend fun load() {
-        val u = withContext(Dispatchers.IO) {
-            runCatching { BatteryStats.parse(RootShell.run(BatteryStats.COMMAND)) }
+        val (out, u) = withContext(Dispatchers.IO) {
+            val out = runCatching { RootShell.run(BatteryStats.COMMAND) }.getOrDefault(emptyList())
+            out to runCatching { BatteryStats.parse(out) }
                 .onFailure { Diag.log("battery", "parse: ${it.javaClass.simpleName}: ${it.message}") }
                 .getOrNull()
         }
         failed = u == null || (u.uids.isEmpty() && u.parts.isEmpty())
+        if (failed) {
+            failText = when {
+                out.none { it.isNotBlank() } -> "No se pudo leer el uso de batería. Hace falta root o Shizuku."
+                u?.format == null -> "Este Android da el uso de batería en un formato que Monitor aún no reconoce."
+                else -> "Android todavía no tiene datos de uso desde la última carga."
+            }
+            // The first lines go to the diagnostic report, so an unknown format can be added
+            if (u?.format == null && out.any { it.isNotBlank() }) {
+                Diag.log("battery", "SDK ${android.os.Build.VERSION.SDK_INT}, unknown output: " + out.take(25).joinToString(" | ").take(1500))
+            }
+        }
         if (u != null && !failed) usage = u
     }
     // Android updates its estimate every few minutes: once a minute is enough
@@ -181,7 +195,7 @@ fun BatteryPage(s: Snapshot, query: String, onRun: () -> Unit) {
                     }
                 }
                 when {
-                    u == null && failed -> EmptyText(tr("No se pudo leer el uso de batería. Hace falta root o Shizuku."))
+                    u == null && failed -> EmptyText(tr(failText))
                     u == null -> EmptyText(tr("Leyendo el uso de batería…"))
                     parts.isEmpty() && apps.isEmpty() && query.isNotBlank() -> NoMatchText(query)
                     else -> LazyColumn(Modifier.fillMaxSize()) {

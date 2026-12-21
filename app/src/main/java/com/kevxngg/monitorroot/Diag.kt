@@ -62,6 +62,7 @@ object Diag {
     fun clear(ctx: Context) {
         File(ctx.filesDir, FILE).delete()
         File(ctx.filesDir, "game_log.txt").delete()
+        SelfCheck.clear(ctx)
         lastSeen.clear()
     }
 
@@ -83,6 +84,11 @@ object Diag {
     /** The full report: device data, then the diagnostics and game mode logs. */
     fun report(ctx: Context): String = buildString {
         append(deviceInfo(ctx))
+        SelfCheck.last(ctx)?.let {
+            appendLine()
+            appendLine("== Check ==")
+            append(it)
+        }
         appendLine()
         appendLine("== Diagnostics ==")
         val f = File(ctx.filesDir, FILE)

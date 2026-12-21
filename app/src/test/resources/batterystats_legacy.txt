@@ -1,0 +1,18 @@
+##MONITOR_LEGACY
+  Time on battery: 5h 12m 3s 400ms (98.5%) realtime, 1h 2m 0s 0ms (20.1%) uptime
+  Start clock time: 2026-12-20-08-30-00
+  Estimated power use (mAh):
+    Capacity: 4000, Computed drain: 812, actual drain: 760-840
+    Screen: 300 Excluded from smearing
+    Uid u0a123: 120 ( cpu=100 wake=5.20 radio=14.8 ) Including smearing: 140 ( screen=15.0 proportional=5.00 )
+    Uid 1000: 85.5 ( cpu=80.0 wake=5.50 )
+    Cell standby: 40.2
+    Idle: 12.0
+    Wifi: 7.50
+    Uid u0a77: 0.00123
+    Unaccounted: 20.0
+    Over-counted: 0
+  u0a123:
+    Foreground activities: 1h 3m 2s 100ms realtime (12 times)
+  u0a77:
+    Foreground activities: 4s 0ms realtime (1 times)

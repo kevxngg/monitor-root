@@ -122,7 +122,7 @@ fun DetailsPage(
         Cell(formatKb(p.rssKb)),
         Cell(p.threads.toString()),
         Cell(priorityText(p.nice)),
-        Cell(formatMBs(p.diskBps)),
+        Cell(formatDiskRate(p.diskBps, s.procIoAvailable)),
         Cell(p.bits?.let { tr("%d bits", it) } ?: "—"),
     )
 

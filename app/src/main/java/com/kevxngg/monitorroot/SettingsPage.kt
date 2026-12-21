@@ -204,7 +204,8 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
             }
             SettingCard(
                 Icons.Outlined.BugReport, tr("Informe de diagnóstico"),
-                tr("Qué funciones fallan en este teléfono, para enviarlo si algo no va bien. No se envía nada solo."),
+                tr("Comprueba qué funciones van bien en este teléfono y guarda lo que falla, para enviarlo si algo no va bien. No se envía nada solo."),
+                modifier = Modifier.tourTarget("settings:diag"),
             ) {
                 TextButton(onClick = { diagOpen = true }) { Text(tr("Ver")) }
             }
@@ -360,11 +361,11 @@ private fun PanelItemsCard() {
 }
 
 @Composable
-fun SettingCard(icon: ImageVector, title: String, subtitle: String, control: @Composable () -> Unit) {
+fun SettingCard(icon: ImageVector, title: String, subtitle: String, modifier: Modifier = Modifier, control: @Composable () -> Unit) {
     val win = LocalWin.current
     // Phone with large text: the control goes below, so the text keeps the card's full width
     val stacked = LocalCompact.current && LocalDensity.current.fontScale > 1.1f
-    val card = Modifier
+    val card = modifier
         .fillMaxWidth()
         .clip(corner(6))
         .background(win.card)

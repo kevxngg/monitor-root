@@ -139,6 +139,8 @@ data class Snapshot(
     val operator: String? = null,
     val netType: String? = null,
     val roaming: Boolean? = null,
+    /** false when /proc/<pid>/io cannot be read (Shizuku, or a kernel without I/O accounting). */
+    val procIoAvailable: Boolean = true,
 )
 
 private val WS = Regex("\\s+")
@@ -259,7 +261,9 @@ class SystemReader(context: Context) {
     private var lastThreads = 0
     private var prevIo = HashMap<Int, Long>()
     private var prevNet = HashMap<String, Pair<Long, Long>>()
-    private var prevDisk: DiskPrev? = null
+    /** Previous reading of every disk: phones with UFS have several (sda, sdb…) and any of them can be the busy one. */
+    private var prevDisks = HashMap<String, DiskPrev>()
+    private var lastProcIo = true
     private var prevTime = 0L
     private var counter = 0
     private var ssid: String? = null
@@ -424,6 +428,8 @@ class SystemReader(context: Context) {
             )
         }
         if (procs) {
+            // No /io line at all: the column has no data (it is not "0 MB/s")
+            lastProcIo = ioNow.isNotEmpty()
             prevProc = newProc
             prevIo = ioNow
             prevProcCpuTotal = cpuTicksNow
@@ -648,31 +654,45 @@ class SystemReader(context: Context) {
         )
 
         // ---- Disk ----
+        // Every physical disk is read: the activity is the busiest one's, the speeds add up.
+        // The name and type are those of the disk that has moved the most data since boot,
+        // so they do not jump from one disk to another.
         var disk: DiskInfo? = null
-        val best = sec["DISK"].orEmpty()
+        val disks = sec["DISK"].orEmpty()
             .map { it.trim().split(WS) }
             .filter { it.size >= 13 && DISK_RE.matches(it[2]) }
-            .maxByOrNull { it.long(5) + it.long(9) }
-        if (best != null) {
-            val name = best[2]
-            val rd = best.long(5) * 512
-            val wr = best.long(9) * 512
-            val ios = best.long(3) + best.long(7)
-            val msRw = best.long(6) + best.long(10)
-            val msIo = best.long(12)
-            val p = prevDisk
+        val main = disks.maxByOrNull { it.long(5) + it.long(9) }
+        if (main != null) {
             var act = 0f
             var rBps = 0L
             var wBps = 0L
             var resp = 0f
-            if (p != null && p.name == name && dt > 0) {
-                act = ((msIo - p.msIo) / (dt * 1000f) * 100f).coerceIn(0f, 100f)
-                rBps = ((rd - p.rd) / dt).toLong().coerceAtLeast(0)
-                wBps = ((wr - p.wr) / dt).toLong().coerceAtLeast(0)
-                val dIos = ios - p.ios
-                resp = if (dIos > 0) (msRw - p.msRw).toFloat() / dIos else 0f
+            var rdTotal = 0L
+            var wrTotal = 0L
+            val next = HashMap<String, DiskPrev>()
+            disks.forEach { d ->
+                val name = d[2]
+                val rd = d.long(5) * 512
+                val wr = d.long(9) * 512
+                val ios = d.long(3) + d.long(7)
+                val msRw = d.long(6) + d.long(10)
+                val msIo = d.long(12)
+                rdTotal += rd; wrTotal += wr
+                val p = prevDisks[name]
+                if (p != null && dt > 0) {
+                    val a = ((msIo - p.msIo) * 100f / (dt * 1000f)).coerceIn(0f, 100f)
+                    rBps += ((rd - p.rd) / dt).toLong().coerceAtLeast(0)
+                    wBps += ((wr - p.wr) / dt).toLong().coerceAtLeast(0)
+                    if (a >= act) {
+                        act = a
+                        val dIos = ios - p.ios
+                        resp = if (dIos > 0) (msRw - p.msRw).toFloat() / dIos else 0f
+                    }
+                }
+                next[name] = DiskPrev(name, rd, wr, ios, msRw, msIo)
             }
-            prevDisk = DiskPrev(name, rd, wr, ios, msRw, msIo)
+            prevDisks = next
+            val name = main[2]
             val st = try {
                 StatFs(Environment.getDataDirectory().path)
             } catch (e: Exception) {
@@ -686,7 +706,7 @@ class SystemReader(context: Context) {
             }
             disk = DiskInfo(
                 name, type, act, rBps, wBps, resp.coerceAtLeast(0f), st?.totalBytes ?: 0L, st?.availableBytes ?: 0L,
-                readTotal = rd, writeTotal = wr, fsType = fsType,
+                readTotal = rdTotal, writeTotal = wrTotal, fsType = fsType,
             )
         }
         if (disk == null) {
@@ -762,6 +782,7 @@ class SystemReader(context: Context) {
             operator = operator,
             netType = netType,
             roaming = roaming,
+            procIoAvailable = lastProcIo,
         )
     }
 }
