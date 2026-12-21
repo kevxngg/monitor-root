@@ -142,6 +142,7 @@ private fun MacTabs(page: Page, onPage: (Page) -> Unit) {
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
                     .background(if (selected) win.hover else Color.Transparent)
+                    .tourTarget("nav:${p.name}")
                     .clickable { onPage(p) }
                     .semantics { this.selected = selected }
                     .padding(horizontal = 12.dp, vertical = 10.dp),

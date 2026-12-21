@@ -469,6 +469,8 @@ fun Shell() {
                 }
             }
         }
+        // Guide to what is new: greys the screen and lights the new option
+        TourHost { page = it }
     }
 
     if (!win.mac) {
@@ -543,19 +545,25 @@ private fun NavRail(page: Page, expanded: Boolean, onMenu: () -> Unit, onSelect:
         NavItem(Icons.Outlined.Menu, "", selected = false, expanded = false, onClick = onMenu, description = tr("Menú"))
         Spacer(Modifier.height(4.dp))
         Page.entries.filter { it != Page.SETTINGS }.forEach { p ->
-            NavItem(p.icon, tr(p.title), page == p, expanded) { onSelect(p) }
+            NavItem(p.icon, tr(p.title), page == p, expanded, modifier = if (expanded) Modifier else Modifier.tourTarget("nav:${p.name}")) { onSelect(p) }
         }
         if (short) Spacer(Modifier.height(8.dp)) else Spacer(Modifier.weight(1f))
-        NavItem(Page.SETTINGS.icon, tr(Page.SETTINGS.title), page == Page.SETTINGS, expanded) { onSelect(Page.SETTINGS) }
+        NavItem(
+            Page.SETTINGS.icon, tr(Page.SETTINGS.title), page == Page.SETTINGS, expanded,
+            modifier = if (expanded) Modifier else Modifier.tourTarget("nav:${Page.SETTINGS.name}"),
+        ) { onSelect(Page.SETTINGS) }
         Spacer(Modifier.height(4.dp))
     }
 }
 
 @Composable
-private fun NavItem(icon: ImageVector, title: String, selected: Boolean, expanded: Boolean, description: String = title, onClick: () -> Unit) {
+private fun NavItem(
+    icon: ImageVector, title: String, selected: Boolean, expanded: Boolean, description: String = title,
+    modifier: Modifier = Modifier, onClick: () -> Unit,
+) {
     val win = LocalWin.current
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .heightIn(min = 40.dp)
             .padding(vertical = 2.dp)

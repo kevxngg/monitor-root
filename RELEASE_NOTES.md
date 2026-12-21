@@ -12,3 +12,5 @@
 
 ## Improvements
 - The bar and gamer floating monitors also turn the battery orange when it is low and red when it is almost empty, like the compact one.
+- New Check now button in the diagnostics report (Settings): Monitor tries every feature on your phone at that moment and says which ones work, which are not available on it and which fail, and why. The result is saved in the report, so you can send it if something goes wrong.
+- After an update, Monitor points out what is new: the screen goes grey, only the new option stays lit, and a short note explains it. Each note is shown once, and you can skip them.

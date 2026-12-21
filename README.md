@@ -8,7 +8,16 @@ Source code is available under the [MIT license](LICENSE). Copyright (c) 2026 ke
 
 **[Download the latest version (APK)](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/) · [All releases](https://github.com/kevxngg/monitor-root/releases)
 
-## What's new in 4.7
+## What's new in 4.7.1
+
+| | |
+|---|---|
+| **New** | **Check now** in the diagnostics report: Monitor tries every feature on your phone and says what works, what isn't available and what fails, and why. |
+| **New** | After an update, Monitor **points out what's new**: the screen dims and only the new option stays lit, with a short note. |
+| **Fixed** | The **Disk** column in Processes no longer shows 0 for apps that use the disk. Thanks to @Ozz_Val for the report! |
+| **Fixed** | The **Battery** tab now works on Android 11 and older. |
+
+### 4.7
 
 | | |
 |---|---|
