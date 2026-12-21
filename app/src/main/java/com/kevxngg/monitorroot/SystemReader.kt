@@ -680,7 +680,7 @@ class SystemReader(context: Context) {
                 rdTotal += rd; wrTotal += wr
                 val p = prevDisks[name]
                 if (p != null && dt > 0) {
-                    val a = ((msIo - p.msIo) / (dt * 1000f) * 100f).coerceIn(0f, 100f)
+                    val a = ((msIo - p.msIo) * 100f / (dt * 1000f)).coerceIn(0f, 100f)
                     rBps += ((rd - p.rd) / dt).toLong().coerceAtLeast(0)
                     wBps += ((wr - p.wr) / dt).toLong().coerceAtLeast(0)
                     if (a >= act) {
