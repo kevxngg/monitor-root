@@ -462,7 +462,7 @@ class PanelView(ctx: Context) : View(ctx) {
             "temp" -> BarItem("", d?.cpuTemp?.let { "%.0f°C".format(it) } ?: "—", tempColor(d?.cpuTemp), "100°C")
             "fps" -> BarItem("FPS", d?.fps?.toString() ?: "—", cGreenFps, "144")
             "net" -> BarItem("", "↓ ${net(d?.netDownKbs)}", cBlue, "↓ 999.9 MB/s")
-            else -> BarItem("BAT", d?.battLevel?.let { "$it%" } ?: "—", cGreen, "100%")
+            else -> BarItem("BAT", d?.battLevel?.let { "$it%" } ?: "—", battColor(d?.battLevel), "100%")
         }
     }
 
@@ -545,7 +545,7 @@ class PanelView(ctx: Context) : View(ctx) {
         text(c, "FPS ${d?.fps ?: "—"}", dp(18f), by, 11f, cPurple, bold = true)
         // Centred between FPS and battery: long values (MB/s, 3-digit FPS) never run into each other
         text(c, "↓${net(d?.netDownKbs)}  ↑${net(d?.netUpKbs)}", width / 2f + dp(14f), by, 10f, cBlue, center = true)
-        text(c, d?.battLevel?.let { "BAT $it%" } ?: "—", width - dp(18f), by, 11f, cGreen, bold = true, right = true)
+        text(c, d?.battLevel?.let { "BAT $it%" } ?: "—", width - dp(18f), by, 11f, battColor(d?.battLevel), bold = true, right = true)
     }
 
     // ---------- Style 3: retro monochrome ----------

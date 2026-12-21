@@ -24,7 +24,7 @@ class BatteryStatsTest {
         assertEquals(10316, app.uid)
         assertEquals(2709.0, app.mah, 0.01)
         assertEquals((3 * 3600 + 7 * 60 + 39) * 1000L + 969, app.fgMs)
-        assertEquals(23.0 + 16.1, app.bgMah, 0.01)
+        assertEquals(23.0 + 16.1, app.bgMah!!, 0.01)
         assertEquals(1484.0, app.screenMah, 0.01)
         assertEquals(1000.0, app.cpuMah, 0.01)
         assertEquals(1797415453654L, u.sinceMs)

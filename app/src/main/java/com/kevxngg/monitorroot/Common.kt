@@ -430,6 +430,17 @@ fun formatGb(kb: Long): String = "%.1f GB".format(kb / 1048576.0)
 
 fun formatMBs(bps: Long): String = "%.1f MB/s".format(bps / 1048576.0)
 
+/**
+ * Disk speed of a process or app. Small amounts are in KB/s: an app writing 20 KB/s is using the
+ * disk, and "0.0 MB/s" made it look idle. [available] false: there is no data ("—"), not zero.
+ */
+fun formatDiskRate(bps: Long, available: Boolean = true): String = when {
+    !available -> "—"
+    bps <= 0L -> "0 MB/s"
+    bps < 102_400L -> "%d KB/s".format(((bps + 1023) / 1024).coerceAtLeast(1))
+    else -> "%.1f MB/s".format(bps / 1048576.0)
+}
+
 fun formatRate(bps: Float): String = when {
     bps >= 1048576f -> "%.1f MB/s".format(bps / 1048576f)
     else -> "%.0f KB/s".format(bps / 1024f)
