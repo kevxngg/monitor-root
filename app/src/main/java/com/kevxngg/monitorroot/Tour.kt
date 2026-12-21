@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
@@ -175,7 +176,13 @@ fun TourHost(onGo: (Page) -> Unit) {
     var origin by remember { mutableStateOf(Offset.Zero) }
     var hostSize by remember { mutableStateOf(Size.Zero) }
     val pad = with(density) { 6.dp.toPx() }
-    val hole = target.bounds.translate(-origin).inflate(pad)
+    val raw = target.bounds.translate(-origin).inflate(pad)
+    // Kept inside the screen so the lit frame is never cut at an edge
+    val edge = with(density) { 2.dp.toPx() }
+    val hole = if (hostSize == Size.Zero) raw else Rect(
+        raw.left.coerceAtLeast(edge), raw.top.coerceAtLeast(edge),
+        raw.right.coerceAtMost(hostSize.width - edge), raw.bottom.coerceAtMost(hostSize.height - edge),
+    )
     // An option that is still off screen (or too small to see) is not lit yet
     val visible = ready && hole.width > pad * 3 && hole.height > pad * 3 &&
         hole.top >= -pad && hole.bottom <= hostSize.height + pad && hostSize != Size.Zero
@@ -238,6 +245,8 @@ fun TourHost(onGo: (Page) -> Unit) {
 private fun TourCard(hole: Rect, step: Tour.Step, counter: String?, onSkip: () -> Unit, onPrimary: () -> Unit) {
     val win = LocalWin.current
     val density = LocalDensity.current
+    // Text on the accent: dark on a light accent, white on a dark one, so it always reads
+    val onAccent = if (win.accent.luminance() > 0.45f) Color(0xFF111111) else Color.White
     Layout(
         content = {
             Column(
@@ -250,7 +259,7 @@ private fun TourCard(hole: Rect, step: Tour.Step, counter: String?, onSkip: () -
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        tr("NUEVO"), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White, letterSpacing = 0.6.sp,
+                        tr("NUEVO"), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = onAccent, letterSpacing = 0.6.sp,
                         modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(win.accent).padding(horizontal = 6.dp, vertical = 2.dp),
                     )
                     Spacer(Modifier.width(8.dp))
@@ -264,7 +273,7 @@ private fun TourCard(hole: Rect, step: Tour.Step, counter: String?, onSkip: () -
                     TextButton(onClick = onSkip) { Text(tr("Saltar"), color = win.sub) }
                     Text(
                         tr(if (step.go != null) "Llévame" else "Entendido"),
-                        fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White,
+                        fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = onAccent,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .background(win.accent)
