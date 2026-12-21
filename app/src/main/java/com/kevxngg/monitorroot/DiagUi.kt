@@ -24,6 +24,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -71,8 +77,13 @@ fun DiagDialog(onDismiss: () -> Unit) {
                     fontSize = 12.sp, color = win.sub,
                 )
                 // Check now: tries every feature at once and keeps the result in the report
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CmdButton(Icons.Outlined.TaskAlt, if (checking) tr("Comprobando…") else tr("Comprobar ahora"), enabled = !checking) {
+                // Always with its label (an icon alone said nothing on a phone), in the accent colour
+                val onAccent = if (win.accent.luminance() > 0.45f) Color(0xFF111111) else Color.White
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (checking) win.hover else win.accent)
+                        .clickable(enabled = !checking) {
                         checking = true
                         scope.launch {
                             val r = withContext(Dispatchers.IO) { runCatching { SelfCheck.run(ctx) }.getOrNull() }
@@ -81,6 +92,15 @@ fun DiagDialog(onDismiss: () -> Unit) {
                             checking = false
                         }
                     }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Outlined.TaskAlt, null, tint = if (checking) win.sub else onAccent, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        if (checking) tr("Comprobando…") else tr("Comprobar ahora"),
+                        fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (checking) win.sub else onAccent,
+                    )
                 }
                 results?.let { CheckResults(it) }
                 Box(Modifier.heightIn(max = if (results != null) 200.dp else 360.dp).verticalScroll(rememberScrollState()).horizontalScroll(rememberScrollState())) {
