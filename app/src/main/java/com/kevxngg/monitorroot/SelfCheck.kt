@@ -38,6 +38,7 @@ object SelfCheck {
         when {
             root -> add("Acceso", State.OK, tr("Root: todas las funciones."))
             uid == "2000" -> add("Acceso", State.LIMITED, tr("Shizuku: lectura del sistema. Las funciones de root no están disponibles."))
+            RootShell.basic -> add("Acceso", State.LIMITED, tr("Básico (sin root)"))
             uid != null -> add("Acceso", State.LIMITED, "uid $uid")
             else -> add("Acceso", State.FAIL, tr("Ni root ni Shizuku responden."))
         }
@@ -51,7 +52,8 @@ object SelfCheck {
             s = reader.sample(true)
         }
         s?.let { s ->
-            if (s.cores.isNotEmpty()) add("CPU", State.OK, tr("%d núcleos, uso %d %%", s.cores.size, s.cpuTotal.toInt()))
+            if (!s.cpuAvailable) add("CPU", State.UNAVAILABLE, tr("Necesita root o Shizuku."))
+            else if (s.cores.isNotEmpty()) add("CPU", State.OK, tr("%d núcleos, uso %d %%", s.cores.size, s.cpuTotal.toInt()))
             else add("CPU", State.FAIL, tr("No se pudo leer el uso de la CPU."))
             val mhz = s.cores.maxOfOrNull { it.curMhz } ?: 0
             if (mhz > 0) add("Frecuencia de la CPU", State.OK, "$mhz MHz")
@@ -61,6 +63,9 @@ object SelfCheck {
             val temp = s.mainTempC
             if (temp != null) add("Temperatura", State.OK, "%.0f °C · %s".format(temp, s.mainTempName ?: ""))
             else add("Temperatura", State.UNAVAILABLE, tr("No se encontró un sensor de temperatura legible."))
+            s.thermalStatus?.let { t ->
+                add("Estado térmico", State.OK, AndroidStats.thermalStatusText(t) + (s.thermalHeadroom?.let { " · %.0f %%".format(it * 100) } ?: ""))
+            }
             val gpu = s.gpu.load
             if (gpu != null) add("GPU", State.OK, "$gpu % · ${s.gpu.model ?: s.gpu.source}")
             else add("GPU", State.UNAVAILABLE, tr("Este teléfono no da la carga de la GPU."))

@@ -65,7 +65,7 @@ object DiabloMode {
     @Synchronized
     fun enable(ctx: Context): Boolean {
         if (active) return true
-        if (!RootShell.open() || RootShell.viaShizuku) return false
+        if (!RootShell.open() || RootShell.noRoot) return false
         // An earlier session that could not be undone is restored first: otherwise the services it left
         // stopped would be saved as "not running" and never started again
         recoverIfNeeded(ctx)

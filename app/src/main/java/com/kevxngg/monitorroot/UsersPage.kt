@@ -41,7 +41,7 @@ fun UsersPage(s: Snapshot, query: String, onRun: () -> Unit) {
         names = withContext(Dispatchers.IO) {
             RootShell.run("pm list users").mapNotNull { l ->
                 USER_INFO.find(l)?.let { it.groupValues[1].toInt() to it.groupValues[2] }
-            }.toMap()
+            }.filter { (_, name) -> name.isNotBlank() && name != "null" }.toMap() // some ROMs leave the owner without a name
         }
     }
 
@@ -92,7 +92,7 @@ fun UsersPage(s: Snapshot, query: String, onRun: () -> Unit) {
             val nameW = nameWidth(maxWidth, cols)
             Column(Modifier.fillMaxSize()) {
                 // Grouped by user, sorted by CPU: the headers do not sort
-                TableHeader(tr("Usuario"), nameW, cols, h, "", false, null)
+                TableHeader(tr("Usuario"), nameW, cols, h, "", false, onSort = null)
                 if (groups.isEmpty()) {
                     if (query.isBlank()) EmptyText(tr("Cargando procesos…")) else NoMatchText(query)
                 }

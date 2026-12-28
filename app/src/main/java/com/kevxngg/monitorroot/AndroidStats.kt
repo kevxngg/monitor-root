@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.os.Build
+import android.os.PowerManager
 import android.os.SystemClock
 import kotlin.math.abs
 
@@ -66,32 +68,50 @@ object AndroidStats {
         )
     }
 
-    /** Thermal service sensor: name, °C and type (0 = CPU, 1 = GPU, 2 = battery, 3 = case). */
-    class Sensor(val name: String, val celsius: Float, val type: Int)
-
-    private val TEMP_RE = Regex("""Temperature\{mValue=([\d.\-]+), mType=(-?\d+), mName=([^,}]+)""")
-    private var cached: List<Sensor> = emptyList()
+    private var cached: List<Thermal.Sensor> = emptyList()
     private var cachedAt = 0L
 
-    /** Reads the thermal service (at most every 2 s, because dumpsys is somewhat heavy). */
-    fun thermalSensors(): List<Sensor> {
+    /** Reads the thermal service (Android 10+; at most every 2 s, because dumpsys is somewhat heavy). */
+    @Synchronized
+    fun thermalSensors(): List<Thermal.Sensor> {
+        if (Build.VERSION.SDK_INT < 29) return emptyList()
         val now = SystemClock.elapsedRealtime()
-        if (now - cachedAt < 2000) return cached
+        if (cachedAt != 0L && now - cachedAt < 2000) return cached
         cachedAt = now
-        // Only the current values section (not the threshold or cached ones)
-        val out = RootShell.run("dumpsys thermalservice")
-        val current = out.dropWhile { !it.contains("Current temperatures from HAL") }
-            .drop(1).takeWhile { it.contains("Temperature{") }
-        val src = current.ifEmpty { out }
-        cached = src.mapNotNull { l ->
-            val m = TEMP_RE.find(l) ?: return@mapNotNull null
-            val c = m.groupValues[1].toFloatOrNull() ?: return@mapNotNull null
-            if (c <= 0f || c >= 125f) return@mapNotNull null
-            Sensor(m.groupValues[3].trim(), c, m.groupValues[2].toIntOrNull() ?: -1)
-        }.distinctBy { it.name }
+        cached = Thermal.parseService(RootShell.run("dumpsys thermalservice"))
         return cached
     }
 
-    /** CPU temperature according to the thermal service (the highest of CPU type). */
-    fun cpuTemp(): Float? = thermalSensors().filter { it.type == 0 }.maxOfOrNull { it.celsius }
+    // ---- How hot Android itself thinks the phone is (no root, no Shizuku, no permission) ----
+
+    /** Android's thermal status (PowerManager.THERMAL_STATUS_*), Android 10+. */
+    fun thermalStatus(ctx: Context): Int? =
+        if (Build.VERSION.SDK_INT < 29) null
+        else runCatching { ctx.getSystemService(PowerManager::class.java)?.currentThermalStatus }.getOrNull()
+
+    private var headroom: Float? = null
+    private var headroomAt = 0L
+
+    /**
+     * Forecast 10 s ahead, Android 11+: 1.0 is the point where the phone starts slowing down a lot.
+     * Android rejects calls that come too often, so it is asked at most every 10 s.
+     */
+    @Synchronized
+    fun thermalHeadroom(ctx: Context): Float? {
+        if (Build.VERSION.SDK_INT < 30) return null
+        val now = SystemClock.elapsedRealtime()
+        if (headroomAt != 0L && now - headroomAt < 10_000) return headroom
+        headroomAt = now
+        headroom = runCatching { ctx.getSystemService(PowerManager::class.java)?.getThermalHeadroom(10) }
+            .getOrNull()?.takeIf { it.isFinite() && it >= 0f }
+        return headroom
+    }
+
+    fun thermalStatusText(status: Int): String = when (status) {
+        0 -> tr("Normal")
+        1 -> tr("Ligera")
+        2 -> tr("Moderada")
+        3 -> tr("Grave")
+        else -> tr("Crítica")
+    }
 }

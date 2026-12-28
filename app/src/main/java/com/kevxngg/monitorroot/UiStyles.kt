@@ -11,9 +11,11 @@ import androidx.compose.ui.unit.dp
 object UiStyles {
     const val WINDOWS = 0
     const val MACOS = 1
-    val NAMES = listOf("Windows 11", "macOS")
+    const val ARGUS = 2
+    val NAMES = listOf("Windows 11", "macOS", "Argus")
 
     fun palette(style: Int, dark: Boolean, pureBlack: Boolean): Win = when {
+        style == ARGUS -> if (!dark) ArgusTheme.LIGHT else if (pureBlack) black(ArgusTheme.DARK).copy(control = Color(0xFF141414)) else ArgusTheme.DARK
         style == MACOS -> if (!dark) MAC_LIGHT else if (pureBlack) black(MAC_DARK) else MAC_DARK
         pureBlack -> black(DarkWin)
         dark -> DarkWin

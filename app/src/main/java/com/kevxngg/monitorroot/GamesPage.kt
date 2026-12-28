@@ -521,7 +521,7 @@ private fun GameStatusCard(playing: String?, tick: Int, onEnd: () -> Unit, onTog
         ) {
             Icon(
                 if (diablo && on) Icons.Outlined.LocalFireDepartment else Icons.Outlined.SportsEsports, null,
-                tint = if (on) androidx.compose.ui.graphics.Color.White else win.sub, modifier = Modifier.size(26.dp),
+                tint = if (!on) win.sub else if (diablo) androidx.compose.ui.graphics.Color.White else win.onAccent, modifier = Modifier.size(26.dp),
             )
         }
         Spacer(Modifier.width(14.dp))
@@ -598,7 +598,7 @@ private fun profileName(i: Int) = when (i) {
 /** The five profiles as cards; Diablo Mode takes a whole row and is shown in red. */
 @Composable
 private fun ProfilePicker(selected: Int, onPick: (Int) -> Unit) {
-    val rootOnly = RootShell.viaShizuku
+    val rootOnly = RootShell.noRoot
     data class P(val id: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val desc: String)
     val items = listOf(
         P(0, Icons.Outlined.Smartphone, tr("Sin cambios"), tr("El teléfono decide")),
@@ -719,10 +719,10 @@ private fun RefreshRateRow() {
         Column(Modifier.weight(1f)) {
             Text(tr("Frecuencia de pantalla"), fontSize = 14.sp, color = win.text)
             Text(tr("Si el juego no llega a los FPS de la pantalla, una frecuencia más baja los mantiene estables."), fontSize = 12.sp, color = win.sub)
-            if (RootShell.viaShizuku) Text(tr("Solo con root") + ": " + tr("con Shizuku no se puede cambiar."), fontSize = 12.sp, color = win.warn)
+            if (RootShell.noRoot) Text(tr("Solo con root") + ": " + tr("con Shizuku no se puede cambiar."), fontSize = 12.sp, color = win.warn)
         }
         Spacer(Modifier.width(8.dp))
-        WinDropdown(options, selected, enabled = !RootShell.viaShizuku) { i ->
+        WinDropdown(options, selected, enabled = !RootShell.noRoot) { i ->
             Prefs.gameHz = if (i == 0) 0 else rates[i - 1]
             Prefs.save()
         }
