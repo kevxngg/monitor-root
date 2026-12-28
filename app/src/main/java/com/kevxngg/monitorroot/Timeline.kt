@@ -123,13 +123,38 @@ object Timeline {
 
     class Series(val times: LongArray, val values: List<Float?>)
 
-    /** Highest value in each slot of [slotMs], so a short peak is still seen in a long range. */
-    fun peaks(frames: List<Frame>, start: Long, slotMs: Long, value: (Frame) -> Float?): Series {
-        val slots = frames.filter { it.t >= start }.groupBy { (it.t - start) / slotMs }.toSortedMap()
+    /** The chart begins at the first record of the range: before it there is nothing to see. */
+    fun start(shown: List<Frame>, end: Long, span: Long): Long =
+        (shown.firstOrNull()?.t ?: 0L).coerceAtMost(end - 180_000L).coerceAtLeast(end - span)
+
+    /** Length of each point of the curve, in fixed steps so it does not change with every record. */
+    fun slot(span: Long): Long = longArrayOf(15, 30, 60, 120, 180, 300, 600).map { it * 1000 }.firstOrNull { span / it <= 130 } ?: 720_000L
+
+    /**
+     * Average of each slot of [slotMs]. The slots are the same whatever the range shows, so a new
+     * record adds a point and does not reshape the curve already drawn.
+     */
+    fun averages(frames: List<Frame>, slotMs: Long, value: (Frame) -> Float?): Series {
+        val slots = frames.groupBy { it.t / slotMs }.toSortedMap()
         return Series(
-            LongArray(slots.size).also { a -> slots.keys.forEachIndexed { i, k -> a[i] = start + k * slotMs } },
-            slots.values.map { l -> l.mapNotNull(value).maxOrNull() },
+            LongArray(slots.size).also { a -> slots.values.forEachIndexed { i, l -> a[i] = l.sumOf { it.t } / l.size } },
+            slots.values.map { l -> l.mapNotNull(value).filter { it.isFinite() }.takeIf { it.isNotEmpty() }?.average()?.toFloat() },
         )
+    }
+
+    /** Runs of points with a value and no more than [gapMs] between them. */
+    fun segments(s: Series, gapMs: Long): List<IntRange> {
+        val out = ArrayList<IntRange>()
+        var from = -1
+        for (i in s.times.indices) {
+            if (s.values[i] == null) {
+                if (from >= 0) out += from until i
+                from = -1
+            } else if (from < 0) from = i
+            else if (s.times[i] - s.times[i - 1] > gapMs) { out += from until i; from = i }
+        }
+        if (from >= 0) out += from..s.times.lastIndex
+        return out
     }
 
     fun nearest(frames: List<Frame>, t: Long): Frame? = frames.minByOrNull { kotlin.math.abs(it.t - t) }

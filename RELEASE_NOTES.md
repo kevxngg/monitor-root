@@ -7,7 +7,7 @@
 - After updating, the guide lights the new options one by one, as in the last version, with the ones of the style you use.
 - Processes can be seen in four ways: by app, as a tree (each process under the one that started it), as a plain list, or as a map where each app is as big as the memory or CPU it takes.
 - Network column in Processes: how fast each app is downloading and uploading right now.
-- System history: a new tab with CPU, memory, GPU, network, disk, battery and temperature over the last 24 hours. Tap the chart to see which apps were busy at that moment. It is recorded only while Monitor is open and never leaves the phone.
+- System history: a new tab with CPU, memory, GPU, network, disk, battery and temperature over the last 24 hours. Tap the chart to see which apps were busy at that moment; the time with Monitor closed is marked. It is recorded only while Monitor is open and never leaves the phone.
 - Rules per app (root): give an app its own priority and choose the cores it can use. Monitor applies them again each time the app opens, while Monitor is open.
 - Open files (root): see the files, devices and connections a process has open.
 - Basic mode: Monitor now opens without root and without Shizuku, and shows what Android lets any app see. What needs more access says so.

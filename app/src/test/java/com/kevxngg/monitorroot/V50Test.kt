@@ -246,10 +246,27 @@ class TimelineTest {
         assertNull(Timeline.decode("x\t1\t2\t\t\t\t0\t"))
     }
 
-    @Test fun shortPeaksSurviveInLongRanges() {
-        val s = Timeline.peaks(listOf(frame(0, 1f), frame(10, 90f), frame(20, 2f), frame(100, null)), 0, 50) { it.cpu }
-        assertEquals(listOf(0L, 100L), s.times.toList())
-        assertEquals(listOf(90f, null), s.values)
+    @Test fun aNewRecordDoesNotReshapeTheCurve() {
+        val before = (0..40).map { frame(it * 10_000L, (it * 37 % 100).toFloat()) }
+        val a = Timeline.averages(before, 15_000) { it.cpu }
+        val b = Timeline.averages(before + frame(410_000, 5f), 15_000) { it.cpu }
+        assertEquals(a.values.dropLast(1), b.values.take(a.values.size - 1))
+        assertEquals(a.times.toList().dropLast(1), b.times.toList().take(a.times.size - 1))
+    }
+
+    @Test fun aShortHistoryFillsTheChart() {
+        val day = 24 * 3_600_000L
+        val end = 10 * day
+        assertEquals(end - 3_600_000, Timeline.start(listOf(frame(end - 3_600_000, 1f)), end, day))
+        assertEquals(end - 180_000, Timeline.start(listOf(frame(end - 5_000, 1f)), end, day))
+        assertEquals(end - day, Timeline.start(emptyList(), end, day))
+        assertEquals(listOf(15_000L, 30_000L, 180_000L, 720_000L), listOf(900_000L, 3_600_000L, 6 * 3_600_000L, day).map(Timeline::slot))
+    }
+
+    @Test fun theTimeWithMonitorClosedSplitsTheCurve() {
+        val s = Timeline.Series(longArrayOf(0, 15, 30, 300, 315, 330), listOf(1f, 2f, 3f, 4f, null, 5f))
+        assertEquals(listOf(0..2, 3..3, 5..5), Timeline.segments(s, 60))
+        assertEquals(emptyList<IntRange>(), Timeline.segments(Timeline.Series(LongArray(0), emptyList()), 60))
     }
 }
 
