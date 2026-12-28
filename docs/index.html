@@ -3,33 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Monitor Root: task manager for rooted Android</title>
-<meta name="description" content="Monitor Root is a free task manager for Android with root or Shizuku, styled after the Windows 11 Task Manager: processes, CPU, GPU, memory, network per app, battery and temperatures in real time.">
+<title>Monitor Root: task manager for Android</title>
+<meta name="description" content="Monitor Root is a free task manager for Android that works with root, with Shizuku or with neither: processes, CPU, GPU, memory, network per app, battery, temperatures and a 24-hour history, in the Windows 11, macOS or Argus style.">
 <meta name="keywords" content="monitor root, android task manager, root task manager, android system monitor, shizuku, magisk, kernelsu, cpu, gpu, temperature, network per app">
 <meta name="author" content="kevxngg">
 <link rel="canonical" href="https://kevxngg.github.io/monitor-root/">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Monitor Root: task manager for rooted Android">
-<meta property="og:description" content="Processes, CPU, GPU, memory, network per app, battery and temperatures in real time, styled after Windows 11.">
+<meta property="og:title" content="Monitor Root: task manager for Android">
+<meta property="og:description" content="Processes, CPU, GPU, memory, network per app, battery, temperatures and a 24-hour history, in three designs.">
 <meta property="og:url" content="https://kevxngg.github.io/monitor-root/">
 <meta property="og:image" content="https://kevxngg.github.io/monitor-root/img/bg-poster.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/logo.svg">
 <link rel="preload" as="image" href="img/bg-poster.jpg?v=2">
-<link rel="stylesheet" href="site.css?v=8">
+<link rel="stylesheet" href="site.css?v=9">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Monitor Root",
-  "operatingSystem": "Android 8.0 or later (root or Shizuku)",
+  "operatingSystem": "Android 8.0 or later",
   "applicationCategory": "UtilitiesApplication",
-  "description": "Task manager for Android with root or Shizuku, styled after the Windows 11 Task Manager.",
+  "description": "Monitor Root is a free task manager for Android that works with root, with Shizuku or with neither: processes, CPU, GPU, memory, network per app, battery, temperatures and a 24-hour history, in the Windows 11, macOS or Argus style.",
   "url": "https://kevxngg.github.io/monitor-root/",
   "downloadUrl": "https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk",
-  "softwareHelp": "https://github.com/kevxngg/monitor-root",
-  "inLanguage": ["en", "es", "pt", "fr", "de", "it", "ru", "ar", "hi", "id", "zh", "ja", "ko"],
+  "softwareHelp": "https://kevxngg.github.io/monitor-root/guide/",
+  "inLanguage": ["en", "es", "pt", "fr", "de", "it", "ru", "ar", "hi", "id", "zh", "ja", "ko", "tr", "vi", "pl", "uk"],
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "author": { "@type": "Person", "name": "kevxngg", "url": "https://github.com/kevxngg" }
 }
@@ -75,6 +75,7 @@
     <nav class="tabs" aria-label="Sections" data-i18n-label="nav_label">
       <a href="#features" data-i18n="nav_features">Features</a>
       <a href="#install" data-i18n="nav_install">Install</a>
+      <a href="guide/" data-guide data-i18n="nav_guide">Guide</a>
       <a href="#notes" data-i18n="nav_notes">Patch notes</a>
       <a href="#faq" data-i18n="nav_faq">FAQ</a>
     </nav>
@@ -93,8 +94,8 @@
   <div class="lobby">
     <div class="lobby__copy enter">
       <h1>Monitor Root</h1>
-      <p class="tag" data-i18n="hero_tag">The task manager for rooted Android.</p>
-      <p class="lead" data-i18n="hero_lead">See everything your phone is doing in real time: processes, CPU, GPU, memory, network per app, battery and temperatures, with the look of the Windows 11 Task Manager.</p>
+      <p class="tag" data-i18n="hero_tag">The task manager for Android.</p>
+      <p class="lead" data-i18n="hero_lead">See everything your phone is doing in real time: processes, CPU, GPU, memory, network per app, battery and temperatures. With root, with Shizuku or with neither, and with the look of Windows 11, macOS or Argus.</p>
       <div class="actions">
         <a class="play" href="https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk">
           <svg aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="cta_download">Download APK</span>
@@ -102,12 +103,15 @@
         <a class="ghost" href="https://github.com/kevxngg/monitor-root">
           <svg aria-hidden="true"><use href="#i-gh"/></svg><span data-i18n="cta_source">Source on GitHub</span>
         </a>
+        <a class="ghost" href="guide/" data-guide>
+          <svg aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="nav_guide">Guide</span>
+        </a>
       </div>
       <ul class="chips">
         <li data-i18n="chip_free">Free, no ads</li>
-        <li data-i18n="chip_access">Root or Shizuku</li>
+        <li data-i18n="chip_access">Root, Shizuku or neither</li>
         <li data-i18n="chip_android">Android 8.0+</li>
-        <li data-i18n="chip_size">About 2 MB</li>
+        <li data-i18n="chip_size">About 3 MB</li>
       </ul>
     </div>
 
@@ -143,20 +147,21 @@
 
   <section id="features" class="reveal" aria-labelledby="h-features">
     <h2 id="h-features" data-i18n="f_h">Everything in the Task Manager, on your phone</h2>
-    <p class="intro" data-i18n="f_intro">The sections you know from Windows 11, rebuilt for Android. With root you see and control every system process, not only your apps.</p>
+    <p class="intro" data-i18n="f_intro">The sections you know from the computer, rebuilt for Android. With root you see and control every system process, not only your apps.</p>
 
     <article class="hero-slot panel">
       <div class="hero-slot__txt">
-        <span class="new" data-i18n="new_badge">New in 4.4</span>
-        <h3 data-i18n="f_net">Network per app</h3>
-        <p data-i18n="f_net_p">Live download and upload speed for each app, the data it used today over Wi‑Fi and mobile data, and its open connections: address, service and state. On a phone it is a simple list you sort by speed, today's data, connections or name.</p>
+        <span class="new" data-i18n="new_badge">New in 5.0</span>
+        <h3 data-i18n="f_hist">System history</h3>
+        <p data-i18n="f_hist_p">What the phone was doing at any moment of the last 24 hours, even with Monitor closed: it joins its own readings with what Android records, with no notification and nothing left running in the background. Slide your finger along the chart to see each moment.</p>
       </div>
-      <img class="hero-slot__shot" data-shot src="img/screens/network.jpg" width="720" height="1600" loading="lazy" data-i18n-alt="f_net_alt" alt="Monitor Root Network tab with each app's live speed, today's data and connections">
+      <img class="hero-slot__shot" data-shot="history" src="img/l10n/en/history.jpg" width="720" height="1493" loading="lazy" data-i18n-alt="f_hist" alt="System history">
     </article>
 
     <div class="slots">
       <article class="slot"><svg aria-hidden="true"><use href="#i-grid"/></svg><h3 data-i18n="f1">Processes</h3><p data-i18n="f1p">Apps, background and Android processes with their CPU, memory and disk use. End tasks or turn on efficiency mode.</p></article>
       <article class="slot"><svg aria-hidden="true"><use href="#i-pulse"/></svg><h3 data-i18n="f2">Performance</h3><p data-i18n="f2p">60-second graphs for CPU (overall or per core), memory, disk, Wi‑Fi, mobile data, GPU and temperature.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-net"/></svg><h3 data-i18n="f_net">Network</h3><p data-i18n="f_net_p">Live speed of each app, the data it used today and its open connections.</p></article>
       <article class="slot"><svg aria-hidden="true"><use href="#i-float"/></svg><h3 data-i18n="f3">Floating monitor</h3><p data-i18n="f3p">CPU, GPU, RAM, temperature and FPS on top of any app, in five designs. Double-tap it to open Monitor.</p></article>
       <article class="slot"><svg aria-hidden="true"><use href="#i-game"/></svg><h3 data-i18n="f4">Game mode</h3><p data-i18n="f4p">Your profile and the floating monitor start with your games, and every session is saved with its FPS, temperature and battery.</p></article>
       <article class="slot"><svg aria-hidden="true"><use href="#i-bolt"/></svg><h3 data-i18n="f5">Battery and power</h3><p data-i18n="f5p">Battery history for the whole last 24 hours, time remaining, and power modes like Windows 11.</p></article>
@@ -167,6 +172,8 @@
       <article class="slot"><svg aria-hidden="true"><use href="#i-people"/></svg><h3 data-i18n="f10">Users</h3><p data-i18n="f10p">Usage per user and work profile.</p></article>
       <article class="slot"><svg aria-hidden="true"><use href="#i-bell"/></svg><h3 data-i18n="f11">Alerts</h3><p data-i18n="f11p">High temperature, apps eating CPU in the background, and a charge limit.</p></article>
       <article class="slot"><svg aria-hidden="true"><use href="#i-update"/></svg><h3 data-i18n="f12">Updates in the app</h3><p data-i18n="f12p">New versions arrive with a prompt and install with one tap.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-speed"/></svg><h3 data-i18n="f_rules">Rules per app</h3><p data-i18n="f_rules_p">Its own priority and processor cores for each app, applied every time it opens. Needs root.</p></article>
+      <article class="slot"><svg aria-hidden="true"><use href="#i-grid"/></svg><h3 data-i18n="f_look">Three designs, twelve themes</h3><p data-i18n="f_look_p">Windows 11, macOS or Argus, in light, dark, pure black or a color theme, with the accent color you choose.</p></article>
     </div>
   </section>
 
@@ -174,7 +181,7 @@
     <div class="split">
       <div>
         <h2 id="h-install" data-i18n="i_h">Install in four steps</h2>
-        <p class="intro" data-i18n="i_intro">Works with root (Magisk, KernelSU, APatch or temporary) or, without root, with Shizuku.</p>
+        <p class="intro" data-i18n="i_intro">Works with root (Magisk, KernelSU, APatch or temporary), with Shizuku, or with neither, in basic mode.</p>
         <ol class="quests">
           <li><b data-i18n="i1">Download the APK</b><span data-i18n="i1p">From the button above or the Releases page on GitHub.</span></li>
           <li><b data-i18n="i2">Allow unknown apps</b><span data-i18n="i2p">Android asks once, for your browser or file manager.</span></li>
@@ -186,9 +193,9 @@
         <h3 data-i18n="r_h">System requirements</h3>
         <dl>
           <div><dt data-i18n="r_os">Android</dt><dd data-i18n="r_os_v">8.0 or later</dd></div>
-          <div><dt data-i18n="r_access">Access</dt><dd data-i18n="r_access_v">Root for every feature, or Shizuku without root</dd></div>
+          <div><dt data-i18n="r_access">Access</dt><dd data-i18n="r_access_v">Root for everything, Shizuku for most, or neither for the basics</dd></div>
           <div><dt data-i18n="r_chip">Processors</dt><dd data-i18n="r_chip_v">Snapdragon, MediaTek, Exynos and others</dd></div>
-          <div><dt data-i18n="r_size">Size</dt><dd data-i18n="r_size_v">About 2 MB</dd></div>
+          <div><dt data-i18n="r_size">Size</dt><dd data-i18n="r_size_v">About 3 MB</dd></div>
           <div><dt data-i18n="r_lang">App languages</dt><dd data-i18n="r_lang_v">17, including English, Spanish, Russian, Arabic, Chinese, Japanese and Korean</dd></div>
           <div><dt data-i18n="r_price">Price</dt><dd data-i18n="r_price_v">Free, no ads, open source (AGPL-3.0)</dd></div>
         </dl>
@@ -208,7 +215,7 @@
   <section id="faq" class="reveal" aria-labelledby="h-faq">
     <h2 id="h-faq" data-i18n="q_h">Questions</h2>
     <div class="faq">
-      <details><summary data-i18n="q1">Does it work without root?</summary><p data-i18n="a1">Yes, with Shizuku. Monitor reads processes, CPU, memory, network, storage, battery, temperatures and FPS, and can close apps. Anything that changes the system, and a few readings Android blocks, still need root; the app marks them "Root only".</p></details>
+      <details><summary data-i18n="q1">Does it work without root?</summary><p data-i18n="a1">Yes, with Shizuku. Monitor reads processes, CPU, memory, network, storage, battery, temperatures and FPS, and can close apps. Anything that changes the system, and a few readings Android blocks, still need root; the app marks them "Root only". With neither, basic mode shows memory, network and battery.</p></details>
       <details><summary data-i18n="q2">Does it work with temporary root?</summary><p data-i18n="a2">Yes. It works the same while temporary root is active. That root is lost on restart, so turn it on again after each restart.</p></details>
       <details><summary data-i18n="q3">Is it free?</summary><p data-i18n="a3">Yes. Free, no ads, and the code is on GitHub.</p></details>
       <details><summary data-i18n="q4">Can it damage my phone?</summary><p data-i18n="a4">Looking is safe. Ending system processes or services can restart the phone, so the app asks first.</p></details>
@@ -228,6 +235,7 @@
     <a href="https://t.me/kevxngg" rel="me">Telegram</a>
     <span>Discord: kevxngg</span>
   </p>
+  <p><a href="guide/" data-guide data-i18n="nav_guide">Guide</a></p>
   <p data-i18n="foot">Monitor Root is a project by kevxngg. Not affiliated with Microsoft or Apple.</p>
 </footer>
 
@@ -239,7 +247,8 @@
   <a href="#faq"><svg aria-hidden="true"><use href="#i-bell"/></svg><span data-i18n="nav_faq">FAQ</span></a>
 </nav>
 
-<script src="i18n.js?v=6"></script>
+<script src="strings.js?v=1"></script>
+<script src="i18n.js?v=7"></script>
 <script src="main.js?v=5"></script>
 </body>
 </html>
