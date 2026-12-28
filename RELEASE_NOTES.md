@@ -1,16 +1,31 @@
+## New
+- Argus style: a third design for the whole app, next to Windows 11 and macOS (Settings, Interface style). Cards at the top with CPU, memory, disk, network and GPU over their last minute, processes in groups with their totals, a panel with the details of the app you tap, and charts that move smoothly. It is based on Argus, the open source task manager for Windows by Ray-lea.
+- Accent color (Settings): choose the color of buttons, selection and details across the app from ten presets, your wallpaper (Android 12 or later) or any hue. It is adjusted to each theme so text can always be read.
+- New logo.
+- After updating, the guide lights the new options one by one, as in the last version.
+- Processes can be seen in four ways: by app, as a tree (each process under the one that started it), as a plain list, or as a map where each app is as big as the memory or CPU it takes.
+- Network column in Processes: how fast each app is downloading and uploading right now.
+- System history: a new tab with CPU, memory, GPU, network, disk, battery and temperature over the last 24 hours. Tap the chart to see which apps were busy at that moment. It is recorded only while Monitor is open and never leaves the phone.
+- Rules per app (root): give an app its own priority and choose the cores it can use. Monitor applies them again each time the app opens, while Monitor is open.
+- Open files (root): see the files, devices and connections a process has open.
+- Basic mode: Monitor now opens without root and without Shizuku, and shows what Android lets any app see. What needs more access says so.
+
 ## Bugs found
-- In Processes, the Disk column always showed 0 MB/s, even for an app that was using the disk a lot. Reported by @Ozz_Val.
-- The Battery tab could not read battery use on Android 11 and older.
+- On phones where the temperature came from Android's thermal service, the battery's voltage and current were listed as if they were temperatures.
+- When a phone had no readable processor sensor, Monitor showed the battery's or another part's temperature as if it were the processor's.
 
 ## Fixes
-- Disk in Processes, Users and Details: small amounts are now shown in KB/s instead of being rounded down to 0.0 MB/s, so an app that is using the disk no longer looks idle.
-- When Android does not let Monitor read the disk use of each process (for example with Shizuku), the column shows "—" instead of a false 0.
-- The disk activity at the top of Processes now watches every storage chip of the phone, not only one of them.
-- Battery now works on Android 11 and older too. Android does not split an app's use into screen and background there, so that column stays empty.
-- Battery explains why it has nothing to show: no root or Shizuku, a format Monitor does not know yet, or no data yet since the last charge.
-- Battery no longer uses the command Android keeps for its own statistics reports, so it never takes a pending report away from the system.
+- One single temperature reader for the whole app: Performance, the floating monitor, the widget, the alerts and game mode now always agree.
+- Sensors that are off, stuck on one value or out of range are no longer shown.
+- Readings are now really one second apart: the time each reading takes is discounted.
+- The current tab could be cut at the edge of the screen in the macOS style.
+- In Users, the owner appeared as "null" on phones that do not give it a name.
+- Two buttons of the guide to new features were not translated.
+- The charts paused for an instant at each new reading. They now move without stopping.
+- Taking all the apps out of efficiency mode did not give them back their normal priority.
 
 ## Improvements
-- The bar and gamer floating monitors also turn the battery orange when it is low and red when it is almost empty, like the compact one.
-- New Check now button in the diagnostics report (Settings): Monitor tries every feature on your phone at that moment and says which ones work, which are not available on it and which fail, and why. The result is saved in the report, so you can send it if something goes wrong.
-- After an update, Monitor points out what is new: the screen goes grey, only the new option stays lit, and a short note explains it. Each note is shown once, and you can skip them.
+- Android's own thermal status is shown in Performance (Android 10 or later), and how close the phone is to its thermal limit (Android 11 or later).
+- The processor chart also shows the part used by the system (kernel).
+- macOS style: tabs in a single control, and a panel at the bottom with the system, user and idle load and its chart, like Activity Monitor.
+- License: Monitor Root is now under the GNU AGPL v3, the license of Argus.

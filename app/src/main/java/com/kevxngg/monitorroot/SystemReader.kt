@@ -1,6 +1,7 @@
 package com.kevxngg.monitorroot
 
 import android.content.Context
+import android.net.TrafficStats
 import android.net.wifi.WifiManager
 import android.os.Environment
 import android.os.StatFs
@@ -28,6 +29,9 @@ data class ProcInfo(
     val launchable: Boolean,
     /** 64 or 32 bits depending on the zygote that launched the app (null for native processes). */
     val bits: Int? = null,
+    /** [diskBps] split into read and written. */
+    val readBps: Long = 0,
+    val writeBps: Long = 0,
 )
 
 data class CoreInfo(val index: Int, val curMhz: Int, val maxMhz: Int, val usage: Float)
@@ -141,6 +145,13 @@ data class Snapshot(
     val roaming: Boolean? = null,
     /** false when /proc/<pid>/io cannot be read (Shizuku, or a kernel without I/O accounting). */
     val procIoAvailable: Boolean = true,
+    /** Part of [cpuTotal] spent in the kernel (system and interrupts). */
+    val cpuKernel: Float = 0f,
+    /** false when Android hides /proc/stat (basic access): [cpuTotal] is not a real 0 %. */
+    val cpuAvailable: Boolean = true,
+    /** Android's own thermal status (0 = normal; Android 10+) and forecast (1 = heavy slowdown; Android 11+). */
+    val thermalStatus: Int? = null,
+    val thermalHeadroom: Float? = null,
 )
 
 private val WS = Regex("\\s+")
@@ -153,8 +164,6 @@ private val DISK_RE = Regex("^(sd[a-z]|mmcblk\\d+|nvme\\d+n\\d+|vd[a-z])$")
 private val MOBILE_RE = Regex("^(rmnet_data\\d+|rmnet\\d+|ccmni\\d+|seth_lte\\d+|wwan\\d+)$")
 private val USER_RE = Regex("^u(\\d+)_")
 private val SSID_RE = Regex("SSID: \"([^\"]*)\"")
-// Processor sensors (CPU/GPU/SoC): these are the ones that get graphed
-private val CPU_TEMP = Regex("cpu|gpu|soc|tsens|apc|mtktscpu|cluster", RegexOption.IGNORE_CASE)
 private val OPP_FREQ = Regex("freq\\s*[:=]\\s*(\\d+)", RegexOption.IGNORE_CASE)
 private val SOC_TEMP = Regex("soc|mtktscpu|mtktsap|cpu|tsens|apc", RegexOption.IGNORE_CASE)
 private val SSID_RE2 = Regex("connected to \"([^\"]*)\"")
@@ -259,7 +268,9 @@ class SystemReader(context: Context) {
     private var prevProcTime = 0L
     private var lastProcs: List<ProcInfo> = emptyList()
     private var lastThreads = 0
-    private var prevIo = HashMap<Int, Long>()
+    /** Bytes read and written by each process. */
+    private var prevIo = HashMap<Int, LongArray>()
+    private var prevKernel = 0L
     private var prevNet = HashMap<String, Pair<Long, Long>>()
     /** Previous reading of every disk: phones with UFS have several (sda, sdb…) and any of them can be the busy one. */
     private var prevDisks = HashMap<String, DiskPrev>()
@@ -273,8 +284,7 @@ class SystemReader(context: Context) {
     private var netType: String? = null
     private var roaming: Boolean? = null
     private var fsType: String? = null
-    private val lastTemp = HashMap<String, Float>()
-    private val stuckTemp = HashMap<String, Int>()
+    private val tempFilter = Thermal.Filter()
 
     private fun sections(lines: List<String>): Map<String, List<String>> {
         val sec = HashMap<String, MutableList<String>>()
@@ -323,6 +333,7 @@ class SystemReader(context: Context) {
 
         // ---- CPU (total and per core) ----
         var cpuTotal = 0f
+        var cpuKernel = 0f
         var cpuTicksNow = 0L
         val coreUsage = HashMap<Int, Float>()
         val newCpu = HashMap<String, Pair<Long, Long>>()
@@ -332,6 +343,8 @@ class SystemReader(context: Context) {
             if (n.size < 5) return@forEach
             val total = n.take(8).sum()
             val idle = n[3] + n[4]
+            // system + irq + softirq
+            val kernel = n[2] + (n.getOrNull(5) ?: 0L) + (n.getOrNull(6) ?: 0L)
             val key = f[0]
             val prev = prevCpu[key]
             if (prev != null) {
@@ -340,31 +353,41 @@ class SystemReader(context: Context) {
                 val pct = if (dT > 0) ((dT - dI) * 100f / dT).coerceIn(0f, 100f) else 0f
                 if (key == "cpu") {
                     cpuTotal = pct
+                    val dK = kernel - prevKernel
+                    cpuKernel = if (dT > 0) (dK * 100f / dT).coerceIn(0f, pct) else 0f
                 } else {
                     key.removePrefix("cpu").toIntOrNull()?.let { coreUsage[it] = pct }
                 }
             }
             newCpu[key] = total to idle
-            if (key == "cpu") cpuTicksNow = total
+            if (key == "cpu") {
+                cpuTicksNow = total
+                prevKernel = kernel
+            }
         }
         prevCpu = newCpu
 
-        val uptime = sec["UP"]?.firstOrNull()?.substringBefore(' ')?.toDoubleOrNull()?.toLong() ?: 0L
+        val uptime = sec["UP"]?.firstOrNull()?.substringBefore(' ')?.toDoubleOrNull()?.toLong()
+            ?: (now / 1000)   // hidden without root or Shizuku; Android's clock counts the same
 
         // ---- Per-process disk I/O ----
-        val ioNow = HashMap<Int, Long>()
+        val ioNow = HashMap<Int, LongArray>()
         sec["IO"]?.forEach { l ->
             val b = l.indexOf("/io:")
             if (!l.startsWith("/proc/") || b < 0) return@forEach
             val pid = l.substring(6, b).toIntOrNull() ?: return@forEach
             val v = l.substring(b + 4).substringAfter(':').trim().toLongOrNull() ?: return@forEach
-            ioNow[pid] = (ioNow[pid] ?: 0L) + v
+            val rw = ioNow.getOrPut(pid) { LongArray(2) }
+            if (l.startsWith("read_bytes", b + 4)) rw[0] = v else rw[1] = v
         }
 
         // ---- Processes ----
         val names = HashMap<Int, Pair<String, String>>()
         val rss = HashMap<Int, Long>()
-        sec["PS"]?.drop(1)?.forEach { l ->
+        // Basic access: Android hides Monitor even from the shell it opens, and the only process that
+        // shell sees is itself. Monitor reads its own files instead.
+        val own = if (RootShell.basic) ownProcess() else null
+        (own?.first ?: sec["PS"]?.drop(1))?.forEach { l ->
             val p = l.trim().split(WS, limit = 4)
             if (p.size == 4) {
                 val pid = p[0].toIntOrNull() ?: return@forEach
@@ -375,9 +398,11 @@ class SystemReader(context: Context) {
         val newProc = HashMap<Int, Long>()
         val procList = ArrayList<ProcInfo>()
         var threadsTotal = 0
-        val procTicks = if (prevProcCpuTotal > 0) cpuTicksNow - prevProcCpuTotal else 0L
         val procDt = if (prevProcTime > 0) (now - prevProcTime) / 1000f else 0f
-        sec["PSTAT"]?.forEach { l ->
+        // Without /proc/stat the total is worked out from the clock: 100 ticks per second and core
+        val procTicks = if (own != null) (procDt * 100 * Runtime.getRuntime().availableProcessors()).toLong()
+        else if (prevProcCpuTotal > 0) cpuTicksNow - prevProcCpuTotal else 0L
+        (own?.second ?: sec["PSTAT"])?.forEach { l ->
             val open = l.indexOf('(')
             val close = l.lastIndexOf(')')
             if (open < 0 || close < 0 || close + 2 > l.length) return@forEach
@@ -393,7 +418,9 @@ class SystemReader(context: Context) {
             val cpu = if (prev != null && procTicks > 0) (ticks - prev) * 100f / procTicks else 0f
             val io = ioNow[pid]
             val pio = prevIo[pid]
-            val diskBps = if (io != null && pio != null && procDt > 0) ((io - pio) / procDt).toLong().coerceAtLeast(0) else 0L
+            fun ioRate(i: Int) = if (io != null && pio != null && procDt > 0) ((io[i] - pio[i]) / procDt).toLong().coerceAtLeast(0) else 0L
+            val readBps = ioRate(0)
+            val writeBps = ioRate(1)
             val (user, rawName) = names[pid] ?: ("?" to comm)
             // The app is found from the process's user (its uid); the name is only the fallback,
             // because many apps run processes whose name is not their package
@@ -414,7 +441,7 @@ class SystemReader(context: Context) {
                     startTicks = f.long(19),
                     rssKb = rss[pid] ?: 0L,
                     threads = threads,
-                    diskBps = diskBps,
+                    diskBps = readBps + writeBps,
                     pkg = if (meta != null) pkgCandidate else null,
                     label = meta?.label,
                     icon = meta?.icon,
@@ -424,6 +451,8 @@ class SystemReader(context: Context) {
                         "zygote" -> 32
                         else -> null
                     },
+                    readBps = readBps,
+                    writeBps = writeBps,
                 )
             )
         }
@@ -485,35 +514,21 @@ class SystemReader(context: Context) {
         // ---- Temperatures ----
         // Sensors that are off, or that report impossible or fixed values, are discarded
         // (e.g. "ti-cp-standalone", which always reads 100 °C).
-        val thermals = sys.keys
+        val zones = sys.keys
             .filter { it.contains("thermal_zone") && it.endsWith("/temp") }
             .mapNotNull { k ->
                 val base = k.removeSuffix("/temp")
-                if (sys["$base/mode"] == "disabled") return@mapNotNull null
-                val raw = sys[k]?.toFloatOrNull() ?: return@mapNotNull null
-                val c = Thermal.celsius(raw)
                 val name = sys["$base/type"] ?: base.substringAfterLast('/')
-                // Battery charge, voltage, current and throttling levels are not temperatures
-                if (!Thermal.isTemperature(name)) return@mapNotNull null
-                val isCpu = CPU_TEMP.containsMatchIn(name)
-                val same = lastTemp[name] == c
-                lastTemp[name] = c
-                val stuck = if (same && c >= 90f) (stuckTemp[name] ?: 0) + 1 else 0
-                stuckTemp[name] = stuck
-                val valid = c > 0f && c < 125f && (c < 95f || (isCpu && stuck < 3))
-                if (valid) ThermalInfo(name, c) else null
+                tempFilter.clean(base, name, sys[k]?.toFloatOrNull(), sys["$base/mode"])?.let { ThermalInfo(name, it) }
             }
-            .sortedByDescending { it.celsius }
-            .ifEmpty {
-                AndroidStats.thermalSensors().map { s ->
-                    val n = if (s.type == 0 && !CPU_TEMP.containsMatchIn(s.name)) "CPU ${s.name}" else s.name
-                    ThermalInfo(n, s.celsius)
-                }.sortedByDescending { it.celsius }
-            }
-        // Same choice as the floating monitor; then any CPU/GPU sensor; then the hottest
-        val mainTemp = Thermal.cpu(thermals.map { it.name to it.celsius })?.let { p -> thermals.firstOrNull { it.name == p.sensor && it.celsius == p.celsius } }
-            ?: thermals.filter { CPU_TEMP.containsMatchIn(it.name) }.maxByOrNull { it.celsius }
-            ?: thermals.firstOrNull()
+        // Some phones let Shizuku read a few zones but none of the processor: Android's service adds its own
+        val zonesHaveCpu = Thermal.cpu(zones.map { it.name to it.celsius }) != null
+        val extra = if (zonesHaveCpu) emptyList() else AndroidStats.thermalSensors()
+            .filter { s -> zones.none { it.name == s.label } }.map { ThermalInfo(it.label, it.celsius) }
+        val thermals = (zones + extra).sortedByDescending { it.celsius }
+        // Same choice as the floating monitor. Without a processor sensor there is no processor
+        // temperature: another part's (battery, antenna, case) must not pass for it
+        val mainTemp = Thermal.cpu(thermals.map { it.name to it.celsius })?.let { ThermalInfo(it.sensor, it.celsius) }
 
         // ---- Battery ----
         // Capacities come in µAh on most kernels and in mAh on some: both are normalized to mAh
@@ -723,6 +738,13 @@ class SystemReader(context: Context) {
             val f = l.substring(i + 1).trim().split(WS)
             if (f.size >= 9) ifaces[l.substring(0, i).trim()] = f.long(0) to f.long(8)
         }
+        // Android hides /proc/net/dev without root or Shizuku: its own counters give the same totals
+        if (ifaces.isEmpty()) {
+            val mRx = TrafficStats.getMobileRxBytes().coerceAtLeast(0)
+            val mTx = TrafficStats.getMobileTxBytes().coerceAtLeast(0)
+            ifaces["wlan0"] = (TrafficStats.getTotalRxBytes() - mRx).coerceAtLeast(0) to (TrafficStats.getTotalTxBytes() - mTx).coerceAtLeast(0)
+            if (mRx + mTx > 0) ifaces["rmnet0"] = mRx to mTx
+        }
         val newNet = HashMap<String, Pair<Long, Long>>()
         fun rate(key: String, rx: Long, tx: Long): NetStat {
             val p = prevNet[key]
@@ -783,6 +805,10 @@ class SystemReader(context: Context) {
             netType = netType,
             roaming = roaming,
             procIoAvailable = lastProcIo,
+            cpuKernel = cpuKernel,
+            cpuAvailable = prevCpu.isNotEmpty(),
+            thermalStatus = AndroidStats.thermalStatus(appCtx),
+            thermalHeadroom = AndroidStats.thermalHeadroom(appCtx),
         )
     }
 }
@@ -794,3 +820,11 @@ class SystemReader(context: Context) {
  */
 fun shortProcessName(raw: String): String =
     if (raw.startsWith("[")) raw else raw.substringAfterLast('/')
+
+/** Monitor's own process, as lines of `ps -o PID,USER,RSS,NAME` and of /proc/PID/stat. */
+private fun ownProcess(): Pair<List<String>, List<String>>? = runCatching {
+    val uid = android.os.Process.myUid()
+    val rss = java.io.File("/proc/self/status").readLines().first { it.startsWith("VmRSS:") }.filter(Char::isDigit)
+    val user = "u${uid / 100_000}_a${uid % 100_000 - 10_000}"
+    listOf("${android.os.Process.myPid()} $user $rss ${BuildConfig.APPLICATION_ID}") to java.io.File("/proc/self/stat").readLines()
+}.getOrNull()

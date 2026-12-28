@@ -1,14 +1,58 @@
+<div align="center">
+
+<img src="docs/img/logo.svg" width="112" alt="Monitor Root logo">
+
 # Monitor Root
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**The task manager for Android.**<br>
+See what your phone is doing, second by second, and take control of it.
 
-Source code is available under the [MIT license](LICENSE). Copyright (c) 2026 kevxngg.
+[![Latest version](https://img.shields.io/github/v/release/kevxngg/monitor-root?display_name=release&label=version&color=4C9DFF)](https://github.com/kevxngg/monitor-root/releases/latest)
+[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-2A2F37)](#requirements)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL_v3-2A2F37)](LICENSE)
 
-**The task manager for Android, with root or Shizuku.** Monitor Root shows what your phone is using in real time (processes, CPU, GPU, memory, disk, network, battery and temperatures), with the look of the Windows 11 Task Manager or the macOS Activity Monitor.
+**[Download the APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/) · [All versions](https://github.com/kevxngg/monitor-root/releases) · [Report a problem](https://github.com/kevxngg/monitor-root/issues/new)
 
-**[Download the latest version (APK)](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/) · [All releases](https://github.com/kevxngg/monitor-root/releases)
+<img src="docs/img/screens/argus-processes.jpg" width="24%" alt="Processes in the Argus style"> <img src="docs/img/screens/argus-map.jpg" width="24%" alt="Map of what each app takes up"> <img src="docs/img/screens/argus-memory.jpg" width="24%" alt="Memory chart"> <img src="docs/img/screens/argus-history.jpg" width="24%" alt="System history">
 
-## What's new in 4.7.1
+</div>
+
+## At a glance
+
+| | |
+|---|---|
+| **Everything in real time** | Processor, graphics, memory, disk, network, battery and temperatures, with charts of the last minute. |
+| **Every app and process** | By app, as a tree, as a list or as a map. Close them, lower their priority or give them their own rules. |
+| **24-hour history** | What the phone was doing at any moment, and which apps were busy. |
+| **Game mode** | Performance profiles, a floating monitor with FPS and a summary of each session. |
+| **Three designs** | Windows 11 Task Manager, macOS Activity Monitor or Argus, light, dark or pure black, with the accent color you choose. |
+| **Private** | No ads and no accounts. Your data never leaves the phone. |
+
+## Root, Shizuku or neither
+
+| | Root | Shizuku | Basic |
+|---|:---:|:---:|:---:|
+| Memory, network and battery of the phone | ✓ | ✓ | ✓ |
+| All processes, with their processor and memory use | ✓ | ✓ | |
+| Closing apps | ✓ | ✓ | |
+| Processor and graphics settings, priorities, rules, open files | ✓ | | |
+
+Monitor asks which one to use the first time, and you can change it in Settings.
+
+## What's new in 5.0
+
+- **Argus style:** a third design for the whole app, with overview cards, groups with totals, a details panel and charts that move smoothly.
+- **Accent color:** choose the color of the whole app from ten presets, your wallpaper (Android 12 or later) or any hue.
+- **New logo.**
+- **Four ways to see processes**, and a **Network** column with the speed of each app.
+- **System history**, **rules per app** and **open files**. The last two need root.
+- **Basic mode:** Monitor also opens without root or Shizuku.
+- **Temperatures fixed:** one reader for the whole app; battery voltage and current no longer appear as temperatures, and faulty sensors are left out.
+
+<details>
+<summary><b>Earlier versions</b></summary>
+
+### 4.7.1
 
 | | |
 |---|---|
@@ -51,9 +95,25 @@ Source code is available under the [MIT license](LICENSE). Copyright (c) 2026 ke
 | **Improved** | **Less battery use:** the floating monitor skips FPS when it doesn't show them, and processes are read only in the tabs that list them. |
 | **Improved** | Power and current show plain numbers while charging and keep the minus sign while discharging. |
 
+</details>
+
 ## Screenshots
 
-All screenshots were taken on a real phone with root.
+All screenshots were taken on real phones with root.
+
+### Argus style
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/img/screens/argus-processes.jpg" width="200" alt="Processes"><br><sub>Processes</sub></td>
+    <td align="center"><img src="docs/img/screens/argus-map.jpg" width="200" alt="Map"><br><sub>Map</sub></td>
+    <td align="center"><img src="docs/img/screens/argus-memory.jpg" width="200" alt="Performance: Memory"><br><sub>Performance: Memory</sub></td>
+    <td align="center"><img src="docs/img/screens/argus-history.jpg" width="200" alt="System history"><br><sub>System history</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/screens/accent.jpg" width="200" alt="Accent color"><br><sub>Accent color</sub></td>
+  </tr>
+</table>
 
 ### Windows 11 style (Task Manager)
 
@@ -102,10 +162,12 @@ All screenshots were taken on a real phone with root.
 ## Features
 
 ### Processes
-- Apps, background processes and Android processes, split into groups.
-- CPU, memory and disk usage for each one, highlighted by how much they use.
+- By app (split into apps, background and Android), as a tree, as a plain list or as a map of what each one takes up.
+- CPU, memory, disk and network usage for each one, highlighted by how much they use.
 - Apps with several processes can be expanded to see each one.
 - **End task** and **efficiency mode**, which lowers an app's priority and limits it in the background.
+- **Rules per app** (root): its own priority and the cores it can use, applied each time the app opens while Monitor is open.
+- **Open files** (root): the files, devices and connections a process has open.
 
 ### Performance
 - 60-second graphs for CPU, memory, disk, Wi‑Fi, mobile data, GPU and temperature.
@@ -126,6 +188,7 @@ All screenshots were taken on a real phone with root.
 - Light on the battery: speeds come from the kernel's live counters, without making Android write its statistics to storage.
 
 ### More sections
+- **System history:** CPU, memory, GPU, network, disk, battery and temperature over the last 24 hours, recorded while Monitor is open. Tap a moment to see which apps were busy.
 - **App history:** usage time, CPU time, and Wi‑Fi and mobile data per app.
 - **Startup apps:** apps that start with the phone, one switch each; keeps them off if they turn themselves back on, and can hibernate them.
 - **Users:** usage per user or work profile.
@@ -153,9 +216,10 @@ All screenshots were taken on a real phone with root.
 
 ### Settings
 - 11 languages: English, Spanish, French, Portuguese, German, Italian, Russian, Arabic, Chinese, Japanese and Korean.
-- Two interface styles: **Windows 11** (Task Manager) or **macOS** (Activity Monitor).
+- Three interface styles: **Windows 11** (Task Manager), **macOS** (Activity Monitor) or **Argus**.
+- **Accent color:** the one of each style, ten presets, your wallpaper's or any hue. It is always adjusted so text can be read.
 - Light, dark, system or **pure black** theme for AMOLED screens.
-- Connection: **root** or **Shizuku**, changeable at any time.
+- Connection: **root**, **Shizuku** or **basic**, changeable at any time.
 - Start page and data refresh speed.
 - Automatic updates: in-app prompt and a notification with an **Update now** button. Checks use GitHub; Android may delay background checks, so notifications are not instantaneous.
 - Failed checks show the type of error and indicate when active private DNS may be related. The app does not change the phone’s DNS.
@@ -165,14 +229,14 @@ All screenshots were taken on a real phone with root.
 ## Requirements
 
 - Android 8.0 or later.
-- **Root** (Magisk, KernelSU, APatch or temporary root) for every feature, **or [Shizuku](https://shizuku.rikka.app/)** to use it without root.
+- **Root** (Magisk, KernelSU, APatch or temporary root) for every feature, **or [Shizuku](https://shizuku.rikka.app/)** to use it without root. With neither, basic mode shows what Android lets any app see.
 - Qualcomm Snapdragon, MediaTek or Exynos processors.
 
 ## Installation
 
 1. Download the APK from the link above.
 2. Open it and, if Android asks, allow your browser or file manager to install unknown apps.
-3. Open Monitor and choose **Connect with root** (accept your root manager's prompt) or **Connect with Shizuku** (start Shizuku first and accept its permission).
+3. Open Monitor and choose **Connect with root** (accept your root manager's prompt) or **Connect with Shizuku** (start Shizuku first and accept its permission). You can also continue in basic mode.
 4. Future versions arrive with an in-app prompt and install with one tap.
 
 ## Permissions and privacy
@@ -186,7 +250,7 @@ All screenshots were taken on a real phone with root.
 ## FAQ
 
 **Does it work without root?**
-Yes, with [Shizuku](https://shizuku.rikka.app/). Monitor reads processes, CPU, memory, network, storage, battery, temperatures and FPS, and can close apps. Anything that changes the system (power mode, CPU and GPU settings, process priority) and a few readings Android blocks (GPU usage and disk activity) still need root, and the app marks them **Root only**.
+Yes. The best way is [Shizuku](https://shizuku.rikka.app/): Monitor reads processes, CPU, memory, network, storage, battery, temperatures and FPS, and can close apps. Anything that changes the system (power mode, CPU and GPU settings, process priority) and a few readings Android blocks (GPU usage and disk activity) still need root, and the app marks them **Root only**. Without root or Shizuku, basic mode shows memory, network and battery.
 
 **Does it work with temporary root?**
 Yes. The app works the same while temporary root is active. Because that kind of root is lost when the phone restarts, you need to enable it again after every restart. Until it's active, the app can't read system data or install updates on its own.
@@ -224,5 +288,9 @@ Made by **[kevxngg](https://github.com/kevxngg)**.
 - [TikTok](https://www.tiktok.com/@kevxngg)
 - [Telegram](https://t.me/kevxngg)
 - Discord: `kevxngg`
+
+## License
+
+[GNU AGPL v3](LICENSE). Copyright (c) 2026 kevxngg. The Argus style is ported from [Argus](https://github.com/Ray-lea/Argus), by Ray-lea and its contributors, under the same license. Versions up to 4.7.1 were published under the MIT license.
 
 Monitor Root is not affiliated with Microsoft or Apple. Windows is a trademark of Microsoft Corporation; macOS is a trademark of Apple Inc.

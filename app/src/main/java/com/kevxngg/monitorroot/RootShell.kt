@@ -10,15 +10,30 @@ import java.util.concurrent.TimeUnit
  * Keeps a single privileged shell open:
  *  - ROOT: via "su" (Magisk, KernelSU, APatch)
  *  - HELPER: without root, via the "monitord" service shipped with the ROM (see rom/port/)
+ *  - SHIZUKU: commands with ADB's permissions
+ *  - BASIC: neither; commands run as Monitor itself and read only what Android shows to any app
  */
 object RootShell {
-    enum class Mode { NONE, ROOT, SYSTEM, HELPER, SHIZUKU }
+    enum class Mode { NONE, ROOT, SYSTEM, HELPER, SHIZUKU, BASIC }
 
     @Volatile var mode = Mode.NONE
         private set
 
     /** true if the connection is via Shizuku: everything can be read, but root files cannot be written. */
     val viaShizuku: Boolean get() = mode == Mode.SHIZUKU
+
+    /** true without root or Shizuku: only what Android lets any app see. */
+    val basic: Boolean get() = mode == Mode.BASIC
+
+    /** true if root-owned files and other apps' processes cannot be changed (Shizuku or basic access). */
+    val noRoot: Boolean get() = viaShizuku || basic
+
+    /** Whether a task can be ended: anything with root, only apps with Shizuku ([pkg] not null), nothing otherwise. */
+    fun canEnd(pkg: String?): Boolean = when (mode) {
+        Mode.BASIC -> false
+        Mode.SHIZUKU -> pkg != null
+        else -> true
+    }
 
     /** Closes the current connection so the mode is chosen again (e.g. when changed in Settings). */
     fun reset() {
@@ -70,7 +85,7 @@ object RootShell {
     fun open(): Boolean {
         synchronized(lock) {
             // Already connected: fast exit (called often, e.g. every second from the floating monitor)
-            if (mode == Mode.HELPER || mode == Mode.SHIZUKU) return true
+            if (mode == Mode.HELPER || mode == Mode.SHIZUKU || mode == Mode.BASIC) return true
             if (process != null) return true
             val now = android.os.SystemClock.elapsedRealtime()
             if (!retryAllowed(lastOpenFail, now)) return false
@@ -83,6 +98,11 @@ object RootShell {
 
     private fun openLocked(): Boolean {
         run {
+            // Basic access was chosen: root is not asked for
+            if (Prefs.accessMode == 2) {
+                mode = Mode.BASIC
+                return true
+            }
             if (helperRun("id")?.any { it.contains("uid=0") } == true) {
                 mode = Mode.HELPER
                 return true
@@ -129,6 +149,7 @@ object RootShell {
                         ShizukuShell.run(cmd)?.let { return it }
                         mode = Mode.NONE
                     }
+                    Mode.BASIC -> return localRun(cmd)
                     else -> if (process != null) {
                         try {
                             return runLocked(cmd)
@@ -141,6 +162,19 @@ object RootShell {
             }
             return emptyList()
         }
+    }
+
+    /** Runs the script as Monitor itself. What Android hides just comes back empty. */
+    private fun localRun(cmd: String): List<String> = try {
+        val p = ProcessBuilder("sh", "-c", "exec 2>/dev/null </dev/null; $cmd").start()
+        val watchdog = timer.schedule({ p.destroy() }, TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        try {
+            p.inputStream.bufferedReader().readLines().also { p.waitFor() }
+        } finally {
+            watchdog.cancel(false)
+        }
+    } catch (_: Exception) {
+        emptyList()
     }
 
     private var lastReconnect = 0L

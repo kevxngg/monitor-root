@@ -58,8 +58,13 @@ fun TaskGraph(
     modifier: Modifier,
     second: List<Float>? = null,
     grid: Boolean = true,
+    live: Boolean = true,
 ) {
     val win = LocalWin.current
+    if (win.argus) {
+        ArgusGraph(values, max, color, modifier, second = second, grid = grid, live = live)
+        return
+    }
     val fillAlpha = if (win.dark) 0.35f else 0.18f
     Canvas(modifier) {
         val w = size.width
@@ -77,8 +82,9 @@ fun TaskGraph(
                 drawLine(g, Offset(x, 0f), Offset(x, h), 1f)
             }
         }
-        fun pathFor(v: List<Float>, asFill: Boolean): Path? {
-            if (v.size < 2) return null
+        fun pathFor(all: List<Float>, asFill: Boolean): Path? {
+            if (all.size < 2) return null
+            val v = all.takeLast(HISTORY)
             val p = Path()
             v.forEachIndexed { i, value ->
                 val x = w - (v.size - 1 - i) * step
@@ -111,6 +117,13 @@ fun TaskGraph(
 @Composable
 fun PageHeader(title: String, actions: @Composable RowScope.() -> Unit) {
     val win = LocalWin.current
+    // Argus names the page in the tabs: only its buttons are left, and they go in the bar
+    val bar = LocalPageBar.current
+    if (bar != null) {
+        SideEffect { bar.actions = actions }
+        DisposableEffect(Unit) { onDispose { bar.actions = null } }
+        return
+    }
     // Phone on its side: a slimmer header, so the list below gets more rows
     val short = LocalShortHeight.current
     Row(
@@ -135,6 +148,7 @@ fun CmdButton(icon: ImageVector, text: String, enabled: Boolean = true, disabled
     Row(
         Modifier
             .clip(corner(4))
+            .then(if (win.argus) Modifier.background(win.control).border(1.dp, win.divider, corner(4)) else Modifier)
             // A disabled button with a reason says why when tapped
             .clickable(enabled = enabled || disabledHint != null) {
                 if (enabled) onClick() else disabledHint?.let { Feedback.show(it, ok = false) }
@@ -199,7 +213,7 @@ fun CmdMore(entries: List<MenuEntry>) {
         entries + MenuEntry(tr("Columnas…"), Icons.Outlined.ViewColumn) { TableLayouts.chooser = table }
     } else entries
     Box {
-        Box(Modifier.clip(corner(4)).clickable { open = true }.padding(11.dp)) {
+        Box(Modifier.clip(corner(4)).then(if (win.argus) Modifier.background(win.control).border(1.dp, win.divider, corner(4)) else Modifier).clickable { open = true }.padding(11.dp)) {
             Icon(Icons.Outlined.MoreHoriz, tr("Más"), tint = win.text, modifier = Modifier.size(18.dp))
         }
         WinMenu(open, { open = false }, withColumns)
@@ -215,6 +229,9 @@ class Cell(
     val heat: Float? = null,
     val icon: ImageVector? = null,
     val iconTint: Color? = null,
+    /** Argus style: strength of the amber shading, and quiet text for idle values. */
+    val amber: Float = 0f,
+    val dim: Boolean = false,
 )
 
 /** Width of the Name column: fills the screen if there is spare space. Hidden columns don't count. */
@@ -234,6 +251,8 @@ fun TableHeader(
     h: ScrollState,
     sortId: String,
     asc: Boolean,
+    /** Figure over the Name title (number of rows). */
+    nameTop: String? = null,
     /** null: the columns cannot be sorted (headers are not clickable). */
     onSort: ((String) -> Unit)?,
 ) {
@@ -250,16 +269,16 @@ fun TableHeader(
     val openColumns: (() -> Unit)? = if (table.isEmpty()) null else ({ TableLayouts.chooser = table })
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min)
-            .then(if (win.mac) Modifier.background(win.mica) else Modifier)
+            .then(if (win.mac) Modifier.background(win.mica) else if (win.argus) Modifier.background(win.control) else Modifier)
             .bottomLine(win.border),
     ) {
-        HeaderCell(nameTitle, null, sortId == "name", asc, nameW, false, onSort?.let { { it("name") } }, openColumns)
+        HeaderCell(nameTitle, nameTop, sortId == "name", asc, nameW, false, onSort?.let { { it("name") } }, openColumns)
         Row(Modifier.horizontalScroll(h)) {
             cols.forEach { c ->
                 if (TableLayouts.isHidden(table, c.id)) return@forEach
                 val w = TableLayouts.width(table, c)
                 Box(Modifier.width(1.dp).fillMaxHeight().padding(vertical = 6.dp).background(win.divider))
-                Box(Modifier.width(w - 1.dp).fillMaxHeight()) {
+                Box(Modifier.width(w - 1.dp).fillMaxHeight().then(if (c.id == "net") Modifier.tourTarget("col:net") else Modifier)) {
                     HeaderCell(c.title, c.top, sortId == c.id, asc, w - 1.dp, c.end, onSort?.let { { it(c.id) } }, openColumns)
                     if (table.isNotEmpty()) ResizeHandle(table, c, Modifier.align(Alignment.CenterEnd))
                 }
@@ -384,8 +403,10 @@ fun TableRow(
             Modifier
                 .fillMaxWidth()
                 .height(IntrinsicSize.Min)
-                .heightIn(min = height)
+                .heightIn(min = if (win.argus) maxOf(height, 37.dp) else height)
                 .background(rowBg)
+                .then(if (win.argus) Modifier.bottomLine(win.divider) else Modifier)
+                .then(if (win.argus && selected) Modifier.drawBehind { drawRect(win.accent, size = size.copy(width = 3.dp.toPx())) } else Modifier)
                 .combinedClickable(onClick = onClick, onLongClick = onLongClick),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -398,7 +419,8 @@ fun TableRow(
                 cols.forEachIndexed { i, c ->
                     if (TableLayouts.isHidden(table, c.id)) return@forEachIndexed
                     val cell = cells.getOrNull(i) ?: Cell("")
-                    val bg = if (!selected && !win.mac && cell.heat != null) win.heat(cell.heat) else Color.Transparent
+                    val bg = if (win.argus) (if (cell.amber > 0f) ArgusTheme.heat(win.dark, cell.amber) else Color.Transparent)
+                    else if (!selected && !win.mac && cell.heat != null) win.heat(cell.heat) else Color.Transparent
                     Row(
                         Modifier.width(TableLayouts.width(table, c)).fillMaxHeight().padding(start = 1.dp).background(bg).padding(horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -408,7 +430,7 @@ fun TableRow(
                             Icon(cell.icon, null, tint = if (selected && win.mac) Color.White else (cell.iconTint ?: win.sub), modifier = Modifier.size(16.dp))
                             if (cell.text.isNotEmpty()) Spacer(Modifier.width(4.dp))
                         }
-                        Text(cell.text, fontSize = 12.5.sp, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(cell.text, fontSize = 12.5.sp, color = if (win.argus && cell.dim) win.faint else textColor, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TabularStyle)
                     }
                 }
             }
@@ -436,7 +458,7 @@ fun AppIcon(icon: ImageBitmap?, name: String, size: Dp = 18.dp) {
             Modifier.size(size).clip(corner(3)).background(if (win.dark) Color(0xFF4A5A6A) else Color(0xFF8AA4BC)),
             contentAlignment = Alignment.Center,
         ) {
-            Text(name.take(1).uppercase(), fontSize = 10.sp, color = Color.White)
+            Text((name.firstOrNull { it.isLetterOrDigit() } ?: '?').uppercase(), fontSize = 10.sp, lineHeight = 12.sp, color = Color.White)
         }
     }
 }
@@ -605,6 +627,39 @@ fun RepeatWhileVisible(intervalMs: Long, key: Any? = Unit, block: suspend () -> 
     }
 }
 
+/** Why the selected task cannot be ended with the current access. */
+fun endHint(): String =
+    if (RootShell.basic) tr("Para finalizar tareas, conecta Monitor con root o con Shizuku en Configuración.")
+    else tr("Con Shizuku solo se pueden finalizar apps. Los procesos del sistema necesitan root.")
+
+/**
+ * Basic access: says what is missing on the pages that depend on seeing the whole system,
+ * instead of leaving them half empty without a reason.
+ */
+@Composable
+fun BasicNotice(page: Page) {
+    if (!RootShell.basic) return
+    val text = when (page) {
+        Page.PROCESSES, Page.DETAILS, Page.USERS ->
+            tr("Modo básico: Android solo deja ver los procesos de Monitor. Conecta con root o con Shizuku para verlos todos.")
+        Page.PERFORMANCE ->
+            tr("Modo básico: Android oculta el uso de la CPU, los sensores y la actividad del disco. La memoria, la red y la batería son reales.")
+        Page.STARTUP, Page.SERVICES, Page.BATTERY, Page.NETWORK, Page.HISTORY, Page.GAMES ->
+            tr("Modo básico: esta página necesita root o Shizuku para funcionar completa.")
+        else -> return
+    }
+    val win = LocalWin.current
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clip(corner(8))
+            .background(win.card).border(1.dp, win.border, corner(8)).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Info, null, tint = win.accent, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(text, fontSize = 12.sp, lineHeight = 16.sp, color = win.sub, modifier = Modifier.weight(1f))
+    }
+}
+
 /**
  * Notice for functions that change the system: with Shizuku, Monitor can read
  * everything but cannot write to root-owned files (governors, frequencies, priorities).
@@ -629,7 +684,8 @@ fun RootOnlyCard(title: String) {
             Text(tr("Solo con root"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = win.warn)
             Spacer(Modifier.height(4.dp))
             Text(
-                tr("Con Shizuku Monitor puede leer el sistema, pero esta función necesita cambiarlo. Conecta con root en Configuración para usarla."),
+                if (RootShell.basic) tr("Esta función cambia el sistema. Conecta con root en Configuración para usarla.")
+                else tr("Con Shizuku Monitor puede leer el sistema, pero esta función necesita cambiarlo. Conecta con root en Configuración para usarla."),
                 fontSize = 12.sp, color = win.sub,
             )
         }

@@ -21,6 +21,15 @@ object Actions {
         if (cmd.isNotEmpty()) RootShell.run(cmd)
     }
 
+    /**
+     * Gives the processes of these apps their normal priority back. renice adds to the current
+     * value (-n 0 would change nothing), so each process's own is read first.
+     */
+    fun normalPriority(pkgs: Collection<String>) {
+        if (pkgs.isEmpty()) return
+        RootShell.run(pkgs.joinToString("; ") { "for p in \$(pidof ${q(it)}); do n=\$(ps -o NI= -p \$p); [ -n \"\$n\" ] && renice -n \$((0-n)) -p \$p; done" })
+    }
+
     fun setEfficiency(pkg: String, procs: List<ProcInfo>, on: Boolean) {
         setNice(procs, if (on) 19 else 0)
         RootShell.run("am set-standby-bucket ${q(pkg)} ${if (on) "restricted" else "active"}")

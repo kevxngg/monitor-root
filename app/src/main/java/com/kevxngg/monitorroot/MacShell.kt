@@ -19,6 +19,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.selected
@@ -29,8 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * macOS Activity Monitor-style interface: title bar with the three circles
- * and the tabs, the page content, and a totals bar at the bottom.
+ * macOS Activity Monitor-style interface: title bar with
+ * the tabs, the page content, and a totals bar at the bottom.
  * Uses the same pages as the Windows style.
  */
 @Composable
@@ -41,45 +44,24 @@ fun MacShell(
     onQuery: (String) -> Unit,
     page: Page,
     onPage: (Page) -> Unit,
-    focusPid: Int?,
-    onFocusPid: (Int?) -> Unit,
-    onLatest: (UpdateInfo?) -> Unit,
     chrome: ChromeCollapse,
     short: Boolean,
-    onRun: () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     val win = LocalWin.current
     // Phone on its side: title bar and totals bar fold away while scrolling
     CollapsingChrome(
         chrome, collapsible = short, resetKey = page,
         top = { MacTitleBar(query, onQuery, page, onPage, short) },
-        bottom = { if (snap != null) MacStatusBar(snap, page) },
+        bottom = { if (snap != null) MacBottomPanel(snap, hist, page, short) },
     ) {
         Box(Modifier.fillMaxSize().background(win.content)) {
-            if (snap == null) {
-                CenterText(tr("Leyendo datos del sistema…"))
-            } else {
-                CompositionLocalProvider(LocalTable provides page.name) {
-                    when (page) {
-                        Page.PROCESSES -> ProcessesPage(snap, query, onRun) { onFocusPid(it); onPage(Page.DETAILS) }
-                        Page.PERFORMANCE -> PerformancePage(snap, hist, onRun)
-                        Page.HISTORY -> HistoryPage(snap, query, onRun)
-                        Page.STARTUP -> StartupPage(snap, query, onRun)
-                        Page.USERS -> UsersPage(snap, query, onRun)
-                        Page.BATTERY -> BatteryPage(snap, query, onRun)
-                        Page.DETAILS -> DetailsPage(snap, query, focusPid, { onFocusPid(null) }, onRun)
-                        Page.SERVICES -> ServicesPage(snap, query, onRun) { onFocusPid(it); onPage(Page.DETAILS) }
-                        Page.GAMES -> GamesPage(onRun)
-                        Page.NETWORK -> NetworkPage(query)
-                        Page.SETTINGS -> SettingsPage(onLatest)
-                    }
-                }
-            }
+            content()
         }
     }
 }
 
-/** Top bar: three colored circles, tabs and search box. */
+/** Top bar: title, tabs and search box. */
 @Composable
 private fun MacTitleBar(query: String, onQuery: (String) -> Unit, page: Page, onPage: (Page) -> Unit, short: Boolean) {
     val win = LocalWin.current
@@ -120,33 +102,36 @@ private fun MacTitleBar(query: String, onQuery: (String) -> Unit, page: Page, on
     }
 }
 
-/** Page tabs, horizontally scrollable if they don't fit. */
+/** Page tabs as one segmented control, horizontally scrollable if they don't fit. */
 @Composable
 private fun MacTabs(page: Page, onPage: (Page) -> Unit) {
     val win = LocalWin.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Page.entries.forEach { p ->
-            val selected = p == page
-            Text(
-                tr(p.title),
-                fontSize = 13.sp,
-                color = if (selected) win.text else win.sub,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(if (selected) win.hover else Color.Transparent)
-                    .tourTarget("nav:${p.name}")
-                    .clickable { onPage(p) }
-                    .semantics { this.selected = selected }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-            )
+    val shape = RoundedCornerShape(8.dp)
+    val scroll = rememberScrollState()
+    val place = remember { TabPlace() }
+    KeepTabInView(page, scroll, place)
+    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = 12.dp, vertical = 6.dp)) {
+        Row(Modifier.clip(shape).background(win.hover.copy(alpha = 0.6f)).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Page.entries.forEachIndexed { i, p ->
+                val selected = p == page
+                // Thin line between two tabs that are not the current one
+                if (i > 0) Box(
+                    Modifier.width(1.dp).height(16.dp)
+                        .background(if (selected || Page.entries[i - 1] == page) Color.Transparent else win.border),
+                )
+                Text(
+                    tr(p.title), fontSize = 13.sp, color = win.text, fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal, maxLines = 1,
+                    modifier = Modifier
+                        .then(if (selected) place.modifier else Modifier)
+                        .tourTarget("nav:${p.name}")
+                        .then(if (selected) Modifier.shadow(1.5.dp, RoundedCornerShape(6.dp)) else Modifier)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(if (!selected) Color.Transparent else if (win.dark) Color(0xFF636366) else Color.White)
+                        .clickable { onPage(p) }
+                        .semantics { this.selected = selected }
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
+                )
+            }
         }
     }
 }
@@ -182,34 +167,75 @@ private fun MacSearch(query: String, onQuery: (String) -> Unit, modifier: Modifi
     }
 }
 
-/** Bottom totals bar, like the gray strip of Activity Monitor. */
+/**
+ * Panel under the table, as in Activity Monitor: figures on the left, the chart of the page's
+ * subject in the middle and the counts on the right. On a phone the chart goes first and the
+ * figures scroll sideways. Pages without a subject keep a single line of totals.
+ */
 @Composable
-private fun MacStatusBar(s: Snapshot, page: Page) {
+private fun MacBottomPanel(s: Snapshot, h: History, page: Page, short: Boolean) {
     val win = LocalWin.current
-    val items: List<Pair<String, String>> = listOf(
-        tr("CPU") to "%.0f%%".format(s.cpuTotal),
-        tr("Memoria") to "${s.mem.usedPct.toInt()}%",
-        tr("Procesos") to "${s.processes.size}",
-        tr("Subprocesos") to "${s.threads}",
-    )
-    // Horizontally scrollable so no total gets cut off on narrow screens
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(win.mica)
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        items.forEach { (k, v) ->
+    val compact = LocalCompact.current
+    val cpuText = if (s.cpuAvailable) "%.0f%%".format(s.cpuTotal) else "—"
+    if (short || page !in setOf(Page.PROCESSES, Page.DETAILS, Page.USERS, Page.SERVICES, Page.NETWORK)) {
+        Row(
+            Modifier.fillMaxWidth().background(win.mica).topLine(win.border).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            listOf("CPU" to cpuText, tr("Memoria") to "${s.mem.usedPct.toInt()}%", tr("Procesos") to "${s.processes.size}", tr("Subprocesos") to "${s.threads}").forEach { (k, v) ->
+                Row {
+                    Text("$k: ", fontSize = 12.sp, color = win.sub, maxLines = 1)
+                    Text(v, fontSize = 12.sp, color = win.text, fontWeight = FontWeight.Medium, maxLines = 1, style = TabularStyle)
+                }
+            }
+        }
+        return
+    }
+    val net = page == Page.NETWORK
+    val rx = s.wifi.net.rxBps + (s.mobile?.rxBps ?: 0L)
+    val tx = s.wifi.net.txBps + (s.mobile?.txBps ?: 0L)
+    val red = if (win.dark) Color(0xFFFF6961) else Color(0xFFD93025)
+    val blue = if (win.dark) Color(0xFF64A8FF) else Color(0xFF0A66FF)
+    val user = (s.cpuTotal - s.cpuKernel).coerceAtLeast(0f)
+    fun pct(v: Float) = if (s.cpuAvailable) "%.1f %%".format(v) else "—"
+    val left = if (net) listOf(Triple(tr("Recibir"), formatRate(rx.toFloat()), blue), Triple(tr("Enviar"), formatRate(tx.toFloat()), red))
+    else listOf(Triple(tr("Sistema"), pct(s.cpuKernel), red), Triple(tr("Usuario"), pct(user), blue), Triple(tr("Inactivo"), pct(100f - s.cpuTotal), win.text))
+    val right = if (net) listOf(tr("Datos recibidos") to formatBytes(s.wifi.net.rxTotal + (s.mobile?.rxTotal ?: 0L)), tr("Datos enviados") to formatBytes(s.wifi.net.txTotal + (s.mobile?.txTotal ?: 0L)))
+    else listOf(tr("Subprocesos") to "%,d".format(s.threads), tr("Procesos") to "${s.processes.size}", tr("Memoria") to "${s.mem.usedPct.toInt()} %")
+
+    @Composable
+    fun Figures(items: List<Triple<String, String, Color>>, modifier: Modifier) = Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        items.forEach { (k, v, c) ->
             Row {
-                Text("$k: ", fontSize = 12.sp, color = win.sub, maxLines = 1)
-                Text(v, fontSize = 12.sp, color = win.text, fontWeight = FontWeight.Medium, maxLines = 1)
+                Text("$k:", fontSize = 12.sp, color = win.sub, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(v, fontSize = 12.sp, color = c, fontWeight = FontWeight.Medium, maxLines = 1, style = TabularStyle)
             }
         }
     }
+
+    @Composable
+    fun Chart(modifier: Modifier) = Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(if (net) tr("Red").uppercase() else tr("Carga de CPU").uppercase(), fontSize = 10.sp, color = win.sub, maxLines = 1)
+        Spacer(Modifier.height(4.dp))
+        // Whole load in blue with the system's part in red over it
+        Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(4.dp)).background(win.content).border(1.dp, win.border, RoundedCornerShape(4.dp))) {
+            val top = if (net) niceScale(h["net"].maxOrNull() ?: 0f, 1_048_576f) else 100f
+            ArgusGraph(if (net) h["net"] else h["cpu"], top, blue, Modifier.fillMaxSize(), frame = false, grid = false)
+            if (!net) ArgusGraph(h["cpuk"], top, red, Modifier.fillMaxSize(), frame = false, grid = false)
+        }
+    }
+    val counts = right.map { (k, v) -> Triple(k, v, win.text) }
+    Row(
+        Modifier.fillMaxWidth().background(win.mica).topLine(win.border).padding(horizontal = if (compact) 12.dp else 24.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 28.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Figures(left, Modifier.weight(1f))
+        Chart(Modifier.weight(if (compact) 0.8f else 1.2f))
+        Figures(counts, Modifier.weight(1f))
+    }
 }
+
+private fun Modifier.topLine(color: Color) = drawBehind { drawLine(color, Offset(0f, 0.5f), Offset(size.width, 0.5f), 1f) }
 
 /** Dialogs (new task and refresh) for the macOS style. */
 @Composable

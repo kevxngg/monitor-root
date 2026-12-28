@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -39,6 +38,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -70,6 +70,7 @@ enum class Page(val title: String, val icon: ImageVector, val procs: Boolean = f
     NETWORK("Red", Icons.Outlined.NetworkCheck),
     // Added after Network for the same reason
     BATTERY("Batería", Icons.Outlined.BatteryChargingFull),
+    TIMELINE("Historial del sistema", Icons.Outlined.Timeline),
     SETTINGS("Configuración", Icons.Outlined.Settings),
 }
 
@@ -99,6 +100,7 @@ class MainActivity : ComponentActivity() {
         Prefs.init(applicationContext)
         TableLayouts.init(applicationContext)
         ProcColors.init(applicationContext)
+        Rules.init(applicationContext)
         Apps.init(applicationContext)
         I18n.init(applicationContext)
         UpdateWorker.schedule(applicationContext)
@@ -112,7 +114,10 @@ class MainActivity : ComponentActivity() {
                 0 -> if (style == UiStyles.MACOS) false else isSystemInDarkTheme()
                 else -> isSystemInDarkTheme()
             }
-            val win = remember(dark, Prefs.theme, style) { UiStyles.palette(style, dark, pureBlack = Prefs.theme == 3) }
+            val win = remember(dark, Prefs.theme, style, Prefs.accent, Prefs.accentHue, LocalConfiguration.current) {
+                val w = UiStyles.palette(style, dark, pureBlack = Prefs.theme == 3)
+                Accents.apply(w, Accents.pick(this, Prefs.accent, Prefs.accentHue, w))
+            }
             LaunchedEffect(dark) {
                 enableEdgeToEdge(
                     statusBarStyle = if (dark) SystemBarStyle.dark(AColor.TRANSPARENT)
@@ -124,6 +129,7 @@ class MainActivity : ComponentActivity() {
             val base = if (dark) darkColorScheme() else lightColorScheme()
             val scheme = base.copy(
                 primary = win.accent,
+                onPrimary = win.onAccent,
                 background = win.content,
                 surface = win.card,
                 onBackground = win.text,
@@ -157,7 +163,7 @@ class MainActivity : ComponentActivity() {
 
 /** Screen to choose how Monitor connects: with root (everything) or with Shizuku (no root). */
 @Composable
-private fun AccessChooser(error: String?, busy: Boolean, onRoot: () -> Unit, onShizuku: () -> Unit) {
+private fun AccessChooser(error: String?, busy: Boolean, onRoot: () -> Unit, onShizuku: () -> Unit, onBasic: () -> Unit) {
     val win = LocalWin.current
     Column(
         Modifier.fillMaxSize().background(win.mica).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 48.dp),
@@ -186,6 +192,13 @@ private fun AccessChooser(error: String?, busy: Boolean, onRoot: () -> Unit, onS
             text = tr("Sin root. Monitor lee todo el sistema y puede finalizar apps; las funciones que cambian el sistema necesitan root."),
             note = if (shizukuOn) null else tr("Shizuku no está activo: ábrelo e inícialo primero."),
             enabled = !busy, onClick = onShizuku,
+        )
+        Spacer(Modifier.height(12.dp))
+        AccessOption(
+            icon = Icons.Outlined.PhoneAndroid,
+            title = tr("Continuar sin root"),
+            text = tr("Batería, memoria, red, almacenamiento y estado térmico. Android no deja ver los procesos de otras apps ni los sensores."),
+            enabled = !busy, onClick = onBasic,
         )
         if (busy) {
             Spacer(Modifier.height(20.dp))
@@ -277,7 +290,7 @@ fun App() {
 
     when (connected) {
         null -> CenterText(tr("Conectando…"))
-        false -> AccessChooser(error, busy, onRoot = { connect(0) }, onShizuku = { connect(1) })
+        false -> AccessChooser(error, busy, onRoot = { connect(0) }, onShizuku = { connect(1) }, onBasic = { connect(2) })
         else -> Shell()
     }
 }
@@ -360,6 +373,10 @@ fun Shell() {
         return
     }
 
+    if (win.argus || win.mac) LaunchedEffect(Unit) {
+        (context as LifecycleOwner).repeatOnLifecycle(Lifecycle.State.STARTED) { ChartClock.run() }
+    }
+
     // Periodic reading (only while the app is on screen)
     LaunchedEffect(Unit) {
         (context as LifecycleOwner).repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -369,17 +386,26 @@ fun Shell() {
                     delay(300)
                     continue
                 }
+                val began = android.os.SystemClock.elapsedRealtime()
                 // Every process only where they are listed; elsewhere every 5 readings (counts, history)
                 val procs = page.procs || samples % 5 == 0
                 val s = withContext(Dispatchers.IO) {
                     val r = reader.sample(procs)
                     // Keeps efficiency mode on new processes of those apps
                     if (procs && Prefs.efficiency.isNotEmpty()) {
-                        val lagging = r.processes.filter { it.pkg != null && it.pkg in Prefs.efficiency && it.nice < 19 }
-                        if (lagging.isNotEmpty() && !RootShell.viaShizuku) Actions.setNice(lagging, 19)
+                        val lagging = r.processes.filter { it.pkg != null && it.pkg in Prefs.efficiency && it.nice < 19 && Rules.all[it.pkg]?.nice == null }
+                        if (lagging.isNotEmpty() && !RootShell.noRoot) Actions.setNice(lagging, 19)
                     }
+                    if (procs) {
+                        Rules.apply(r.processes)
+                        if (win.argus) ProcTrend.add(r.processes)
+                    }
+                    val now = System.currentTimeMillis()
+                    Timeline.init(context.applicationContext, now)
+                    Timeline.add(r, now)
                     r
                 }
+                ChartClock.tick(android.os.SystemClock.elapsedRealtime())
                 snap = s
                 hist = hist.add(s)
                 // Battery history and widget (at most once a minute / every 30 s)
@@ -393,7 +419,10 @@ fun Shell() {
                         )
                     }
                 }
-                delay(if (ms < 0) 1000L else ms)
+                // The reading itself takes time: discounted, so "every second" is every second,
+                // but always leaving the phone at least half of the interval idle
+                val every = if (ms < 0) 1000L else ms
+                delay((every - (android.os.SystemClock.elapsedRealtime() - began)).coerceAtLeast(every / 2))
             }
         }
     }
@@ -410,8 +439,22 @@ fun Shell() {
         val short = maxHeight + keyboard < SHORT_HEIGHT
         val chrome = rememberChromeCollapse()
         CompositionLocalProvider(LocalCompact provides compact, LocalShortHeight provides short) {
+            val content: @Composable () -> Unit = {
+                val s = snap
+                if (s == null) CenterText(tr("Leyendo datos del sistema…"))
+                else Column(Modifier.fillMaxSize()) {
+                    BasicNotice(page)
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        PageContent(s, hist, query, page, { page = it }, focusPid, { focusPid = it }, { latestInfo = it }) { runOpen = true }
+                    }
+                }
+            }
+            if (win.argus) {
+                ArgusShell(snap, query, { query = it }, page, { page = it }, chrome, short, content)
+                return@CompositionLocalProvider
+            }
             if (win.mac) {
-                MacShell(snap, hist, query, { query = it }, page, { page = it }, focusPid, { focusPid = it }, { latestInfo = it }, chrome, short) { runOpen = true }
+                MacShell(snap, hist, query, { query = it }, page, { page = it }, chrome, short, content)
                 MacDialogs(runOpen, { runOpen = false }, update, required, { update = null })
                 return@CompositionLocalProvider
             }
@@ -427,31 +470,7 @@ fun Shell() {
                                 .background(win.content)
                                 .border(1.dp, win.border, cornerTopStart(8)),
                         ) {
-                            val s = snap
-                            if (s == null) {
-                                CenterText(tr("Leyendo datos del sistema…"))
-                            } else {
-                                val onRun = { runOpen = true }
-                                CompositionLocalProvider(LocalTable provides page.name) {
-                                    when (page) {
-                                        Page.PROCESSES -> ProcessesPage(s, query, onRun) { pid ->
-                                            focusPid = pid; page = Page.DETAILS
-                                        }
-                                        Page.PERFORMANCE -> PerformancePage(s, hist, onRun)
-                                        Page.HISTORY -> HistoryPage(s, query, onRun)
-                                        Page.STARTUP -> StartupPage(s, query, onRun)
-                                        Page.USERS -> UsersPage(s, query, onRun)
-                                        Page.BATTERY -> BatteryPage(s, query, onRun)
-                                        Page.DETAILS -> DetailsPage(s, query, focusPid, { focusPid = null }, onRun)
-                                        Page.SERVICES -> ServicesPage(s, query, onRun) { pid ->
-                                            focusPid = pid; page = Page.DETAILS
-                                        }
-                                        Page.GAMES -> GamesPage(onRun)
-                                        Page.NETWORK -> NetworkPage(query)
-                                        Page.SETTINGS -> SettingsPage { latestInfo = it }
-                                    }
-                                }
-                            }
+                            content()
                         }
                     }
                     if (navOpen) {
@@ -479,6 +498,31 @@ fun Shell() {
     }
 }
 
+/** The page itself, the same in every style. */
+@Composable
+private fun PageContent(
+    s: Snapshot, hist: History, query: String, page: Page, onPage: (Page) -> Unit,
+    focusPid: Int?, onFocusPid: (Int?) -> Unit, onLatest: (UpdateInfo?) -> Unit, onRun: () -> Unit,
+) {
+    val goDetails: (Int) -> Unit = { onFocusPid(it); onPage(Page.DETAILS) }
+    CompositionLocalProvider(LocalTable provides page.name) {
+        when (page) {
+            Page.PROCESSES -> ProcessesPage(s, hist, query, onRun, goDetails) { PerfTarget.res = it; onPage(Page.PERFORMANCE) }
+            Page.PERFORMANCE -> PerformancePage(s, hist, onRun)
+            Page.HISTORY -> HistoryPage(s, query, onRun)
+            Page.STARTUP -> StartupPage(s, query, onRun)
+            Page.USERS -> UsersPage(s, query, onRun)
+            Page.BATTERY -> BatteryPage(s, query, onRun)
+            Page.DETAILS -> DetailsPage(s, query, focusPid, { onFocusPid(null) }, onRun)
+            Page.SERVICES -> ServicesPage(s, query, onRun, goDetails)
+            Page.GAMES -> GamesPage(onRun)
+            Page.NETWORK -> NetworkPage(query)
+            Page.TIMELINE -> TimelinePage(query, onRun)
+            Page.SETTINGS -> SettingsPage(onLatest)
+        }
+    }
+}
+
 @Composable
 private fun TitleBar(query: String, onQuery: (String) -> Unit) {
     val win = LocalWin.current
@@ -487,7 +531,7 @@ private fun TitleBar(query: String, onQuery: (String) -> Unit) {
         Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 12.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Insights, null, tint = win.accent, modifier = Modifier.size(18.dp))
+        AppLogo(20)
         Spacer(Modifier.width(10.dp))
         if (!compact) {
             Text("Monitor", fontSize = 12.sp, color = win.text)
