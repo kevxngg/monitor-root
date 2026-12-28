@@ -69,7 +69,7 @@ object Actions {
                 p.waitFor(16, TimeUnit.SECONDS)
                 text
             } catch (e: Exception) {
-                e.message ?: "Error"
+                e.message ?: tr("Error")
             }
         }
         return out.take(8000).ifBlank { tr("(sin salida)") }

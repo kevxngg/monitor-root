@@ -96,6 +96,26 @@ class ChartClockTest {
     }
 }
 
+class ThemesTest {
+    /** Every theme in every style: text, secondary text, accent and selected rows can be read. */
+    @Test fun everyThemeCanBeRead() {
+        for (style in 0..2) Themes.ALL.forEachIndexed { i, t ->
+            val w = Themes.palette(style, t.dark, Themes.FIRST + i)
+            for (back in listOf(w.card, w.content, w.mica)) {
+                assertTrue("${t.name} text", Accents.contrast(w.text, back) >= 7f)
+                assertTrue("${t.name} sub ${Accents.contrast(w.sub, back)}", Accents.contrast(w.sub, back) >= 4.5f)
+                assertTrue("${t.name} accent ${Accents.contrast(w.accent, back)}", Accents.contrast(w.accent, back) >= 4.5f)
+            }
+            if (!w.mac) assertTrue("${t.name} row", Accents.contrast(w.text, w.select) >= 4.5f)
+        }
+    }
+
+    @Test fun plainThemesStayAsTheyWere() {
+        assertEquals(UiStyles.palette(0, true, true), Themes.palette(0, true, Themes.BLACK))
+        assertEquals(null, Themes.isDark(Themes.SYSTEM))
+    }
+}
+
 class AccentsTest {
     /** Any hue, in every style and theme, can be read as text on the cards; and so can what is written on it. */
     @Test fun everyAccentCanBeRead() {

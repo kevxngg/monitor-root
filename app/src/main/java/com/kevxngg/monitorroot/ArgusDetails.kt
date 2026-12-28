@@ -142,7 +142,7 @@ private fun PhonePane(s: Snapshot, modifier: Modifier) {
         }
         val max = s.cores.maxOfOrNull { it.maxMhz }?.takeIf { it > 0 }
         PhonePart(Icons.Outlined.Memory, Res.CPU, tr("Procesador"), socName(), listOfNotNull(tr("%d núcleos", s.cores.size.takeIf { it > 0 } ?: Runtime.getRuntime().availableProcessors()), hw?.coreTypes, max?.let(::formatGhz)))
-        PhonePart(Icons.Outlined.ViewModule, Res.MEM, tr("Memoria"), formatGb(s.mem.totalKb), listOfNotNull(if (s.mem.swapTotalKb > 0) "Swap ${formatGb(s.mem.swapTotalKb)}" else null))
+        PhonePart(Icons.Outlined.ViewModule, Res.MEM, tr("Memoria"), formatGb(s.mem.totalKb), listOfNotNull(if (s.mem.swapTotalKb > 0) "${tr("Swap / ZRAM")} ${formatGb(s.mem.swapTotalKb)}" else null))
         s.disk?.let { PhonePart(Icons.Outlined.Storage, Res.DISK, tr("Almacenamiento"), formatBytes(it.totalBytes), listOfNotNull(it.type.takeIf { t -> t != "—" }, it.fsType, tr("%s libres", formatBytes(it.freeBytes)))) }
         PhonePart(Icons.Outlined.Wifi, Res.WIFI, tr("Red"), s.wifi.ssid ?: s.operator ?: "Wi‑Fi", listOfNotNull(wifiStandardLabel(s.wifi.standard, s.wifi.freqMhz), s.wifi.freqMhz?.let(::band), s.netType))
         PhonePart(Icons.Outlined.DeveloperBoard, Res.GPU, "GPU", s.gpu.model ?: tr(s.gpu.source), listOfNotNull(s.gpu.maxMhz?.takeIf { it > 0 }?.let { "$it MHz" }))

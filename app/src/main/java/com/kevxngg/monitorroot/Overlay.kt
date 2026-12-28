@@ -224,7 +224,7 @@ object QuickStats {
         val sb = StringBuilder()
         val focus = RootShell.run("dumpsys window | grep -m 1 mCurrentFocus").firstOrNull()?.trim()
         sb.append("Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}), ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n")
-        sb.append("Foco: ${focus ?: "—"}\n")
+        sb.append("${tr("En primer plano")}: ${focus ?: "—"}\n")
         // TimeStats
         RootShell.run("dumpsys SurfaceFlinger --timestats -enable -clear")
         val t0 = SystemClock.elapsedRealtime()
@@ -233,17 +233,17 @@ object QuickStats {
         val ts = timeStatsFrames()
         val dt = (SystemClock.elapsedRealtime() - t0) / 1000f
         val f1 = RootShell.run("service call SurfaceFlinger 1013").joinToString(" ")
-        sb.append("TimeStats: ${ts?.let { "%.0f FPS".format(it / dt) } ?: "no disponible"}\n")
+        sb.append("TimeStats: ${ts?.let { "%.0f FPS".format(it / dt) } ?: tr("no disponible")}\n")
         val re = Regex("Parcel\\(([0-9a-fA-F]+)")
         val a = re.find(f0)?.groupValues?.get(1)?.toLongOrNull(16)
         val b = re.find(f1)?.groupValues?.get(1)?.toLongOrNull(16)
-        sb.append("SurfaceFlinger 1013: ${if (a != null && b != null) "%.0f FPS".format((b - a) / dt) else "no disponible"} [${f1.take(60)}]\n")
+        sb.append("SurfaceFlinger 1013: ${if (a != null && b != null) "%.0f FPS".format((b - a) / dt) else tr("no disponible")} [${f1.take(60)}]\n")
         layerCheckedAt = 0
         val layerName = currentLayer()
-        sb.append("Capa: ${layerName ?: "—"}\n")
-        sb.append("Capa (latency): ${layerFps()?.let { "$it FPS" } ?: "no disponible"}\n")
+        sb.append("${tr("Capa")}: ${layerName ?: "—"}\n")
+        sb.append("${tr("Capa")} (latency): ${layerFps()?.let { "$it FPS" } ?: tr("no disponible")}\n")
         val m = RootShell.run("cat /sys/class/drm/sde-crtc-*/measured_fps").joinToString(" | ")
-        sb.append("measured_fps: ${m.ifBlank { "no disponible" }}\n")
+        sb.append("measured_fps: ${m.ifBlank { tr("no disponible") }}\n")
         if (!tsReady) RootShell.run("dumpsys SurfaceFlinger --timestats -disable")
         return sb.toString()
     }

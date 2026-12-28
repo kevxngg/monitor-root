@@ -94,7 +94,7 @@ object Accents {
         return c.takeIf { contrast(it, back) >= 3f }
     }
 
-    /** The chosen accent for this theme; null: the one of the interface style. */
+    /** The chosen accent for this theme; null: the one of the theme. */
     fun pick(ctx: Context, choice: Int, hue: Int, w: Win): Color? = when (choice) {
         STYLE -> null
         WALLPAPER -> wallpaper(ctx, w.dark, w.card)
@@ -146,11 +146,11 @@ fun AccentDialog(onDismiss: () -> Unit) {
     val win = LocalWin.current
     val ctx = LocalContext.current
     fun set(choice: Int) { Prefs.accent = choice; Prefs.save() }
-    val base = UiStyles.palette(Prefs.uiStyle, win.dark, Prefs.theme == 3)
+    val base = Themes.palette(Prefs.uiStyle, win.dark, Prefs.theme)
     // null colour: the rainbow of the custom choice
     val options = remember(base) {
         buildList<Triple<Int, String, Color?>> {
-            add(Triple(Accents.STYLE, "Original", base.accent))
+            add(Triple(Accents.STYLE, "Del tema", base.accent))
             Accents.pick(ctx, Accents.WALLPAPER, 0, base)?.let { add(Triple(Accents.WALLPAPER, "Fondo de pantalla", it)) }
             Accents.PRESETS.forEachIndexed { i, p -> add(Triple(Accents.FIRST + i, p.name, Accents.tone(p.hue, p.saturation, base.dark, base.card))) }
             add(Triple(Accents.CUSTOM, "A tu gusto", null))

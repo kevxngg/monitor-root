@@ -25,7 +25,7 @@ See what your phone is doing, second by second, and take control of it.
 | **Every app and process** | By app, as a tree, as a list or as a map. Close them, lower their priority or give them their own rules. |
 | **24-hour history** | What the phone was doing at any moment, and which apps were busy. |
 | **Game mode** | Performance profiles, a floating monitor with FPS and a summary of each session. |
-| **Three designs** | Windows 11 Task Manager, macOS Activity Monitor or Argus, light, dark or pure black, with the accent color you choose. |
+| **Three designs** | Windows 11 Task Manager, macOS Activity Monitor or Argus, in light, dark, pure black or one of twelve color themes, with the accent color you choose. |
 | **Private** | No ads and no accounts. Your data never leaves the phone. |
 
 ## Root, Shizuku or neither
@@ -215,10 +215,10 @@ All screenshots were taken on real phones with root.
 - High battery temperature, an app using a lot of CPU in the background (with a button to end it), and a charge limit to protect the battery.
 
 ### Settings
-- 11 languages: English, Spanish, French, Portuguese, German, Italian, Russian, Arabic, Chinese, Japanese and Korean.
+- 17 languages: English, Spanish, French, Portuguese, German, Italian, Russian, Arabic, Chinese, Japanese, Korean, Hindi, Indonesian, Turkish, Vietnamese, Polish and Ukrainian.
 - Three interface styles: **Windows 11** (Task Manager), **macOS** (Activity Monitor) or **Argus**.
 - **Accent color:** the one of each style, ten presets, your wallpaper's or any hue. It is always adjusted so text can be read.
-- Light, dark, system or **pure black** theme for AMOLED screens.
+- Light, dark, system or **pure black** theme for AMOLED screens, and twelve color themes: Midnight, Nord, Dracula, Forest, Coffee, Gruvbox, Solarized dark and light, High contrast, Paper, Lavender and Mint.
 - Connection: **root**, **Shizuku** or **basic**, changeable at any time.
 - Start page and data refresh speed.
 - Automatic updates: in-app prompt and a notification with an **Update now** button. Checks use GitHub; Android may delay background checks, so notifications are not instantaneous.

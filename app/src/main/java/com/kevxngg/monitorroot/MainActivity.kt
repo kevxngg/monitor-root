@@ -108,14 +108,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val style = Prefs.uiStyle.coerceIn(0, UiStyles.NAMES.size - 1)
             // On macOS the default theme is light; on Windows it follows the system
-            val dark = when (Prefs.theme) {
-                1 -> false
-                2, 3 -> true
-                0 -> if (style == UiStyles.MACOS) false else isSystemInDarkTheme()
-                else -> isSystemInDarkTheme()
-            }
+            val dark = Themes.isDark(Prefs.theme) ?: (style != UiStyles.MACOS && isSystemInDarkTheme())
             val win = remember(dark, Prefs.theme, style, Prefs.accent, Prefs.accentHue, LocalConfiguration.current) {
-                val w = UiStyles.palette(style, dark, pureBlack = Prefs.theme == 3)
+                val w = Themes.palette(style, dark, Prefs.theme)
                 Accents.apply(w, Accents.pick(this, Prefs.accent, Prefs.accentHue, w))
             }
             LaunchedEffect(dark) {
