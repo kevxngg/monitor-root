@@ -549,3 +549,9 @@ details p { margin: -4px 0 0; padding: 0 20px 18px; color: var(--sub); }
 .find svg { width: 17px; height: 17px; fill: currentColor; flex: none; }
 .find span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
 .find kbd { font: 500 12px/1 var(--font); padding: 4px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); white-space: nowrap; }
+
+/* Numbers with units read left to right, also in Arabic */
+.res small, .stats b { unicode-bidi: plaintext; }
+[dir="rtl"] .res small, [dir="rtl"] .stats b { text-align: right; }
+[dir="rtl"] .stats b { display: block; }
+[dir="rtl"] .axis { flex-direction: row-reverse; }
