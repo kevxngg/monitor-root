@@ -24,6 +24,12 @@ object I18n {
         Triple("zh", "中文", false),
         Triple("ja", "日本語", false),
         Triple("ko", "한국어", false),
+        Triple("hi", "हिन्दी", false),
+        Triple("id", "Bahasa Indonesia", false),
+        Triple("tr", "Türkçe", false),
+        Triple("vi", "Tiếng Việt", false),
+        Triple("pl", "Polski", false),
+        Triple("uk", "Українська", false),
     )
 
     private var columns: List<String> = emptyList()
@@ -33,6 +39,9 @@ object I18n {
         private set
 
     val rtl get() = LANGS.firstOrNull { it.first == lang }?.third ?: false
+
+    /** What a language is called in the current one: "Chinese" for zh in English. */
+    fun nameOf(code: String): String = Locale.forLanguageTag(code).getDisplayLanguage(locale()).replaceFirstChar { it.uppercase(locale()) }
 
     fun locale(): Locale = Locale.forLanguageTag(lang)
 
@@ -59,7 +68,8 @@ object I18n {
     /** Empty [pref] = system language (or English if unavailable). */
     fun apply(pref: String) {
         lang = pref.ifEmpty {
-            val sys = Locale.getDefault().language
+            // Android still answers "in" for Indonesian on some versions
+            val sys = Locale.getDefault().language.let { if (it == "in") "id" else it }
             if (LANGS.any { it.first == sys }) sys else "en"
         }
     }

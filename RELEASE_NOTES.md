@@ -1,8 +1,10 @@
 ## New
 - Argus style: a third design for the whole app, next to Windows 11 and macOS (Settings, Interface style). Cards at the top with CPU, memory, disk, network and GPU over their last minute, processes in groups with their totals, a panel with the details of the app you tap, and charts that move smoothly. It is based on Argus, the open source task manager for Windows by Ray-lea.
 - Accent color (Settings): choose the color of buttons, selection and details across the app from ten presets, your wallpaper (Android 12 or later) or any hue. It is adjusted to each theme so text can always be read.
+- Twelve color themes besides light, dark and pure black: Midnight, Nord, Dracula, Forest, Coffee, Gruvbox, Solarized dark and light, High contrast, Paper, Lavender and Mint. Each one works in the three styles.
+- Six new languages: Hindi, Indonesian, Turkish, Vietnamese, Polish and Ukrainian, 17 in all. The list shows each language in its own writing and in yours.
 - New logo.
-- After updating, the guide lights the new options one by one, as in the last version.
+- After updating, the guide lights the new options one by one, as in the last version, with the ones of the style you use.
 - Processes can be seen in four ways: by app, as a tree (each process under the one that started it), as a plain list, or as a map where each app is as big as the memory or CPU it takes.
 - Network column in Processes: how fast each app is downloading and uploading right now.
 - System history: a new tab with CPU, memory, GPU, network, disk, battery and temperature over the last 24 hours. Tap the chart to see which apps were busy at that moment. It is recorded only while Monitor is open and never leaves the phone.
@@ -20,7 +22,7 @@
 - Readings are now really one second apart: the time each reading takes is discounted.
 - The current tab could be cut at the edge of the screen in the macOS style.
 - In Users, the owner appeared as "null" on phones that do not give it a name.
-- Two buttons of the guide to new features were not translated.
+- Two buttons of the guide to new features, the FPS test report and the widget description were not translated.
 - The charts paused for an instant at each new reading. They now move without stopping.
 - Taking all the apps out of efficiency mode did not give them back their normal priority.
 

@@ -110,7 +110,7 @@ private fun MacTabs(page: Page, onPage: (Page) -> Unit) {
     val scroll = rememberScrollState()
     val place = remember { TabPlace() }
     KeepTabInView(page, scroll, place)
-    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = 12.dp, vertical = 6.dp)) {
+    Row(Modifier.fillMaxWidth().tourTarget("mac:tabs").horizontalScroll(scroll).padding(horizontal = 12.dp, vertical = 6.dp)) {
         Row(Modifier.clip(shape).background(win.hover.copy(alpha = 0.6f)).padding(2.dp), verticalAlignment = Alignment.CenterVertically) {
             Page.entries.forEachIndexed { i, p ->
                 val selected = p == page
@@ -226,7 +226,7 @@ private fun MacBottomPanel(s: Snapshot, h: History, page: Page, short: Boolean) 
     }
     val counts = right.map { (k, v) -> Triple(k, v, win.text) }
     Row(
-        Modifier.fillMaxWidth().background(win.mica).topLine(win.border).padding(horizontal = if (compact) 12.dp else 24.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().tourTarget("mac:panel").background(win.mica).topLine(win.border).padding(horizontal = if (compact) 12.dp else 24.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 28.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         Figures(left, Modifier.weight(1f))

@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -78,9 +79,13 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             SectionLabel(tr("General"))
-            SettingCard(Icons.Outlined.Language, tr("Idioma"), tr("Idioma de la aplicación")) {
+            SettingCard(Icons.Outlined.Language, tr("Idioma"), tr("Idioma de la aplicación"), modifier = Modifier.tourTarget("settings:lang")) {
                 val codes = listOf("") + I18n.LANGS.map { it.first }
-                val names = listOf(tr("Usar idioma del sistema")) + I18n.LANGS.map { it.second }
+                // Its own name, and below what it is called in the current language
+                val names = listOf(tr("Usar idioma del sistema")) + I18n.LANGS.map { (code, own, _) ->
+                    val here = I18n.nameOf(code)
+                    if (here.equals(own, ignoreCase = true)) own else "$own\n$here"
+                }
                 WinDropdown(names, codes.indexOf(Prefs.language).coerceAtLeast(0)) {
                     Prefs.language = codes[it]
                     Prefs.save()
@@ -117,14 +122,14 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
                     }
                 }
             }
-            SettingCard(Icons.Outlined.Palette, tr("Tema de la aplicación"), tr("Elige la apariencia de la app")) {
-                WinDropdown(
-                    listOf(tr("Usar configuración del sistema"), tr("Claro"), tr("Oscuro"), tr("Negro puro")),
-                    Prefs.theme.coerceIn(0, 3),
-                ) {
-                    Prefs.theme = it; Prefs.save()
-                }
+            var themes by remember { mutableStateOf(false) }
+            SettingCard(
+                Icons.Outlined.Palette, tr("Tema de la aplicación"), Themes.name(Prefs.theme),
+                modifier = Modifier.tourTarget("settings:theme").clip(corner(6)).clickable { themes = true },
+            ) {
+                TextButton(onClick = { themes = true }) { Text(tr("Cambiar")) }
             }
+            if (themes) ThemeDialog(Prefs.uiStyle != UiStyles.MACOS && isSystemInDarkTheme()) { themes = false }
             var accents by remember { mutableStateOf(false) }
             SettingCard(Icons.Outlined.Colorize, tr("Color de acento"), tr("Botones, selección y detalles de toda la app"), modifier = Modifier.tourTarget("settings:accent").clip(corner(6)).clickable { accents = true }) {
                 AccentButton { accents = true }

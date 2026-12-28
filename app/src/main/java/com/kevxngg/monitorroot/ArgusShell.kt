@@ -39,6 +39,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -167,9 +169,12 @@ internal class TabPlace {
 /** The current tab always whole on screen, with its neighbours: it is scrolled to the middle. */
 @Composable
 internal fun KeepTabInView(page: Page, scroll: ScrollState, place: TabPlace) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     LaunchedEffect(page) {
         withFrameNanos { } // laid out first
-        scroll.animateScrollTo((place.centre - scroll.viewportSize / 2f).toInt().coerceAtLeast(0))
+        // Written right to left, the strip starts at its right end and scrolls the other way
+        val centre = if (rtl) scroll.maxValue + scroll.viewportSize - place.centre else place.centre
+        scroll.animateScrollTo((centre - scroll.viewportSize / 2f).toInt().coerceAtLeast(0))
     }
 }
 
@@ -244,7 +249,7 @@ private fun ArgusStatusBar(s: Snapshot) {
             ) {
                 Box(Modifier.size(6.dp).clip(CircleShape).background(if (paused) win.warn else win.accent))
                 Spacer(Modifier.width(7.dp))
-                val every = when (Prefs.speed) { 0 -> "0.5 s"; 2 -> "4 s"; else -> "1 s" }
+                val every = when (Prefs.speed) { 0 -> "0.5"; 2 -> "4"; else -> "1" }.let { tr("%s s", it) }
                 Text(
                     if (paused) tr("En pausa") else if (compact) every else tr("Se actualiza cada %s", every),
                     fontSize = 12.sp, color = win.text, maxLines = 1,
@@ -267,7 +272,7 @@ private fun ArgusStatusBar(s: Snapshot) {
         ) {
             Icon(Icons.Outlined.Shield, null, tint = win.sub, modifier = Modifier.size(13.dp))
             Spacer(Modifier.width(5.dp))
-            Text(if (RootShell.basic) tr("Básico") else if (RootShell.viaShizuku) "Shizuku" else "Root", fontSize = 12.sp, color = win.text, maxLines = 1)
+            Text(if (RootShell.basic) tr("Básico") else if (RootShell.viaShizuku) tr("Shizuku") else tr("Root"), fontSize = 12.sp, color = win.text, maxLines = 1)
         }
     }
 }
