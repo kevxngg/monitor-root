@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Службы · Monitor Root</title>
+<meta name="description" content="Службы Android и приложений: запуск, остановка и перезапуск.">
+<link rel="canonical" href="https://kevxngg.github.io/monitor-root/guide/ru/services/">
+<link rel="alternate" hreflang="en" href="https://kevxngg.github.io/monitor-root/guide/services/">
+<link rel="alternate" hreflang="es" href="https://kevxngg.github.io/monitor-root/guide/es/services/">
+<link rel="alternate" hreflang="pt" href="https://kevxngg.github.io/monitor-root/guide/pt/services/">
+<link rel="alternate" hreflang="fr" href="https://kevxngg.github.io/monitor-root/guide/fr/services/">
+<link rel="alternate" hreflang="de" href="https://kevxngg.github.io/monitor-root/guide/de/services/">
+<link rel="alternate" hreflang="it" href="https://kevxngg.github.io/monitor-root/guide/it/services/">
+<link rel="alternate" hreflang="pl" href="https://kevxngg.github.io/monitor-root/guide/pl/services/">
+<link rel="alternate" hreflang="tr" href="https://kevxngg.github.io/monitor-root/guide/tr/services/">
+<link rel="alternate" hreflang="vi" href="https://kevxngg.github.io/monitor-root/guide/vi/services/">
+<link rel="alternate" hreflang="id" href="https://kevxngg.github.io/monitor-root/guide/id/services/">
+<link rel="alternate" hreflang="ru" href="https://kevxngg.github.io/monitor-root/guide/ru/services/">
+<link rel="alternate" hreflang="uk" href="https://kevxngg.github.io/monitor-root/guide/uk/services/">
+<link rel="alternate" hreflang="ar" href="https://kevxngg.github.io/monitor-root/guide/ar/services/">
+<link rel="alternate" hreflang="hi" href="https://kevxngg.github.io/monitor-root/guide/hi/services/">
+<link rel="alternate" hreflang="zh" href="https://kevxngg.github.io/monitor-root/guide/zh/services/">
+<link rel="alternate" hreflang="ja" href="https://kevxngg.github.io/monitor-root/guide/ja/services/">
+<link rel="alternate" hreflang="ko" href="https://kevxngg.github.io/monitor-root/guide/ko/services/">
+<link rel="alternate" hreflang="x-default" href="https://kevxngg.github.io/monitor-root/guide/services/">
+<meta name="theme-color" content="#0E1013">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Службы · Monitor Root">
+<meta property="og:description" content="Службы Android и приложений: запуск, остановка и перезапуск.">
+<meta property="og:image" content="https://kevxngg.github.io/monitor-root/img/bg-poster.jpg?v=2">
+<link rel="icon" href="../../../img/logo.svg">
+<link rel="stylesheet" href="../../../site.css?v=10">
+<link rel="stylesheet" href="../../../docs.css?v=10">
+</head>
+<body class="docs" data-root="../../../" data-slug="services">
+<div class="offer" hidden><span></span><a></a><button type="button" aria-label="Закрыть">✕</button></div>
+<header class="dhead">
+<button class="dmenu" type="button" aria-expanded="false" aria-controls="dnav" aria-label="Меню"><svg aria-hidden="true"><use href="../../../icons.svg#i-list"/></svg></button>
+<a class="player" href="../../../?lang=ru"><img src="../../../img/logo.svg" width="30" height="30" alt=""><b>Monitor Root</b></a>
+<a class="dhead__docs" href="../">Документация</a>
+<button class="find" type="button" data-find><svg aria-hidden="true"><use href="../../../icons.svg#i-find"/></svg><span>Поиск по документации</span><kbd>Ctrl K</kbd></button>
+<details class="glang"><summary><svg aria-hidden="true"><use href="../../../icons.svg#i-lang"/></svg><span>Русский</span></summary><ul><li><a href="../../../guide/services/" lang="en" hreflang="en">English</a></li><li><a href="../../../guide/es/services/" lang="es" hreflang="es">Español</a></li><li><a href="../../../guide/pt/services/" lang="pt" hreflang="pt">Português</a></li><li><a href="../../../guide/fr/services/" lang="fr" hreflang="fr">Français</a></li><li><a href="../../../guide/de/services/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../../../guide/it/services/" lang="it" hreflang="it">Italiano</a></li><li><a href="../../../guide/pl/services/" lang="pl" hreflang="pl">Polski</a></li><li><a href="../../../guide/tr/services/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="../../../guide/vi/services/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="../../../guide/id/services/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="../../../guide/ru/services/" lang="ru" hreflang="ru" aria-current=true>Русский</a></li><li><a href="../../../guide/uk/services/" lang="uk" hreflang="uk">Українська</a></li><li><a href="../../../guide/ar/services/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../../../guide/hi/services/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="../../../guide/zh/services/" lang="zh" hreflang="zh">中文</a></li><li><a href="../../../guide/ja/services/" lang="ja" hreflang="ja">日本語</a></li><li><a href="../../../guide/ko/services/" lang="ko" hreflang="ko">한국어</a></li></ul></details>
+<a class="dhead__gh" href="https://github.com/kevxngg/monitor-root" aria-label="GitHub"><svg aria-hidden="true"><use href="../../../icons.svg#i-gh"/></svg></a>
+<a class="play" href="https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk"><svg aria-hidden="true"><use href="../../../icons.svg#i-down"/></svg><span>Скачать APK</span></a>
+</header>
+<div class="dwrap">
+<nav class="dnav" id="dnav" aria-label="Документация"><ul><li><b>Начало работы</b><ul><li><a href="../quick/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bolt"/></svg>Быстрый старт</a></li><li><a href="../about/"><svg aria-hidden="true"><use href="../../../icons.svg#i-info"/></svg>Что такое Monitor Root</a></li><li><a href="../install/"><svg aria-hidden="true"><use href="../../../icons.svg#i-down"/></svg>Установка и обновление</a></li><li><a href="../access/"><svg aria-hidden="true"><use href="../../../icons.svg#i-key"/></svg>Root, Shizuku или без них</a></li></ul></li><li><b>Руководство</b><ul><li><a href="../interface/"><svg aria-hidden="true"><use href="../../../icons.svg#i-grid"/></svg>Как устроено приложение</a></li><li><a href="../processes/"><svg aria-hidden="true"><use href="../../../icons.svg#i-grid"/></svg>Процессы</a></li><li><a href="../performance/"><svg aria-hidden="true"><use href="../../../icons.svg#i-pulse"/></svg>Производительность</a></li><li><a href="../history/"><svg aria-hidden="true"><use href="../../../icons.svg#i-history"/></svg>История системы</a></li><li><a href="../network/"><svg aria-hidden="true"><use href="../../../icons.svg#i-net"/></svg>Сеть</a></li><li><a href="../app-history/"><svg aria-hidden="true"><use href="../../../icons.svg#i-history"/></svg>Журнал приложений</a></li><li><a href="../battery/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bolt"/></svg>Батарея</a></li><li><a href="../startup/"><svg aria-hidden="true"><use href="../../../icons.svg#i-speed"/></svg>Автозагрузка</a></li><li><a href="../details/"><svg aria-hidden="true"><use href="../../../icons.svg#i-list"/></svg>Подробности</a></li><li><a href="../services/" aria-current=page><svg aria-hidden="true"><use href="../../../icons.svg#i-puzzle"/></svg>Службы</a></li><li><a href="../users/"><svg aria-hidden="true"><use href="../../../icons.svg#i-people"/></svg>Пользователи</a></li></ul></li><li><b>Инструменты</b><ul><li><a href="../floating/"><svg aria-hidden="true"><use href="../../../icons.svg#i-float"/></svg>Плавающий монитор</a></li><li><a href="../games/"><svg aria-hidden="true"><use href="../../../icons.svg#i-game"/></svg>Игровой режим</a></li><li><a href="../power/"><svg aria-hidden="true"><use href="../../../icons.svg#i-speed"/></svg>Режим питания</a></li><li><a href="../alerts/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bell"/></svg>Оповещения</a></li><li><a href="../settings/"><svg aria-hidden="true"><use href="../../../icons.svg#i-gear"/></svg>Параметры</a></li></ul></li><li><b>Помощь</b><ul><li><a href="../help/"><svg aria-hidden="true"><use href="../../../icons.svg#i-help"/></svg>Если что-то не работает</a></li><li><a href="../metrics/"><svg aria-hidden="true"><use href="../../../icons.svg#i-pulse"/></svg>Что означает каждое показание</a></li><li><a href="../faq/"><svg aria-hidden="true"><use href="../../../icons.svg#i-help"/></svg>Вопросы</a></li><li><a href="../privacy/"><svg aria-hidden="true"><use href="../../../icons.svg#i-shield"/></svg>Разрешения и конфиденциальность</a></li><li><a href="../build/"><svg aria-hidden="true"><use href="../../../icons.svg#i-code"/></svg>Сборка из исходного кода</a></li><li><a href="../changelog/"><svg aria-hidden="true"><use href="../../../icons.svg#i-update"/></svg>Список изменений</a></li></ul></li></ul></nav>
+<main>
+<p class="crumb">Руководство</p>
+<h1>Службы</h1>
+<p class="dlead">Службы Android и приложений: запуск, остановка и перезапуск.</p>
+<div class="prose"><p class="names"><span>Запустить</span><span>Остановить</span><span>Перезапустить</span><span>Показывать только запущенные</span></p><p class="note note--warn">Это системная служба: её остановка может сделать телефон нестабильным или перезагрузить его.</p><h2 id="access">Доступ</h2><p>Эта функция изменяет систему. Подключите root в настройках, чтобы использовать её.</p></div>
+<nav class="steps"><a class="steps__prev" href="../details/"><small>Назад</small><b>Подробности</b></a><a class="steps__next" href="../users/"><small>Далее</small><b>Пользователи</b></a></nav>
+<footer class="dfoot"><p>Лицензия GNU AGPL v3. Стиль Argus взят из <a href="https://github.com/Ray-lea/Argus">Argus</a> (Ray-lea и участники проекта) под той же лицензией.</p><p>Monitor Root — проект kevxngg. Не связан с Microsoft или Apple.</p><p><a href="https://github.com/kevxngg/monitor-root/issues/new">Нашли ошибку в переводе? Исправления приветствуются.</a></p></footer>
+</main>
+<aside class="dtoc"></aside>
+</div>
+<dialog class="finder" aria-label="Поиск по документации" data-index="../../../guide/search/ru.json" data-base="../" data-none="Ничего не найдено. Попробуйте другое слово."><input type="search" placeholder="Поиск по документации" aria-label="Поиск по документации" autocomplete="off" spellcheck="false"><ul></ul></dialog>
+<script src="../../../gh.js?v=10" defer></script>
+<script src="../../../search.js?v=10" defer></script>
+<script src="../../../guide/langs.js?v=10" defer></script>
+<script src="../../../docs.js?v=10" defer></script>
+</body>
+</html>
