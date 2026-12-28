@@ -245,10 +245,10 @@ The project is written in Kotlin with Jetpack Compose.
 ```bash
 git clone https://github.com/kevxngg/monitor-root.git
 cd monitor-root
-gradle assembleRelease
+gradle assembleDebug
 ```
 
-The APK ends up in `app/build/outputs/apk/release/`.
+The APK ends up in `app/build/outputs/apk/debug/` and installs next to the official app, as a separate one.
 
 ## Author
 
