@@ -178,7 +178,7 @@ fun ArgusGraph(
 
 /**
  * A stretch of the system history, drawn like the Performance charts. The curve is never cut: the
- * time with no records (Monitor was closed) is crossed with a dashed line.
+ * time with no records (the phone was asleep or off) is crossed with a dashed line.
  */
 @Composable
 fun HistoryChart(
@@ -214,9 +214,9 @@ fun HistoryChart(
                     val third = (xs[i + 1] - xs[i]) / 3f
                     val y1 = ys[i] + tangents[i * 2] * third
                     val y2 = ys[i + 1] - tangents[i * 2 + 1] * third
-                    val into = if (series.times[i + 1] - series.times[i] > gapMs) closed else line
+                    val into = if (series.gap(i + 1, gapMs)) closed else line
                     // moveTo only where the kind of line changes, so the joints stay round
-                    if (i == 0 || (series.times[i] - series.times[i - 1] > gapMs) != (into === closed)) into.moveTo(xs[i], ys[i])
+                    if (i == 0 || series.gap(i, gapMs) != (into === closed)) into.moveTo(xs[i], ys[i])
                     into.cubicTo(xs[i] + third, y1, xs[i + 1] - third, y2, xs[i + 1], ys[i + 1])
                     area.cubicTo(xs[i] + third, y1, xs[i + 1] - third, y2, xs[i + 1], ys[i + 1])
                 }

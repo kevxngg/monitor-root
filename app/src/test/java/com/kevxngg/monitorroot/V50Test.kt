@@ -257,10 +257,39 @@ class TimelineTest {
     @Test fun aShortHistoryFillsTheChart() {
         val day = 24 * 3_600_000L
         val end = 10 * day
-        assertEquals(end - 3_600_000, Timeline.start(listOf(frame(end - 3_600_000, 1f)), end, day))
-        assertEquals(end - 180_000, Timeline.start(listOf(frame(end - 5_000, 1f)), end, day))
-        assertEquals(end - day, Timeline.start(emptyList(), end, day))
+        assertEquals(end - 3_600_000, Timeline.start(end - 3_600_000, end, day))
+        assertEquals(end - 180_000, Timeline.start(end - 5_000, end, day))
+        assertEquals(end - day, Timeline.start(null, end, day))
         assertEquals(listOf(15_000L, 30_000L, 180_000L, 720_000L), listOf(900_000L, 3_600_000L, 6 * 3_600_000L, day).map(Timeline::slot))
+    }
+
+    @Test fun androidFillsWhatMonitorDidNotRecord() {
+        val now = 1_798_432_000_000L
+        val h = 3_600_000L
+        val start = (now - 2 * h) / 1000
+        val d = AndroidHistory.parse(
+            listOf(
+                "C,${now - 3 * h},10,100", "C,${now - 2 * h},30,120", "C,${now - h},30,120", "C,$now,60,100", "C,5,1", "junk",
+                "N,$start,3600,3600000", "N,$start,3600,3600000", "N,${now / 1000 - 600},3600,600000", "N,1,3600,99",
+            ),
+            listOf(BatteryLog.Entry(now - h, 55, 30f, false), BatteryLog.Entry(1L, 10, 30f, false)), now,
+        )
+        // The first line only marks where the count starts, and a repeated one is skipped
+        assertEquals(listOf(25f, 60f), d.cpu.map { it.value })
+        assertEquals(now - 5 * h / 2, d.cpu.first().t)
+        assertEquals(listOf(2000f, 1000f), d.net.map { it.value })
+        assertEquals(listOf(55f), d.battery.map { it.value })
+        // Only where Monitor has nothing within the given distance
+        val s = Timeline.averages(listOf(frame(now, 9f)), 15_000, d.cpu, 70 * 60_000L) { it.cpu }
+        assertEquals(listOf(25f, 9f), s.values)
+        assertTrue(s.fromAndroid(0) && !s.fromAndroid(1))
+        assertTrue(!Timeline.hasGap(s, 60_000))
+    }
+
+    @Test fun aRecordWithoutNetworkSurvivesTheFile() {
+        val f = Timeline.Frame(5, null, 40f, null, null, 70, null, null, emptyList())
+        assertNull(Timeline.decode(Timeline.encode(f))!!.netBps)
+        assertEquals(40f, Timeline.decode(Timeline.encode(f))!!.mem, 0.1f)
     }
 
     @Test fun missingReadingsDoNotCutTheCurve() {

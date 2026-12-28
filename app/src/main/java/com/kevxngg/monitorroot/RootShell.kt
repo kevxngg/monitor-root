@@ -82,6 +82,9 @@ object RootShell {
 
     fun retryAllowed(lastFailMs: Long, nowMs: Long): Boolean = lastFailMs == 0L || nowMs - lastFailMs >= 10_000L
 
+    /** Whether a command would run now without starting anything. */
+    val connected: Boolean get() = mode != Mode.NONE
+
     fun open(): Boolean {
         synchronized(lock) {
             // Already connected: fast exit (called often, e.g. every second from the floating monitor)

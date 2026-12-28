@@ -8,8 +8,9 @@ import java.io.File
 import java.util.Locale
 
 /**
- * What the phone was doing earlier: a record every 10 s while Monitor is open, with the busiest
- * apps of that moment. Kept for 24 hours in a private file of the app.
+ * What the phone was doing earlier: a record every 10 s while Monitor is open and about every
+ * 5 minutes while it is closed ([ClosedRecorder]), with the busiest apps of that moment. Kept for
+ * 24 hours in a private file of the app; [AndroidHistory] completes what is missing.
  */
 object Timeline {
     class Top(val name: String, val cpu: Float, val rssKb: Long)
@@ -21,7 +22,7 @@ object Timeline {
         val gpu: Float?,
         val temp: Float?,
         val batt: Int?,
-        val netBps: Long,
+        val netBps: Long?,
         val diskBps: Long?,
         val top: List<Top>,
     )
@@ -69,14 +70,22 @@ object Timeline {
         if (last == 0L) { last = now; return }
         if (now - last in 0 until STEP_MS) return
         last = now
-        val frame = Frame(
-            t = now, cpu = if (count > 0) sum / count else null, mem = s.mem.usedPct, gpu = s.gpu.load?.toFloat(),
+        val frame = frame(s, now, if (count > 0) sum / count else null)
+        sum = 0f; count = 0
+        put(frame)
+    }
+
+    fun frame(s: Snapshot, now: Long, cpu: Float?) = Frame(
+            t = now, cpu = cpu, mem = s.mem.usedPct, gpu = s.gpu.load?.toFloat(),
             temp = s.mainTempC, batt = s.batt.level,
             netBps = s.wifi.net.rxBps + s.wifi.net.txBps + (s.mobile?.let { it.rxBps + it.txBps } ?: 0L),
             diskBps = s.disk?.takeIf { it.ioAvailable }?.let { it.readBps + it.writeBps },
             top = busiest(s.processes),
-        )
-        sum = 0f; count = 0
+    )
+
+    @Synchronized
+    fun put(frame: Frame) {
+        val now = frame.t
         val old = frames.firstOrNull()?.let { now - it.t > KEEP_MS + 3_600_000L } == true
         frames = (if (old) frames.filter { now - it.t <= KEEP_MS } else frames) + frame
         if (old) rewrite() else runCatching { file?.appendText(encode(frame) + "\n") }
@@ -105,7 +114,7 @@ object Timeline {
 
     fun encode(f: Frame): String = buildList {
         add("${f.t}"); add(num(f.cpu)); add(num(f.mem)); add(num(f.gpu)); add(num(f.temp))
-        add(f.batt?.toString() ?: ""); add("${f.netBps}"); add(f.diskBps?.toString() ?: "")
+        add(f.batt?.toString() ?: ""); add(f.netBps?.toString() ?: ""); add(f.diskBps?.toString() ?: "")
         f.top.forEach { add(it.name.replace('\t', ' ').replace('\n', ' ')); add(num(it.cpu)); add("${it.rssKb}") }
     }.joinToString("\t")
 
@@ -116,16 +125,22 @@ object Timeline {
         return Frame(
             t = f[0].toLongOrNull() ?: return null, cpu = f[1].toFloatOrNull(), mem = f[2].toFloatOrNull() ?: return null,
             gpu = f[3].toFloatOrNull(), temp = f[4].toFloatOrNull(), batt = f[5].toIntOrNull(),
-            netBps = f[6].toLongOrNull() ?: return null, diskBps = f[7].toLongOrNull(),
+            netBps = f[6].toLongOrNull(), diskBps = f[7].toLongOrNull(),
             top = f.drop(8).chunked(3).map { (n, c, r) -> Top(n, c.toFloatOrNull() ?: 0f, r.toLongOrNull() ?: return null) },
         )
     }
 
-    class Series(val times: LongArray, val values: List<Float>)
+    /** [android]: points taken from what Android recorded, not from Monitor. */
+    class Series(val times: LongArray, val values: List<Float>, private val android: BooleanArray = BooleanArray(times.size)) {
+        fun fromAndroid(i: Int) = android[i]
+
+        /** Whether nothing is known between point [i] and the previous one. Android's points are far apart by nature. */
+        fun gap(i: Int, gapMs: Long) = times[i] - times[i - 1] > (if (android[i] || android[i - 1]) maxOf(gapMs, 3 * 3_600_000L) else gapMs)
+    }
 
     /** The chart begins at the first record of the range: before it there is nothing to see. */
-    fun start(shown: List<Frame>, end: Long, span: Long): Long =
-        (shown.firstOrNull()?.t ?: 0L).coerceAtMost(end - 180_000L).coerceAtLeast(end - span)
+    fun start(first: Long?, end: Long, span: Long): Long =
+        (first ?: 0L).coerceAtMost(end - 180_000L).coerceAtLeast(end - span)
 
     /** Length of each point of the curve, in fixed steps so it does not change with every record. */
     fun slot(span: Long): Long = longArrayOf(15, 30, 60, 120, 180, 300, 600).map { it * 1000 }.firstOrNull { span / it <= 130 } ?: 720_000L
@@ -134,16 +149,25 @@ object Timeline {
      * Average of each slot of [slotMs]. The slots are the same whatever the range shows, so a new
      * record adds a point and does not reshape the curve already drawn.
      */
-    fun averages(frames: List<Frame>, slotMs: Long, value: (Frame) -> Float?): Series {
-        val slots = frames.filter { value(it)?.isFinite() == true }.groupBy { it.t / slotMs }.toSortedMap().values
+    fun averages(frames: List<Frame>, slotMs: Long, android: List<AndroidHistory.Point> = emptyList(), apartMs: Long = 0L, value: (Frame) -> Float?): Series {
+        val own = frames.mapNotNull { f -> value(f)?.takeIf { it.isFinite() }?.let { AndroidHistory.Point(f.t, it) } }
+        val slots = own.groupBy { it.t / slotMs }.mapValues { it.value to false }.toMap(java.util.TreeMap())
+        // Android's data only where Monitor has none nearby
+        val times = LongArray(own.size) { own[it].t }
+        android.filter { p ->
+            val k = java.util.Arrays.binarySearch(times, p.t).let { if (it < 0) -it - 1 else it }
+            (k == times.size || times[k] - p.t > apartMs) && (k == 0 || p.t - times[k - 1] > apartMs)
+        }.groupBy { it.t / slotMs }.forEach { (k, l) -> if (k !in slots) slots[k] = l to true }
+        val l = slots.values.toList()
         return Series(
-            LongArray(slots.size).also { a -> slots.forEachIndexed { i, l -> a[i] = l.sumOf { it.t } / l.size } },
-            slots.map { l -> l.mapNotNull(value).average().toFloat() },
+            LongArray(l.size) { i -> l[i].first.sumOf { it.t } / l[i].first.size },
+            l.map { (p, _) -> p.map { it.value }.average().toFloat() },
+            BooleanArray(l.size) { l[it].second },
         )
     }
 
-    /** Whether two neighbouring points are more than [gapMs] apart: Monitor was closed in between. */
-    fun hasGap(s: Series, gapMs: Long): Boolean = (1 until s.times.size).any { s.times[it] - s.times[it - 1] > gapMs }
+    /** Whether some stretch has no records: see [Series.gap]. */
+    fun hasGap(s: Series, gapMs: Long): Boolean = (1 until s.times.size).any { s.gap(it, gapMs) }
 
     fun nearest(frames: List<Frame>, t: Long): Frame? = frames.minByOrNull { kotlin.math.abs(it.t - t) }
 }
