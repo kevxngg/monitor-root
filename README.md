@@ -1,14 +1,122 @@
+<div align="center">
+
+<img src="docs/img/logo.svg" width="112" alt="Monitor Root">
+
 # Monitor Root
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**The task manager for Android.**
 
-Source code is available under the [MIT license](LICENSE). Copyright (c) 2026 kevxngg.
+<p align="center">
+  <a href="#monitor-root"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/en-on-dark.svg"><img src="docs/img/lang/en-on.svg" alt="English" height="32"></picture></a>
+  <a href="readme/README.es.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/es-dark.svg"><img src="docs/img/lang/es.svg" alt="Español" height="32"></picture></a>
+  <a href="readme/README.pt.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/pt-dark.svg"><img src="docs/img/lang/pt.svg" alt="Português" height="32"></picture></a>
+  <a href="readme/README.fr.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/fr-dark.svg"><img src="docs/img/lang/fr.svg" alt="Français" height="32"></picture></a>
+  <a href="readme/README.de.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/de-dark.svg"><img src="docs/img/lang/de.svg" alt="Deutsch" height="32"></picture></a>
+  <a href="readme/README.it.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/it-dark.svg"><img src="docs/img/lang/it.svg" alt="Italiano" height="32"></picture></a>
+  <br>
+  <a href="readme/README.pl.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/pl-dark.svg"><img src="docs/img/lang/pl.svg" alt="Polski" height="32"></picture></a>
+  <a href="readme/README.tr.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/tr-dark.svg"><img src="docs/img/lang/tr.svg" alt="Türkçe" height="32"></picture></a>
+  <a href="readme/README.vi.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/vi-dark.svg"><img src="docs/img/lang/vi.svg" alt="Tiếng Việt" height="32"></picture></a>
+  <a href="readme/README.id.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/id-dark.svg"><img src="docs/img/lang/id.svg" alt="Bahasa Indonesia" height="32"></picture></a>
+  <a href="readme/README.ru.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/ru-dark.svg"><img src="docs/img/lang/ru.svg" alt="Русский" height="32"></picture></a>
+  <a href="readme/README.uk.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/uk-dark.svg"><img src="docs/img/lang/uk.svg" alt="Українська" height="32"></picture></a>
+  <br>
+  <a href="readme/README.ar.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/ar-dark.svg"><img src="docs/img/lang/ar.svg" alt="العربية" height="32"></picture></a>
+  <a href="readme/README.hi.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/hi-dark.svg"><img src="docs/img/lang/hi.svg" alt="हिन्दी" height="32"></picture></a>
+  <a href="readme/README.zh.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/zh-dark.svg"><img src="docs/img/lang/zh.svg" alt="中文" height="32"></picture></a>
+  <a href="readme/README.ja.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/ja-dark.svg"><img src="docs/img/lang/ja.svg" alt="日本語" height="32"></picture></a>
+  <a href="readme/README.ko.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/lang/ko-dark.svg"><img src="docs/img/lang/ko.svg" alt="한국어" height="32"></picture></a>
+</p>
 
-**The task manager for Android, with root or Shizuku.** Monitor Root shows what your phone is using in real time (processes, CPU, GPU, memory, disk, network, battery and temperatures), with the look of the Windows 11 Task Manager or the macOS Activity Monitor.
+[![Latest version](https://img.shields.io/github/v/release/kevxngg/monitor-root?display_name=release&label=Latest%20version&color=4C9DFF)](https://github.com/kevxngg/monitor-root/releases/latest)
+[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-2A2F37)](#install)
+[![AGPL v3](https://img.shields.io/badge/AGPL-v3-2A2F37)](LICENSE)
 
-**[Download the latest version (APK)](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/) · [All releases](https://github.com/kevxngg/monitor-root/releases)
+**[Download APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/?lang=en) · [Guide](https://kevxngg.github.io/monitor-root/guide/) · [Every version on GitHub](https://github.com/kevxngg/monitor-root/releases) · [Open an issue](https://github.com/kevxngg/monitor-root/issues/new)
 
-## What's new in 4.7.1
+<img src="docs/img/l10n/en/processes.jpg" width="31%" alt="Processes"> <img src="docs/img/l10n/en/memory.jpg" width="31%" alt="Performance"> <img src="docs/img/l10n/en/history.jpg" width="31%" alt="System history">
+
+</div>
+
+See everything your phone is doing in real time: processes, CPU, GPU, memory, network per app, battery and temperatures. With root, with Shizuku or with neither, and with the look of Windows 11, macOS or Argus.
+
+## Features
+
+| | |
+|---|---|
+| **Processes** | Apps, background and Android processes with their CPU, memory and disk use. End tasks or turn on efficiency mode. |
+| **Performance** | 60-second graphs for CPU (overall or per core), memory, disk, Wi‑Fi, mobile data, GPU and temperature. |
+| **System history** | What the phone was doing at any moment of the last 24 hours, even with Monitor closed: it joins its own readings with what Android records, with no notification and nothing left running in the background. Slide your finger along the chart to see each moment. |
+| **Network** | Live speed of each app, the data it used today and its open connections. |
+| **Rules per app** | Its own priority and processor cores for each app, applied every time it opens. Needs root. |
+| **Floating monitor** | CPU, GPU, RAM, temperature and FPS on top of any app, in five designs. Double-tap it to open Monitor. |
+| **Game mode** | Your profile and the floating monitor start with your games, and every session is saved with its FPS, temperature and battery. |
+| **Battery and power** | Battery history for the whole last 24 hours, time remaining, and power modes like Windows 11. |
+| **App history** | Usage time, CPU time and data per app over the last 24 hours, 7 or 30 days. |
+| **Startup apps** | See which apps start on their own when the phone turns on, and turn them off. |
+| **Details** | Every process by PID: priority, core affinity, suspend, or end the whole tree. |
+| **Services** | Android and app services, with start, stop and restart. |
+| **Users** | Usage per user and work profile. |
+| **Alerts** | High temperature, apps eating CPU in the background, and a charge limit. |
+| **Three designs, twelve themes** | Windows 11, macOS or Argus, in light, dark, pure black or a color theme, with the accent color you choose. |
+
+## Access
+
+| | Root | Shizuku | Basic |
+|---|:---:|:---:|:---:|
+| Memory, network and battery of the phone | ✓ | ✓ | ✓ |
+| All processes, with their processor and memory use | ✓ | ✓ |  |
+| Closing apps | ✓ | ✓ |  |
+| Processor and graphics settings, priorities, rules and open files | ✓ |  |  |
+
+## Install
+
+Works with root (Magisk, KernelSU, APatch or temporary), with Shizuku, or with neither, in basic mode.
+
+1. **Download the APK.** From the button above or the Releases page on GitHub.
+2. **Allow unknown apps.** Android asks once, for your browser or file manager.
+3. **Connect Monitor.** Choose "Connect with root" and accept your root manager, or "Connect with Shizuku" with Shizuku running.
+4. **Done.** Future versions arrive inside the app.
+
+## Guide
+
+[How to use Monitor Root, section by section.](https://kevxngg.github.io/monitor-root/guide/)
+
+## FAQ
+
+**Does it work without root?**<br>
+Yes, with Shizuku. Monitor reads processes, CPU, memory, network, storage, battery, temperatures and FPS, and can close apps. Anything that changes the system, and a few readings Android blocks, still need root; the app marks them "Root only". With neither, basic mode shows memory, network and battery.
+
+**Does it work with temporary root?**<br>
+Yes. It works the same while temporary root is active. That root is lost on restart, so turn it on again after each restart.
+
+**Is it free?**<br>
+Yes. Free, no ads, and the code is on GitHub.
+
+**Can it damage my phone?**<br>
+Looking is safe. Ending system processes or services can restart the phone, so the app asks first.
+
+**Does it send my data anywhere?**<br>
+No. Everything stays on your phone. The only connection is to GitHub, to check for a new version.
+
+**How do I report a problem?**<br>
+Open an issue on GitHub. In the app, Settings → About copies your device information for the report. [Open an issue](https://github.com/kevxngg/monitor-root/issues/new)
+
+## What's new in 5.0
+
+- **Argus style:** a third design for the whole app, with overview cards, groups with totals, a details panel and charts that move smoothly.
+- **Accent color:** choose the color of the whole app from ten presets, your wallpaper (Android 12 or later) or any hue.
+- **Twelve color themes** and **six new languages:** Hindi, Indonesian, Turkish, Vietnamese, Polish and Ukrainian.
+- **New logo.**
+- **Four ways to see processes**, and a **Network** column with the speed of each app.
+- **System history** of the last 24 hours, also with Monitor closed, **rules per app** and **open files**. The last two need root.
+- **Basic mode:** Monitor also opens without root or Shizuku.
+- **Temperatures fixed:** one reader for the whole app; battery voltage and current no longer appear as temperatures, and faulty sensors are left out.
+
+<details>
+<summary><b>Earlier versions</b></summary>
+
+### 4.7.1
 
 | | |
 |---|---|
@@ -51,61 +159,18 @@ Source code is available under the [MIT license](LICENSE). Copyright (c) 2026 ke
 | **Improved** | **Less battery use:** the floating monitor skips FPS when it doesn't show them, and processes are read only in the tabs that list them. |
 | **Improved** | Power and current show plain numbers while charging and keep the minus sign while discharging. |
 
-## Screenshots
+</details>
 
-All screenshots were taken on a real phone with root.
-
-### Windows 11 style (Task Manager)
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/img/screens/processes.jpg" width="200" alt="Processes"><br><sub>Processes</sub></td>
-    <td align="center"><img src="docs/img/screens/cpu.jpg" width="200" alt="Performance: CPU"><br><sub>Performance: CPU</sub></td>
-    <td align="center"><img src="docs/img/screens/memory.jpg" width="200" alt="Performance: Memory"><br><sub>Performance: Memory</sub></td>
-    <td align="center"><img src="docs/img/screens/disk.jpg" width="200" alt="Performance: Disk"><br><sub>Performance: Disk</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/img/screens/gpu.jpg" width="200" alt="Performance: GPU"><br><sub>Performance: GPU</sub></td>
-    <td align="center"><img src="docs/img/screens/battery.jpg" width="200" alt="Performance: Battery"><br><sub>Performance: Battery</sub></td>
-    <td align="center"><img src="docs/img/screens/app-history.jpg" width="200" alt="App history"><br><sub>App history</sub></td>
-    <td align="center"><img src="docs/img/screens/startup-apps.jpg" width="200" alt="Startup apps"><br><sub>Startup apps</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/img/screens/users.jpg" width="200" alt="Users"><br><sub>Users</sub></td>
-    <td align="center"><img src="docs/img/screens/details.jpg" width="200" alt="Details"><br><sub>Details</sub></td>
-    <td align="center"><img src="docs/img/screens/services.jpg" width="200" alt="Services"><br><sub>Services</sub></td>
-    <td align="center"><img src="docs/img/screens/settings.jpg" width="200" alt="Settings"><br><sub>Settings</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/img/screens/network.jpg" width="200" alt="Network"><br><sub>Network</sub></td>
-  </tr>
-</table>
-
-### Game mode
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/img/screens/games.jpg" width="200" alt="Game mode and performance profiles"><br><sub>Game mode and performance profiles</sub></td>
-    <td align="center"><img src="docs/img/screens/games-options.jpg" width="200" alt="Options during the game"><br><sub>Options during the game</sub></td>
-  </tr>
-</table>
-
-### macOS style (Activity Monitor)
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/img/screens/macos-processes.jpg" width="200" alt="macOS style: Processes"><br><sub>macOS style: Processes</sub></td>
-    <td align="center"><img src="docs/img/screens/macos-performance.jpg" width="200" alt="macOS style: Performance"><br><sub>macOS style: Performance</sub></td>
-  </tr>
-</table>
-
-## Features
+<details>
+<summary><b>Every feature in detail</b></summary>
 
 ### Processes
-- Apps, background processes and Android processes, split into groups.
-- CPU, memory and disk usage for each one, highlighted by how much they use.
+- By app (split into apps, background and Android), as a tree, as a plain list or as a map of what each one takes up.
+- CPU, memory, disk and network usage for each one, highlighted by how much they use.
 - Apps with several processes can be expanded to see each one.
 - **End task** and **efficiency mode**, which lowers an app's priority and limits it in the background.
+- **Rules per app** (root): its own priority and the cores it can use, applied each time the app opens while Monitor is open.
+- **Open files** (root): the files, devices and connections a process has open.
 
 ### Performance
 - 60-second graphs for CPU, memory, disk, Wi‑Fi, mobile data, GPU and temperature.
@@ -126,6 +191,7 @@ All screenshots were taken on a real phone with root.
 - Light on the battery: speeds come from the kernel's live counters, without making Android write its statistics to storage.
 
 ### More sections
+- **System history:** CPU, memory, GPU, network, disk, battery and temperature over the last 24 hours. Slide your finger along the chart to see each moment and which apps were busy. With Monitor closed it takes a short reading every few minutes and uses what Android records.
 - **App history:** usage time, CPU time, and Wi‑Fi and mobile data per app.
 - **Startup apps:** apps that start with the phone, one switch each; keeps them off if they turn themselves back on, and can hibernate them.
 - **Users:** usage per user or work profile.
@@ -152,28 +218,17 @@ All screenshots were taken on a real phone with root.
 - High battery temperature, an app using a lot of CPU in the background (with a button to end it), and a charge limit to protect the battery.
 
 ### Settings
-- 11 languages: English, Spanish, French, Portuguese, German, Italian, Russian, Arabic, Chinese, Japanese and Korean.
-- Two interface styles: **Windows 11** (Task Manager) or **macOS** (Activity Monitor).
-- Light, dark, system or **pure black** theme for AMOLED screens.
-- Connection: **root** or **Shizuku**, changeable at any time.
+- 17 languages: English, Spanish, French, Portuguese, German, Italian, Russian, Arabic, Chinese, Japanese, Korean, Hindi, Indonesian, Turkish, Vietnamese, Polish and Ukrainian.
+- Three interface styles: **Windows 11** (Task Manager), **macOS** (Activity Monitor) or **Argus**.
+- **Accent color:** the one of each style, ten presets, your wallpaper's or any hue. It is always adjusted so text can be read.
+- Light, dark, system or **pure black** theme for AMOLED screens, and twelve color themes: Midnight, Nord, Dracula, Forest, Coffee, Gruvbox, Solarized dark and light, High contrast, Paper, Lavender and Mint.
+- Connection: **root**, **Shizuku** or **basic**, changeable at any time.
 - Start page and data refresh speed.
 - Automatic updates: in-app prompt and a notification with an **Update now** button. Checks use GitHub; Android may delay background checks, so notifications are not instantaneous.
 - Failed checks show the type of error and indicate when active private DNS may be related. The app does not change the phone’s DNS.
 - Updates are optional. Only a release explicitly marked as required (with the `MIN_BUILD` file in this repository) asks older versions to update before continuing.
 
-
-## Requirements
-
-- Android 8.0 or later.
-- **Root** (Magisk, KernelSU, APatch or temporary root) for every feature, **or [Shizuku](https://shizuku.rikka.app/)** to use it without root.
-- Qualcomm Snapdragon, MediaTek or Exynos processors.
-
-## Installation
-
-1. Download the APK from the link above.
-2. Open it and, if Android asks, allow your browser or file manager to install unknown apps.
-3. Open Monitor and choose **Connect with root** (accept your root manager's prompt) or **Connect with Shizuku** (start Shizuku first and accept its permission).
-4. Future versions arrive with an in-app prompt and install with one tap.
+</details>
 
 ## Permissions and privacy
 
@@ -182,24 +237,6 @@ All screenshots were taken on a real phone with root.
 - **Network statistics:** the Network tab reads them on your phone with root or Shizuku; nothing is sent anywhere.
 - **Usage statistics:** for app history. The data stays on your phone.
 - The app has no ads and doesn't send your data to any server.
-
-## FAQ
-
-**Does it work without root?**
-Yes, with [Shizuku](https://shizuku.rikka.app/). Monitor reads processes, CPU, memory, network, storage, battery, temperatures and FPS, and can close apps. Anything that changes the system (power mode, CPU and GPU settings, process priority) and a few readings Android blocks (GPU usage and disk activity) still need root, and the app marks them **Root only**.
-
-**Does it work with temporary root?**
-Yes. The app works the same while temporary root is active. Because that kind of root is lost when the phone restarts, you need to enable it again after every restart. Until it's active, the app can't read system data or install updates on its own.
-
-**Can it damage my phone?**
-Viewing information is safe. Ending system processes or services can restart the phone, so the app asks for confirmation first.
-
-**Why does the GPU temperature say "(SoC)"?**
-Some processors don't have their own GPU sensor. In that case the app shows the processor temperature, which is on the same chip.
-
-## Report a problem
-
-Open a report in [Issues](https://github.com/kevxngg/monitor-root/issues/new). In the app, under **Settings → About**, you can copy your device information to include it in the report.
 
 ## Build from source
 
@@ -225,4 +262,8 @@ Made by **[kevxngg](https://github.com/kevxngg)**.
 - [Telegram](https://t.me/kevxngg)
 - Discord: `kevxngg`
 
-Monitor Root is not affiliated with Microsoft or Apple. Windows is a trademark of Microsoft Corporation; macOS is a trademark of Apple Inc.
+---
+
+GNU AGPL v3 license. The Argus style comes from [Argus](https://github.com/Ray-lea/Argus), by Ray-lea and its contributors, under the same license.
+
+Monitor Root is a project by kevxngg. Not affiliated with Microsoft or Apple.

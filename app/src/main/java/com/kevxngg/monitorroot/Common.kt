@@ -45,6 +45,14 @@ data class Win(
     val radiusScale: Float = 1f,
     /** true when the macOS style is active (tabs on top, totals bar at the bottom). */
     val mac: Boolean = false,
+    /** true when the Argus style is active (overview cards, details pane, smooth charts). */
+    val argus: Boolean = false,
+    /** Text of idle values and secondary names, quieter than [sub]. */
+    val faint: Color = sub,
+    /** Background of buttons and fields. */
+    val control: Color = card,
+    val danger: Color = Color(0xFFC42B1C),
+    val onDanger: Color = Color.White,
 ) {
     /** Cell color by usage (0..1): light blue → blue → orange. */
     fun heat(f: Float): Color {
@@ -103,7 +111,7 @@ enum class Res(val title: String, val light: Color, val dark: Color) {
     GPU("GPU 0", Color(0xFF7B3FB8), Color(0xFFB58CF0)),
     TEMP("Batería", Color(0xFFC0392B), Color(0xFFF07060));
 
-    fun color(w: Win) = if (w.dark) dark else light
+    fun color(w: Win) = if (w.argus) ArgusTheme.res(this, w.dark) else if (w.dark) dark else light
 }
 
 // ===================== SETTINGS =====================
@@ -112,7 +120,12 @@ object Prefs {
     private var sp: SharedPreferences? = null
 
     var theme by mutableIntStateOf(0)        // 0 system, 1 light, 2 dark, 3 pure black
-    var uiStyle by mutableIntStateOf(0)      // 0 Windows 11, 1 macOS
+    var uiStyle by mutableIntStateOf(0)      // 0 Windows 11, 1 macOS, 2 Argus
+    var accent by mutableIntStateOf(0)       // Accents: 0 the style's own, 1 wallpaper, 2 custom, 3… presets
+    var accentHue by mutableIntStateOf(212)  // hue of the custom accent, in degrees
+    var smoothCharts by mutableStateOf(true)  // Argus style: the curves slide between readings
+    var procView by mutableIntStateOf(0)      // Processes: 0 apps, 1 tree, 2 list, 3 distribution
+    var timeline by mutableStateOf(true)      // system history: a record every 10 s while Monitor is open
     var startPage by mutableIntStateOf(0)
     var speed by mutableIntStateOf(1)        // 0 high, 1 normal, 2 low, 3 paused
     var groupByType by mutableStateOf(true)
@@ -126,7 +139,7 @@ object Prefs {
     var overlaySize by mutableIntStateOf(1)     // 0 small, 1 normal, 2 large
     var overlayOpacity by mutableIntStateOf(1)  // 0 low, 1 medium, 2 high
     // New floating panel: style (0 full, 1 compact, 2 gamer, 3 retro), scale and minimized
-    // Chosen connection: -1 none chosen, 0 root, 1 Shizuku
+    // Chosen connection: -1 none chosen, 0 root, 1 Shizuku, 2 basic (neither)
     var accessMode by mutableIntStateOf(-1)
     var panelStyle by mutableIntStateOf(0)
     var panelScale by mutableFloatStateOf(1f)   // 0.7..1.4, scaled from the corner
@@ -173,6 +186,11 @@ object Prefs {
         sp = p
         theme = p.getInt("theme", 0)
         uiStyle = p.getInt("uiStyle", 0)
+        smoothCharts = p.getBoolean("smoothCharts", true)
+        accent = p.getInt("accent", 0)
+        accentHue = p.getInt("accentHue", 212).coerceIn(0, 359)
+        procView = p.getInt("procView", 0)
+        timeline = p.getBoolean("timeline", true)
         startPage = p.getInt("startPage", 0)
         speed = p.getInt("speed", 1)
         groupByType = p.getBoolean("group", true)
@@ -220,6 +238,11 @@ object Prefs {
         sp?.edit()
             ?.putInt("theme", theme)
             ?.putInt("uiStyle", uiStyle)
+            ?.putBoolean("smoothCharts", smoothCharts)
+            ?.putInt("accent", accent)
+            ?.putInt("accentHue", accentHue)
+            ?.putInt("procView", procView)
+            ?.putBoolean("timeline", timeline)
             ?.putInt("startPage", startPage)
             ?.putInt("speed", speed)
             ?.putBoolean("group", groupByType)
@@ -390,11 +413,15 @@ fun searchOnline(ctx: Context, q: String) {
 // ===================== CHART HISTORY =====================
 
 class History(private val m: Map<String, List<Float>> = emptyMap()) {
+    /** A few more samples than the chart is wide: a sliding curve must reach past both edges. */
     operator fun get(k: String): List<Float> = m[k] ?: emptyList()
 
     fun add(s: Snapshot): History {
         val v = HashMap<String, Float>()
         v["cpu"] = s.cpuTotal
+        v["cpuk"] = s.cpuKernel
+        v["net"] = ((s.wifi.net.rxBps + s.wifi.net.txBps) + (s.mobile?.let { it.rxBps + it.txBps } ?: 0L)).toFloat()
+        v["dio"] = ((s.disk?.readBps ?: 0L) + (s.disk?.writeBps ?: 0L)).toFloat()
         v["mem"] = s.mem.usedPct
         v["gpu"] = (s.gpu.load ?: 0).toFloat()
         v["wrx"] = s.wifi.net.rxBps * 8f
@@ -408,7 +435,7 @@ class History(private val m: Map<String, List<Float>> = emptyMap()) {
         v["batt"] = (s.batt.level ?: 0).toFloat()
         s.cores.forEach { v["core${it.index}"] = it.usage }
         val n = HashMap(m)
-        v.forEach { (k, value) -> n[k] = ((m[k] ?: emptyList()) + value).takeLast(HISTORY) }
+        v.forEach { (k, value) -> n[k] = ((m[k] ?: emptyList()) + value).takeLast(HISTORY + ChartClock.SPARE) }
         return History(n)
     }
 

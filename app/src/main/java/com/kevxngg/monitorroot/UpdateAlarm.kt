@@ -10,7 +10,7 @@ import android.content.pm.PackageManager
 import android.os.SystemClock
 
 /**
- * Roughly 5-minute alarm that does not wake the phone: saves the battery history,
+ * Roughly 5-minute alarm that does not wake the phone: saves the battery and system history,
  * updates the widget, checks alerts and, at most once an hour,
  * looks for updates.
  */
@@ -61,6 +61,7 @@ class UpdateAlarm : BroadcastReceiver() {
                 // Each task on its own: one failing does not stop the others or crash the app
                 runCatching { Prefs.ensure(app) }
                 runCatching { BatteryLog.record(app) }
+                runCatching { ClosedRecorder.record(app) }
                 runCatching { StartupGuard.enforce(app, atBoot = false) }
                     .onFailure { Diag.log("startup", "guard: ${it.javaClass.simpleName}: ${it.message}") }
             } finally {

@@ -212,7 +212,7 @@ object GpuControl {
 /** GPU settings (governor and frequency) for any processor. */
 @Composable
 fun GpuTuningCard() {
-    if (RootShell.viaShizuku) {
+    if (RootShell.noRoot) {
         RootOnlyCard(tr("Ajustes de la GPU"))
         return
     }

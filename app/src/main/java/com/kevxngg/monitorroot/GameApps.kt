@@ -81,7 +81,7 @@ object GameApps {
     /** Closes the installed apps and keeps them closed until [release]. */
     @Synchronized
     fun hold(ctx: Context, game: String) {
-        if (held.isNotEmpty() || !RootShell.open() || RootShell.viaShizuku) return
+        if (held.isNotEmpty() || !RootShell.open() || RootShell.noRoot) return
         // Apps of an earlier game still blocked (could not be released): released first, so their
         // blocked state is never saved as the "original"
         if (prefs(ctx).contains(KEY)) release(ctx)

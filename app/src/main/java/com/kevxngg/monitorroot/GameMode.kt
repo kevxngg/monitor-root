@@ -448,7 +448,7 @@ class GameModeService : Service() {
             }
             // Background apps: closed when the option is turned on mid-game, closed again if something
             // started them, let go if the option is turned off
-            if (Prefs.gameKill && RootShell.open() && !RootShell.viaShizuku) {
+            if (Prefs.gameKill && RootShell.open() && !RootShell.noRoot) {
                 if (!appliedKill) {
                     GameApps.hold(applicationContext, pkg)
                     appliedKill = true
@@ -523,7 +523,7 @@ class GameModeService : Service() {
         applyProfile()
         applyHz()
         // Close the installed apps and keep them closed until the game ends
-        if (Prefs.gameKill && !RootShell.viaShizuku) {
+        if (Prefs.gameKill && !RootShell.noRoot) {
             GameApps.hold(applicationContext, pkg)
             appliedKill = true
         }
@@ -576,7 +576,7 @@ class GameModeService : Service() {
         appliedPower = power
         GameModeState.profile = 0
         // With Shizuku the CPU cannot be changed (the profile selector is disabled): nothing to apply
-        if (RootShell.viaShizuku) return
+        if (RootShell.noRoot) return
         // Diablo profile: everything at maximum. If not possible, Mejor rendimiento (Best performance) is used
         val diablo = power == 4 && DiabloMode.enable(applicationContext)
         if (power == 4 && !diablo) {

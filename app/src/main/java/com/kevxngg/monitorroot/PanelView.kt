@@ -13,17 +13,21 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Draws the Monitor logo (same as the app's): blue circle with the white icon.
+ * Draws the Monitor logo (same as the app's): dark circle with the chip.
  * [alpha] lets the minimized bubble look translucent.
  */
 fun drawAppLogo(c: Canvas, ctx: Context, cx: Float, cy: Float, r: Float, alpha: Int = 0xFF) {
     val p = Paint(Paint.ANTI_ALIAS_FLAG)
     p.style = Paint.Style.FILL
-    p.color = (alpha shl 24) or 0x117DBB
+    p.shader = android.graphics.LinearGradient(
+        cx, cy - r, cx, cy + r, ctx.getColor(R.color.ic_bg), ctx.getColor(R.color.ic_bg_end), android.graphics.Shader.TileMode.CLAMP,
+    )
+    p.alpha = alpha
     c.drawCircle(cx, cy, r, p)
-    // ic_fg is the adaptive icon's foreground: the symbol takes up ~55 % of the canvas
-    val icon = androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.ic_fg) ?: return
-    icon.setBounds((cx - r).toInt(), (cy - r).toInt(), (cx + r).toInt(), (cy + r).toInt())
+    // The adaptive icon's foreground has a margin that launchers cut: a third of its size
+    val icon = androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.ic_launcher_fg)?.mutate() ?: return
+    val m = r * 1.5f
+    icon.setBounds((cx - m).toInt(), (cy - m).toInt(), (cx + m).toInt(), (cy + m).toInt())
     icon.alpha = alpha
     icon.draw(c)
 }

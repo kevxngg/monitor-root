@@ -14,7 +14,8 @@ import java.io.File
  */
 object HelperMain {
     const val SOCKET = "monitord"
-    private const val PKG = "com.kevxngg.monitorroot"
+    /** The app this service was built with: a test build (.debug) serves only itself. */
+    private const val PKG = com.kevxngg.monitorroot.BuildConfig.APPLICATION_ID
 
     @JvmStatic
     fun main(args: Array<String>) {

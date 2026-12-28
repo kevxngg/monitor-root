@@ -60,6 +60,7 @@ object QuickStats {
     /** Zone folder -> its type (cpu-1-0-0, soc_max...), to pick the right sensor. */
     private val zoneType = HashMap<String, String>()
     private var lastSensor: String? = null
+    private val tempFilter = Thermal.Filter()
     private var prevTotal = 0L
     private var prevIdle = 0L
     private var prevFlips = -1L
@@ -223,7 +224,7 @@ object QuickStats {
         val sb = StringBuilder()
         val focus = RootShell.run("dumpsys window | grep -m 1 mCurrentFocus").firstOrNull()?.trim()
         sb.append("Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}), ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n")
-        sb.append("Foco: ${focus ?: "—"}\n")
+        sb.append("${tr("En primer plano")}: ${focus ?: "—"}\n")
         // TimeStats
         RootShell.run("dumpsys SurfaceFlinger --timestats -enable -clear")
         val t0 = SystemClock.elapsedRealtime()
@@ -232,17 +233,17 @@ object QuickStats {
         val ts = timeStatsFrames()
         val dt = (SystemClock.elapsedRealtime() - t0) / 1000f
         val f1 = RootShell.run("service call SurfaceFlinger 1013").joinToString(" ")
-        sb.append("TimeStats: ${ts?.let { "%.0f FPS".format(it / dt) } ?: "no disponible"}\n")
+        sb.append("TimeStats: ${ts?.let { "%.0f FPS".format(it / dt) } ?: tr("no disponible")}\n")
         val re = Regex("Parcel\\(([0-9a-fA-F]+)")
         val a = re.find(f0)?.groupValues?.get(1)?.toLongOrNull(16)
         val b = re.find(f1)?.groupValues?.get(1)?.toLongOrNull(16)
-        sb.append("SurfaceFlinger 1013: ${if (a != null && b != null) "%.0f FPS".format((b - a) / dt) else "no disponible"} [${f1.take(60)}]\n")
+        sb.append("SurfaceFlinger 1013: ${if (a != null && b != null) "%.0f FPS".format((b - a) / dt) else tr("no disponible")} [${f1.take(60)}]\n")
         layerCheckedAt = 0
         val layerName = currentLayer()
-        sb.append("Capa: ${layerName ?: "—"}\n")
-        sb.append("Capa (latency): ${layerFps()?.let { "$it FPS" } ?: "no disponible"}\n")
+        sb.append("${tr("Capa")}: ${layerName ?: "—"}\n")
+        sb.append("${tr("Capa")} (latency): ${layerFps()?.let { "$it FPS" } ?: tr("no disponible")}\n")
         val m = RootShell.run("cat /sys/class/drm/sde-crtc-*/measured_fps").joinToString(" | ")
-        sb.append("measured_fps: ${m.ifBlank { "no disponible" }}\n")
+        sb.append("measured_fps: ${m.ifBlank { tr("no disponible") }}\n")
         if (!tsReady) RootShell.run("dumpsys SurfaceFlinger --timestats -disable")
         return sb.toString()
     }
@@ -265,7 +266,7 @@ object QuickStats {
             append("cat /proc/net/dev; echo @@; ")
             append("echo @@; ")  // (formerly df: storage is now read with StatFs)
             append("grep -H . /sys/class/power_supply/battery/temp /sys/class/power_supply/battery/capacity 2>/dev/null; echo @@; ")
-            if (z.isNotEmpty()) append("grep -H . ${z.joinToString(" ") { "$it/temp" }} 2>/dev/null; ")
+            if (z.isNotEmpty()) append("grep -H . ${z.joinToString(" ") { "$it/mode $it/temp" }} 2>/dev/null; ")
             append("echo @@; ")
             if (fps) append("cat /sys/class/drm/sde-crtc-*/measured_fps; echo @@; service call SurfaceFlinger 1013; ")
         }
@@ -337,19 +338,22 @@ object QuickStats {
             battLevel = battLevel ?: api.level
         }
         // CPU temperature: hottest CPU sensor, skipping zones that are not temperatures and faulty readings
-        val readings = parts.getOrNull(8)?.lines().orEmpty().mapNotNull { l ->
+        val zoneFiles = parts.getOrNull(8)?.lines().orEmpty().mapNotNull { l ->
             val i = l.lastIndexOf(':')
-            if (i <= 0) return@mapNotNull null
-            val v = l.substring(i + 1).trim().toFloatOrNull() ?: return@mapNotNull null
-            (zoneType[l.substring(0, i).removeSuffix("/temp")] ?: "cpu") to Thermal.celsius(v)
+            if (i <= 0) null else l.substring(0, i) to l.substring(i + 1).trim()
+        }.toMap()
+        val readings = zoneFiles.keys.filter { it.endsWith("/temp") }.mapNotNull { k ->
+            val zone = k.removeSuffix("/temp")
+            val type = zoneType[zone] ?: return@mapNotNull null
+            tempFilter.clean(zone, type, zoneFiles[k]?.toFloatOrNull(), zoneFiles["$zone/mode"])?.let { type to it }
         }
-        val pick = Thermal.cpu(readings)
+        // Without /sys (Shizuku): Android's temperature service, chosen with the same rules
+        val pick = Thermal.cpu(readings) ?: Thermal.cpu(AndroidStats.thermalSensors().map { it.label to it.celsius })
         if (pick != null && pick.sensor != lastSensor) {
             lastSensor = pick.sensor
             Diag.log("temperature", "CPU temperature from ${pick.sensor}" + (pick.ignored?.let { ", faulty reading ignored: $it" } ?: ""))
         }
         val cpuTemp = pick?.celsius
-            ?: AndroidStats.cpuTemp()   // without /sys (Shizuku): system temperature service
         // Display FPS. First the SurfaceFlinger statistics (TimeStats),
         // which count the frames the display actually shows; if they are not
         // available, the other methods are used.
