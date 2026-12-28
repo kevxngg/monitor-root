@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_bg">#117DBB</color>
+    <color name="ic_bg">#2A2F37</color>
+    <color name="ic_bg_end">#14171C</color>
     <color name="widget_bg">#F2FFFFFF</color>
     <color name="widget_border">#1F000000</color>
     <color name="widget_text">#FF1B1B1B</color>

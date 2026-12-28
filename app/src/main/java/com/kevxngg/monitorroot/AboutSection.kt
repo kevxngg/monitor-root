@@ -1,5 +1,10 @@
 package com.kevxngg.monitorroot
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -10,7 +15,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.automirrored.outlined.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
@@ -65,6 +69,7 @@ private fun open(ctx: Context, url: String) {
 private fun rootManager(): String? {
     if (RootShell.mode == RootShell.Mode.HELPER) return tr("Servicio de la ROM (sin root)")
     if (RootShell.mode == RootShell.Mode.SHIZUKU) return tr("Shizuku (sin root)")
+    if (RootShell.basic) return tr("Básico (sin root)")
     val out = RootShell.run(
         "magisk -c 2>/dev/null || /data/adb/ksud -V 2>/dev/null || /data/adb/apd -V 2>/dev/null"
     ).firstOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: return null
@@ -80,10 +85,12 @@ private fun rootManager(): String? {
 @Composable
 fun AppLogo(size: Int) {
     Box(
-        Modifier.size(size.dp).clip(RoundedCornerShape((size / 4).dp)).background(Color(0xFF117DBB)),
+        Modifier.size(size.dp).clip(RoundedCornerShape((size / 4).dp))
+            .background(Brush.verticalGradient(listOf(colorResource(R.color.ic_bg), colorResource(R.color.ic_bg_end)))),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Filled.Insights, null, tint = Color.White, modifier = Modifier.size((size * 0.56f).dp))
+        // The drawing keeps the margin that launchers cut: a third of its size
+        Image(painterResource(R.drawable.ic_launcher_fg), null, modifier = Modifier.requiredSize((size * 1.5f).dp))
     }
 }
 
@@ -171,6 +178,11 @@ fun AboutPage(build: Int, onBack: () -> Unit) {
                 AboutRow(Icons.Outlined.Person, tr("Desarrollador"), DEV) { open(ctx, "https://github.com/$DEV") }
                 AboutDivider()
                 AboutRow(Icons.Outlined.Code, tr("Repositorio"), REPO.removePrefix("https://")) { open(ctx, REPO) }
+                AboutDivider()
+                AboutRow(Icons.Outlined.Gavel, tr("Licencia"), "GNU AGPL v3") { open(ctx, "$REPO/blob/main/LICENSE") }
+                AboutDivider()
+                // The Argus style is ported from its source code (same license)
+                AboutRow(Icons.Outlined.Dashboard, tr("Interfaz basada en"), "Argus · Ray-lea (AGPL v3)") { open(ctx, "https://github.com/Ray-lea/Argus") }
                 AboutDivider()
                 AboutRow(Icons.Outlined.History, tr("Registro de cambios"), tr("Ver todas las versiones")) { open(ctx, "$REPO/releases") }
                 AboutDivider()

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">CPU, RAM, 온도 및 배터리</string>
+</resources>

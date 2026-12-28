@@ -35,7 +35,7 @@ private fun netScale(a: List<Float>, b: List<Float>) = niceScale((a + b).maxOrNu
 
 /** [battDay]: battery level over the last 24 hours (the level barely moves in one minute). */
 private fun sideData(r: Res, s: Snapshot, h: History, battDay: List<Float>): SideData = when (r) {
-    Res.CPU -> SideData(h["cpu"], 100f, "%.0f%%".format(s.cpuTotal), avgGhz(s))
+    Res.CPU -> SideData(if (s.cpuAvailable) h["cpu"] else emptyList(), 100f, if (s.cpuAvailable) "%.0f%%".format(s.cpuTotal) else "—", avgGhz(s))
     Res.MEM -> SideData(h["mem"], 100f, "${formatGb(s.mem.usedKb)} / ${formatGb(s.mem.totalKb)}", "%.0f%%".format(s.mem.usedPct))
     Res.DISK -> s.disk?.takeIf { !it.ioAvailable }?.let { d ->
         val used = if (d.totalBytes > 0) (d.totalBytes - d.freeBytes) * 100f / d.totalBytes else 0f
@@ -65,6 +65,8 @@ fun PerformancePage(s: Snapshot, h: History, onRun: () -> Unit) {
     val clipboard = LocalClipboardManager.current
     var res by remember { mutableStateOf(Res.CPU) }
     var logical by remember { mutableStateOf(false) }
+    // Opened from an overview card
+    LaunchedEffect(PerfTarget.res) { PerfTarget.res?.let { res = it; PerfTarget.res = null } }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // The battery thumbnail shows the last 24 hours, like its big chart (refreshed every minute)
     val battDay by produceState(initialValue = emptyList<Float>(), s.uptimeSec / 60) {
@@ -105,17 +107,18 @@ fun PerformancePage(s: Snapshot, h: History, onRun: () -> Unit) {
                 }
             }
             if (wide) {
-                Row(Modifier.fillMaxSize()) {
+                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(if (win.argus) 8.dp else 0.dp)) {
                     Column(
-                        Modifier.width(230.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(6.dp),
+                        Modifier.width(if (win.argus) ArgusTheme.DEVICE_RAIL.dp else 230.dp).fillMaxHeight()
+                            .then(if (win.argus) Modifier.argusCard() else Modifier).verticalScroll(rememberScrollState()).padding(6.dp),
                         verticalArrangement = Arrangement.spacedBy(STRIP_GAP),
                     ) {
                         Res.entries.forEach { r -> SideItem(r, r == res, sideData(r, s, h, battDay), Modifier.fillMaxWidth()) { res = r } }
                     }
-                    Box(Modifier.weight(1f).fillMaxHeight()) { detail() }
+                    Box(Modifier.weight(1f).fillMaxHeight().then(if (win.argus) Modifier.argusCard() else Modifier)) { detail() }
                 }
             } else {
-                Column(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize().then(if (win.argus) Modifier.argusCard() else Modifier)) {
                     val strip = rememberScrollState()
                     val density = LocalDensity.current
                     LaunchedEffect(res) {
@@ -163,13 +166,16 @@ private fun SideItem(r: Res, selected: Boolean, d: SideData, modifier: Modifier,
                 .background(if (selected) win.accent else Color.Transparent),
         )
         Spacer(Modifier.width(7.dp))
-        TaskGraph(d.values, d.max, color, Modifier.size(64.dp, 44.dp), second = d.second, grid = false)
-        Spacer(Modifier.width(10.dp))
+        val chart: @Composable () -> Unit = { TaskGraph(d.values, d.max, color, Modifier.size(64.dp, 44.dp), second = d.second, grid = false, live = r != Res.TEMP) }
+        // Argus: the text first, its small chart on the right
+        if (!win.argus) chart()
+        Spacer(Modifier.width(if (win.argus) 4.dp else 10.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Text(tr(r.title), fontSize = 14.sp, color = win.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(d.line1.ifEmpty { " " }, fontSize = 11.sp, color = win.sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(d.line2.ifEmpty { " " }, fontSize = 11.sp, color = win.sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        if (win.argus) { Spacer(Modifier.width(6.dp)); chart() }
     }
 }
 
@@ -179,7 +185,7 @@ private fun SideItem(r: Res, selected: Boolean, d: SideData, modifier: Modifier,
 private fun DetailHeader(title: String, subtitle: String) {
     val win = LocalWin.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-        Text(title, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = win.text)
+        Text(title, fontSize = 26.sp, fontWeight = if (win.argus) FontWeight.Normal else FontWeight.SemiBold, color = win.text)
         Text(
             subtitle, fontSize = 13.sp, color = win.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.End, modifier = Modifier.weight(1f).padding(start = 12.dp, bottom = 4.dp),
@@ -253,10 +259,15 @@ private fun BigStats(items: List<Pair<String, String>>) {
                         }
                         var size by remember(label) { mutableFloatStateOf(wanted) }
                         if (wanted < size) size = wanted
-                        Text(
-                            value, fontSize = size.sp, color = win.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            style = androidx.compose.material3.LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
-                        )
+                        // Argus: a lighter figure with its unit smaller
+                        val (figure, unit) = if (win.argus) splitUnit(value) else value to ""
+                        Row {
+                            Text(
+                                figure, fontSize = (if (win.argus) size + 3 else size).sp, fontWeight = if (win.argus) FontWeight.Light else null, color = win.text,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, style = TabularStyle, modifier = Modifier.alignByBaseline(),
+                            )
+                            if (unit.isNotEmpty()) Text(" $unit", fontSize = 12.sp, color = win.sub, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
+                        }
                     }
                 }
                 repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
@@ -318,11 +329,12 @@ private fun CpuDetail(s: Snapshot, h: History, logical: Boolean) {
             }
         }
     } else {
-        BigGraph(tr("% de uso"), "100%", h["cpu"], 100f, color)
+        BigGraph(tr("% de uso"), "100%", if (s.cpuAvailable) h["cpu"] else emptyList(), 100f, color, second = if (s.cpuAvailable) h["cpuk"] else null)
+        if (s.cpuAvailable) Legend(color, tr("Uso"), tr("Tiempo del kernel"))
     }
     StatsBlock(
         listOf(
-            tr("Uso") to "%.0f%%".format(s.cpuTotal),
+            tr("Uso") to (if (s.cpuAvailable) "%.0f%%".format(s.cpuTotal) else "—"),
             tr("Velocidad") to avgGhz(s),
             tr("Procesos") to s.processes.size.toString(),
             tr("Subprocesos") to s.threads.toString(),
@@ -338,6 +350,7 @@ private fun CpuDetail(s: Snapshot, h: History, logical: Boolean) {
             tr("Arquitectura") to (Build.SUPPORTED_ABIS.firstOrNull() ?: "—"),
         ) + listOfNotNull(
             s.mainTempC?.let { tr("Temperatura") to "%.0f °C".format(it) },
+            s.thermalStatus?.let { tr("Estado térmico") to AndroidStats.thermalStatusText(it) },
             s.loadAvg?.let { tr("Carga media") to it },
             hw?.coreTypes?.let { tr("Tipos de núcleo") to it },
         ) + hw?.caches.orEmpty().map { (level, size) -> tr("Caché %s", level) to size },
@@ -566,7 +579,7 @@ private fun GpuDetail(s: Snapshot, h: History) {
     if (g.load != null) {
         BigGraph("3D", "100%", h["gpu"], 100f, color)
     } else {
-        if (RootShell.viaShizuku) RootOnlyCard(tr("Uso de la GPU"))
+        if (RootShell.noRoot) RootOnlyCard(tr("Uso de la GPU"))
         else Text(tr("No se pudo leer el uso de la GPU en este chip."), fontSize = 13.sp, color = win.sub)
     }
     StatsBlock(
@@ -630,9 +643,12 @@ private fun TempDetail(s: Snapshot, h: History) {
     )
     // Phone temperatures
     Text(tr("Temperaturas"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = win.text)
-    BigGraph(tr("Temperatura del procesador"), "100 °C", h["temp"], 100f, color, height = 140)
+    if (s.mainTempC != null) BigGraph(tr("Temperatura del procesador"), "100 °C", h["temp"], 100f, if (win.argus) ArgusTheme.temp(win.dark) else color, height = 140)
     KeyValues(
         listOfNotNull(
+            s.thermalStatus?.let { tr("Estado térmico") to AndroidStats.thermalStatusText(it) },
+            // 100 % is where Android starts slowing the phone down a lot
+            s.thermalHeadroom?.let { tr("Cerca del límite térmico") to "%.0f %%".format(it * 100) },
             s.thermals.firstOrNull()?.let { tr("Máxima") to "%.1f °C (%s)".format(it.celsius, it.name) },
         ) + s.thermals.take(40).map { it.name to "%.1f °C".format(it.celsius) },
     )
@@ -677,7 +693,7 @@ private fun summary(r: Res, s: Snapshot): String {
 
 /** Fixed hardware data (cores, cache, storage), read once. */
 @Composable
-private fun rememberDeviceInfo(s: Snapshot): DeviceInfo.Info? {
+fun rememberDeviceInfo(s: Snapshot): DeviceInfo.Info? {
     var info by remember { mutableStateOf<DeviceInfo.Info?>(null) }
     LaunchedEffect(Unit) { info = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { DeviceInfo.get(s.disk?.name) } }
     return info

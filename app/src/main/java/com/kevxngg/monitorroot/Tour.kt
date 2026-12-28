@@ -50,7 +50,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInRoot
@@ -86,6 +85,8 @@ object Tour {
         val text: String,
         /** Page that "Show me" opens, when the option is reached through another one. */
         val go: Page? = null,
+        /** Interface styles that have the option; null: all of them. */
+        val styles: Set<Int>? = null,
     )
 
     /** Newest last. Ids are never reused: a seen id is never shown again. */
@@ -102,6 +103,66 @@ object Tour {
         Step(
             "4.7.1-check", "settings:diag", "Comprobar ahora",
             "Abre el informe y toca Comprobar ahora. El resultado se guarda en el informe, para enviarlo si algo falla.",
+        ),
+        Step(
+            "5.0-mac-tabs", "mac:tabs", "Pestañas",
+            "Nuevo: todas las páginas en un solo control, como en macOS. Desliza hacia los lados para ver las demás.",
+            styles = setOf(UiStyles.MACOS),
+        ),
+        Step(
+            "5.0-mac-panel", "mac:panel", "Panel de actividad",
+            "Nuevo: la carga del sistema, la del usuario y la inactiva, con su gráfico, como en el Monitor de Actividad. En Red muestra lo que recibes y envías.",
+            styles = setOf(UiStyles.MACOS),
+        ),
+        Step(
+            "5.0-views", "proc:view", "Formas de ver los procesos",
+            "Nuevo: por apps, en árbol, en lista o como mapa de lo que ocupa cada una.",
+        ),
+        Step(
+            "5.0-net", "col:net", "Red",
+            "Nuevo: lo que cada app descarga y sube en este momento.",
+        ),
+        Step(
+            "5.0-timeline", "nav:TIMELINE", "Historial del sistema",
+            "Nuevo: qué hacía el teléfono en las últimas 24 horas y qué apps estaban activas en cada momento.",
+        ),
+        Step(
+            "5.0-timeline-card", "timeline:chart", "Desliza el dedo por el gráfico",
+            "Nuevo: un recuadro sigue al dedo con la lectura y las apps de ese momento. Con Monitor cerrado se usa lo que registra Android.",
+        ),
+        Step(
+            "5.0-style-nav", "nav:SETTINGS", "Estilo Argus",
+            "Nuevo en Configuración: un tercer diseño para toda la app, con tarjetas de resumen, panel de detalles y gráficos continuos.",
+            go = Page.SETTINGS,
+        ),
+        Step(
+            "5.0-lang", "settings:lang", "Idioma",
+            "Nuevo: seis idiomas más. Cada uno sale con su nombre y con el que tiene en tu idioma.",
+        ),
+        Step(
+            "5.0-access", "settings:access", "Conexión",
+            "Nuevo: el modo básico permite usar Monitor sin root ni Shizuku, con lo que Android deja ver a cualquier app.",
+        ),
+        Step(
+            "5.0-style", "settings:style", "Estilo Argus",
+            "Elige Argus aquí. Puedes volver a Windows 11 o macOS cuando quieras.",
+        ),
+        Step(
+            "5.0-theme", "settings:theme", "Tema de la aplicación",
+            "Nuevo: doce temas de color, como Medianoche, Nord, Drácula o Papel. Funcionan con los tres estilos.",
+        ),
+        Step(
+            "5.0-accent", "settings:accent", "Color de acento",
+            "Nuevo: elige el color de botones, selección y detalles de toda la app, o el de tu fondo de pantalla.",
+        ),
+        Step(
+            "5.0-smooth", "settings:smooth", "Gráficos continuos",
+            "Nuevo: las curvas avanzan sin parar entre una lectura y otra. Apágalo aquí si prefieres gastar menos batería.",
+            styles = setOf(UiStyles.MACOS, UiStyles.ARGUS),
+        ),
+        Step(
+            "5.0-rules", "settings:rules", "Reglas por app",
+            "Nuevo: prioridad y núcleos propios para cada app. Mantén pulsada una app en Procesos y elige Regla; aquí se quitan todas.",
         ),
     )
 
@@ -129,7 +190,7 @@ object Tour {
             p.edit().putStringSet("seen", if (fresh) STEPS.map { it.id }.toSet() else emptySet()).apply()
         }
         seen = p.getStringSet("seen", emptySet())?.toSet() ?: emptySet()
-        pendingAtStart = STEPS.map { it.id }.filter { it !in seen }
+        pendingAtStart = STEPS.filter { it.id !in seen && (it.styles == null || Prefs.uiStyle in it.styles) }.map { it.id }
     }
 
     fun markSeen(vararg ids: String) {
@@ -245,8 +306,7 @@ fun TourHost(onGo: (Page) -> Unit) {
 private fun TourCard(hole: Rect, step: Tour.Step, counter: String?, onSkip: () -> Unit, onPrimary: () -> Unit) {
     val win = LocalWin.current
     val density = LocalDensity.current
-    // Text on the accent: dark on a light accent, white on a dark one, so it always reads
-    val onAccent = if (win.accent.luminance() > 0.45f) Color(0xFF111111) else Color.White
+    val onAccent = win.onAccent
     Layout(
         content = {
             Column(

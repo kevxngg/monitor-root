@@ -96,7 +96,7 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
     var menuPkg by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf<Set<String>>(emptySet()) }
     // Android does not let the "shell" user (Shizuku) change other apps' components or hibernate them
-    val rootOnly = RootShell.viaShizuku
+    val rootOnly = RootShell.noRoot
 
     LaunchedEffect(reload) {
         withContext(Dispatchers.IO) {
@@ -112,7 +112,7 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
             // Opening an app wakes it, so the remembered list is checked against the system;
             // an app is forgotten only when the system clearly says it is awake.
             val remembered = StartupGuard.hibernated(ctx)
-            val states = if (remembered.isEmpty() || RootShell.viaShizuku) null else StartupGuard.hibernatedNow(remembered)
+            val states = if (remembered.isEmpty() || RootShell.noRoot) null else StartupGuard.hibernatedNow(remembered)
             states?.filterValues { !it }?.keys?.forEach { StartupGuard.rememberHibernated(ctx, it, false) }
             hibernated = if (states == null) remembered else remembered.filter { states[it] != false }.toSet()
             counts = StartupGuard.counts(ctx)
