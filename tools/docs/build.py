@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 from urllib.parse import quote
 
+from pages import access_rows, pages, rich
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 REPO = "https://github.com/kevxngg/monitor-root"
@@ -33,7 +35,20 @@ WIDTHS = {
 }
 FEATURES = ["1", "2", "_hist", "_net", "_rules", "3", "4", "5", "6", "7", "8", "9", "10", "11", "_look"]
 # Texts the home page needs: the ones marked in it plus those main.js and i18n.js ask for
-RUNTIME = ["title", "lang_label", "v_latest", "v_ver"]
+RUNTIME = ["title", "lang_label", "v_latest", "v_ver", "d_none", "d_search", "a_pause", "a_resume", "a_disk", "a_apps", "a_android"]
+# Words of the app used by the demo and the menus of the website, taken from its translations
+APP = {
+    "a_proc": "Procesos", "a_perf": "Rendimiento", "a_net": "Red", "a_mem": "Memoria", "a_disk": "Disco", "a_name": "Nombre",
+    "a_down": "Descarga", "a_up": "Subida", "a_today": "Hoy", "a_apps": "Aplicaciones", "a_android": "Procesos de Android",
+    "a_pause": "Pausar", "a_resume": "Reanudar", "a_cont": "Gráficos continuos", "a_accent": "Color de acento",
+    "a_theme": "Tema de la aplicación", "a_on": "Activado", "a_off": "Desactivado", "a_top": "Más activas en ese momento",
+    "a_slide": "Desliza el dedo por el gráfico", "a_temp": "Temperatura", "a_batt": "Batería", "a_close": "Cerrar", "a_menu": "Menú",
+    "a_24": "24 horas", "a_project": "Proyecto", "a_live": "En vivo", "a_basic": "Básico", "a_open": "Abrir", "a_settings": "Configuración",
+}
+THEMES = ["Medianoche", "Nord", "Drácula", "Bosque", "Café", "Gruvbox", "Solarized oscuro", "Alto contraste", "Solarized claro", "Papel", "Lavanda", "Menta"]
+ACCENTS = ["Azul", "Turquesa", "Verde", "Lima", "Ámbar", "Naranja", "Rojo", "Rosa", "Morado", "Gris"]
+APP |= {f"a_t{i}": n for i, n in enumerate(THEMES)} | {f"a_c{i}": n for i, n in enumerate(ACCENTS)}
+VERSION = "?v=10"
 
 
 def load():
@@ -45,11 +60,12 @@ def load():
         i = cols.index(code)
         # {v} is filled in the page with the version
         texts[code] = {k: re.sub(r"\{([^{}]{2,})\}", lambda m: terms[m[1]][i], v) for k, v in raw.items()}
+        texts[code] |= {k: terms[v][i] for k, v in APP.items()}
     want = set(texts["en"])
     for code, t in texts.items():
         if set(t) != want or not all(v.strip() for v in t.values()):
             sys.exit(f"{code}: missing or extra texts {sorted(want ^ set(t))}")
-    return texts
+    return texts, {code: {k: r[cols.index(code)] for k, r in terms.items()} for code in NAMES}
 
 
 # ---------- Language buttons ----------
@@ -88,11 +104,6 @@ def bar(current):
 
 # ---------- READMEs ----------
 
-def access_table(t, mark="✓"):
-    rows = [("acc1", 1, 1, 1), ("acc2", 1, 1, 0), ("acc3", 1, 1, 0), ("acc4", 1, 0, 0)]
-    return [[t[k]] + [mark if x else "" for x in on] for k, *on in rows]
-
-
 def guide_url(code):
     return "guide/" + ("" if code == "en" else code + "/")
 
@@ -117,7 +128,7 @@ def readme(code, t, basic):
     o += [t["hero_lead"], "", f"## {t['nav_features']}", "", "| | |", "|---|---|"]
     o += [f"| **{t['f' + k]}** | {t['f' + k + ('p' if k[0] != '_' else '_p')]} |" for k in FEATURES]
     o += ["", f"## {t['r_access']}", "", f"| | Root | Shizuku | {basic} |", "|---|:---:|:---:|:---:|"]
-    o += ["| " + " | ".join(r) + " |" for r in access_table(t)]
+    o += ["| " + " | ".join(r) + " |" for r in access_rows(t)]
     o += ["", f"## {t['nav_install']}", "", t["i_intro"], ""]
     o += [f"{i}. **{t[f'i{i}']}.** {t[f'i{i}p']}" for i in range(1, 5)]
     o += ["", f"## {t['nav_guide']}", "", f"[{t['g_intro']}]({SITE}{guide_url(code)})", "", f"## {t['nav_faq']}", ""]
@@ -136,75 +147,100 @@ def readme(code, t, basic):
 
 # ---------- Website ----------
 
-def rich(s):
-    s = html.escape(s, quote=False)
-    s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
-    return re.sub(r"\[(.+?)\]\((.+?)\)", r'<a href="\2">\1</a>', s)
+def slug_url(code, slug=""):
+    return guide_url(code) + (slug + "/" if slug else "")
 
 
-def guide(code, t, basic):
-    up = "../" if code == "en" else "../../"
-    p = lambda *keys: "".join(f"<p>{rich(t[k])}</p>" for k in keys)
-    shot = lambda k, alt: (f'<img class="gshot" src="{up}img/l10n/{code}/{k}.jpg" width="720" height="1493" loading="lazy" alt="{html.escape(alt)}">')
-    steps = "<ol>" + "".join(f"<li><strong>{rich(t[f'i{i}'])}.</strong> {rich(t[f'i{i}p'])}</li>" for i in range(1, 5)) + "</ol>"
-    steps = steps.replace(rich(t["i1p"]), rich(t["i1p"]) + f' <a href="{APK}">{t["cta_download"]}</a>', 1)
-    table = ('<div class="gtable"><table><thead><tr><th></th><th>Root</th><th>Shizuku</th><th>' + basic + "</th></tr></thead><tbody>" +
-             "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in access_table(t)) + "</tbody></table></div>")
-    parts = [
-        ("install", t["nav_install"], p("i_intro") + steps, ""),
-        ("access", t["r_access"], p("g_access") + table, ""),
-        ("processes", t["f1"], p("f1p", "g_proc1", "g_proc2", "g_proc3"), shot("processes", t["f1"])),
-        ("performance", t["f2"], p("g_perf"), shot("memory", t["f2"])),
-        ("history", t["f_hist"], p("f_hist_p", "g_hist1", "g_hist2"), shot("history", t["f_hist"])),
-        ("network", t["f_net"], p("f_net_p", "g_net"), ""),
-        ("battery", t["f5"], p("f5p", "g_batt"), ""),
-        ("startup", t["f7"], p("g_start"), ""),
-        ("floating", t["f3"], p("g_float"), ""),
-        ("games", t["f4"], p("g_game") + f'<p class="gnote">{rich(t["g_diablo"])}</p>', ""),
-        ("look", t["f_look"], p("f_look_p", "g_look"), ""),
-        ("alerts", t["f11"], p("g_alert"), ""),
-        ("privacy", t["g_priv"], p("a5"), ""),
-        ("help", t["g_help"], p("g_help1", "g_help2") + f'<p>{rich(t["a6"])} <a href="{REPO}/issues/new">{t["a6l"]}</a></p>', ""),
-    ]
-    toc = "".join(f'<li><a href="#{i}">{rich(h)}</a></li>' for i, h, *_ in parts)
-    body = "".join(f'<section id="{i}"{" class=has-shot" if im else ""}><div><h2>{rich(h)}</h2>{b}</div>{im}</section>' for i, h, b, im in parts)
+def icon(up, name):
+    return f'<svg aria-hidden="true"><use href="{up}icons.svg#i-{name}"/></svg>'
+
+
+def docs(code, t, term):
+    """Every page of the documentation in one language, and what its search looks through."""
+    depth = "../" if code == "en" else "../../"
+    groups = pages(code, t, lambda s: term[s], depth + "../")
+    flat = [(g, *pg) for g, items in groups for pg in items]
+    out, index = {}, []
+    for n, (group, slug, ic, title, summary, body) in enumerate(flat):
+        out[slug] = doc_page(code, t, depth + "../", groups, slug, title, summary, body, group,
+                             flat[n - 1] if n else None, flat[n + 1] if n + 1 < len(flat) else None)
+        parts = re.split(r'<h2 id="([\w-]+)">(.*?)</h2>', body)
+        plain = lambda x: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))).strip()
+        index.append([slug, title, "", "", summary + " " + plain(parts[0])])
+        index += [[slug, title, parts[i], plain(parts[i + 1]), plain(parts[i + 2])] for i in range(1, len(parts), 3)]
+    cards = "".join(
+        f'<h2 id="g{i}">{rich(g)}</h2><div class="cards">' + "".join(
+            f'<a class="card" href="{slug}/">{icon(depth, ic)}<b>{rich(title)}</b><span>{rich(short(summary))}</span></a>'
+            for slug, ic, title, summary, _ in items) + "</div>" for i, (g, items) in enumerate(groups, 1))
+    out[""] = doc_page(code, t, depth, groups, "", t["d_docs"], t["d_about_p"], cards, "", None, flat[0])
+    return out, index
+
+
+def short(s):
+    """First sentence of a summary, for the cards."""
+    return re.split(r"(?<=[.。।])\s*(?=\S)", s.replace("**", ""), maxsplit=1)[0] if len(s) > 90 else s.replace("**", "")
+
+
+def doc_page(code, t, up, groups, slug, title, summary, body, group, prev, nxt):
+    here = "../" if slug else ""
+    nav = "".join(
+        f"<li><b>{rich(g)}</b><ul>" + "".join(
+            f'<li><a href="{here}{s}/"{" aria-current=page" if s == slug else ""}>{icon(up, ic)}{rich(ti)}</a></li>' for s, ic, ti, *_ in items) + "</ul></li>"
+        for g, items in groups)
     langs = "".join(
-        f'<li><a href="{up}{guide_url(c)}" lang="{c}" hreflang="{c}"{" aria-current=page" if c == code else ""}>{n}</a></li>' for c, (n, _) in NAMES.items())
-    alts = "".join(f'<link rel="alternate" hreflang="{c}" href="{SITE}{guide_url(c)}">\n' for c in NAMES)
-    title = f"{t['nav_guide']} · Monitor Root"
+        f'<li><a href="{up}{slug_url(c, slug)}" lang="{c}" hreflang="{c}"{" aria-current=true" if c == code else ""}>{n}</a></li>' for c, (n, _) in NAMES.items())
+    heads = re.findall(r'<h2 id="([\w-]+)">(.*?)</h2>', body)
+    toc = f'<b>{t["d_toc"]}</b><ul>' + "".join(f'<li><a href="#{i}">{x}</a></li>' for i, x in heads) + "</ul>" if len(heads) > 1 else ""
+    alts = "".join(f'<link rel="alternate" hreflang="{c}" href="{SITE}{slug_url(c, slug)}">\n' for c in NAMES)
+    step = lambda x, k, cls: f'<a class="{cls}" href="{here}{x[1]}/"><small>{t[k]}</small><b>{rich(x[3])}</b></a>' if x else "<span></span>"
+    full = f"{title} · Monitor Root"
+    desc = html.escape(short(summary))
     return f"""<!DOCTYPE html>
 <html lang="{code}"{' dir="rtl"' if code == "ar" else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{title}</title>
-<meta name="description" content="{html.escape(t['g_intro'])}">
-<link rel="canonical" href="{SITE}{guide_url(code)}">
-{alts}<link rel="alternate" hreflang="x-default" href="{SITE}guide/">
+<title>{html.escape(full)}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{SITE}{slug_url(code, slug)}">
+{alts}<link rel="alternate" hreflang="x-default" href="{SITE}{slug_url("en", slug)}">
 <meta name="theme-color" content="#0E1013">
 <meta property="og:type" content="article">
-<meta property="og:title" content="{title}">
-<meta property="og:description" content="{html.escape(t['g_intro'])}">
+<meta property="og:title" content="{html.escape(full)}">
+<meta property="og:description" content="{desc}">
 <meta property="og:image" content="{SITE}img/bg-poster.jpg?v=2">
 <link rel="icon" href="{up}img/logo.svg">
-<link rel="stylesheet" href="{up}site.css?v=9">
-<script>try{{localStorage.setItem("monitor-site-lang","{code}")}}catch(e){{}}</script>
+<link rel="stylesheet" href="{up}site.css{VERSION}">
+<link rel="stylesheet" href="{up}docs.css{VERSION}">
 </head>
-<body class="guide">
-<header class="ghead"><div class="ghead__in">
-<a class="player" href="{up}"><img src="{up}img/logo.svg" width="34" height="34" alt=""><b>Monitor Root</b></a>
-<details class="glang"><summary>{NAMES[code][0]}</summary><ul>{langs}</ul></details>
-<a class="play" href="{APK}">{t['cta_download']}</a>
-</div></header>
-<div class="gwrap">
-<nav class="gtoc" aria-label="{html.escape(t['nav_label'])}"><ul>{toc}</ul></nav>
+<body class="docs" data-root="{up}" data-slug="{slug}">
+<div class="offer" hidden><span></span><a></a><button type="button" aria-label="{t['a_close']}">✕</button></div>
+<header class="dhead">
+<button class="dmenu" type="button" aria-expanded="false" aria-controls="dnav" aria-label="{t['a_menu']}">{icon(up, "list")}</button>
+<a class="player" href="{up}?lang={code}"><img src="{up}img/logo.svg" width="30" height="30" alt=""><b>Monitor Root</b></a>
+<a class="dhead__docs" href="{here or './'}">{t['d_docs']}</a>
+<button class="find" type="button" data-find>{icon(up, "find")}<span>{t['d_search']}</span><kbd>Ctrl K</kbd></button>
+<details class="glang"><summary>{icon(up, "lang")}<span>{NAMES[code][0]}</span></summary><ul>{langs}</ul></details>
+<a class="dhead__gh" href="{REPO}" aria-label="GitHub">{icon(up, "gh")}</a>
+<a class="play" href="{APK}">{icon(up, "down")}<span>{t['cta_download']}</span></a>
+</header>
+<div class="dwrap">
+<nav class="dnav" id="dnav" aria-label="{html.escape(t['d_docs'])}"><ul>{nav}</ul></nav>
 <main>
-<h1>{t['nav_guide']}</h1>
-<p class="glead">{rich(t['g_intro'])}</p>
-{body}
+{f'<p class="crumb">{rich(group)}</p>' if group else ""}
+<h1>{rich(title)}</h1>
+<p class="dlead">{rich(summary)}</p>
+<div class="prose">{body}</div>
+<nav class="steps">{step(prev, "d_prev", "steps__prev")}{step(nxt, "d_next", "steps__next")}</nav>
+<footer class="dfoot"><p>{rich(t['lic'])}</p><p>{rich(t['foot'])}</p>{"" if code == "en" else f'<p><a href="{REPO}/issues/new">{t["fix_tr"]}</a></p>'}</footer>
 </main>
+<aside class="dtoc">{toc}</aside>
 </div>
-<footer class="foot"><p>{rich(t['lic'])}</p><p>{rich(t['foot'])}</p></footer>
+<dialog class="finder" aria-label="{html.escape(t['d_search'])}" data-index="{up}guide/search/{code}.json" data-base="{here or './'}" data-none="{html.escape(t['d_none'])}"><input type="search" placeholder="{html.escape(t['d_search'])}" aria-label="{html.escape(t['d_search'])}" autocomplete="off" spellcheck="false"><ul></ul></dialog>
+<script src="{up}gh.js{VERSION}" defer></script>
+<script src="{up}search.js{VERSION}" defer></script>
+<script src="{up}guide/langs.js{VERSION}" defer></script>
+<script src="{up}docs.js{VERSION}" defer></script>
 </body>
 </html>
 """
@@ -213,27 +249,34 @@ def guide(code, t, basic):
 def home(page, t):
     """The English text of the home page is written in the page itself, for search engines."""
     page = re.sub(r'(data-i18n="(\w+)"[^>]*>)[^<]*(?=<)', lambda m: m[1] + html.escape(t[m[2]], quote=False), page)
+    page = re.sub(r'data-i18n-label="(\w+)"(?: aria-label="[^"]*")?', lambda m: f'data-i18n-label="{m[1]}" aria-label="{html.escape(t[m[1]])}"', page)
+    page = re.sub(r"((?:strings|i18n|gh|demo|search|main)\.js|site\.css)\?v=\d+", lambda m: m[1] + VERSION, page)
     return re.sub(r"<title>.*?</title>", f"<title>{t['title']}</title>", page, count=1)
 
 
 def main():
-    texts, out = load(), {}
-    rows = [l.split("\t") for l in (ROOT / "app/src/main/assets/i18n.tsv").read_text("utf-8").splitlines() if l]
-    basic = dict(zip(rows[0], next(r for r in rows if r[0] == "Básico")))
+    (texts, terms), out = load(), {}
+    slugs = []
     for code, t in texts.items():
-        out["README.md" if code == "en" else f"readme/README.{code}.md"] = readme(code, t, basic[code])
-        out[f"docs/{guide_url(code)}index.html"] = guide(code, t, basic[code])
+        out["README.md" if code == "en" else f"readme/README.{code}.md"] = readme(code, t, t["a_basic"])
+        made, index = docs(code, t, terms[code])
+        slugs = list(made)
+        for slug, page in made.items():
+            out[f"docs/{slug_url(code, slug)}index.html"] = page
+        out[f"docs/guide/search/{code}.json"] = json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n"
         for active in (False, True):
             for dark in (False, True):
                 out[f"docs/img/lang/{code}{'-on' if active else ''}{'-dark' if dark else ''}.svg"] = button(code, active, dark)
     index = home((ROOT / "docs/index.html").read_text("utf-8"), texts["en"])
     out["docs/index.html"] = index
-    keys = list(dict.fromkeys(RUNTIME + re.findall(r'data-i18n(?:-label|-alt)?="(\w+)"', index)))
+    keys = list(dict.fromkeys(RUNTIME + [k for k in APP if re.fullmatch(r"a_[tc]\d+", k)] + re.findall(r'data-i18n(?:-label|-alt|-ph)?="(\w+)"', index)))
     data = {"names": {c: n for c, (n, _) in NAMES.items()}, "english": {c: e for c, (_, e) in NAMES.items()},
             "texts": {c: {k: t[k] for k in keys} for c, t in texts.items()}}
     out["docs/strings.js"] = ("/* Written by tools/docs/build.py from tools/docs/lang: do not edit. */\nwindow.SITE_STRINGS = " +
                               json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"') + ";\n")
-    urls = [SITE] + [SITE + guide_url(c) for c in NAMES]
+    out["docs/guide/langs.js"] = ("/* Written by tools/docs/build.py: do not edit. */\nwindow.DOC_LANGS = " + json.dumps(
+        {c: [NAMES[c][0], t["d_offer"], t["a_open"]] for c, t in texts.items()}, ensure_ascii=False) + ";\n")
+    urls = [SITE] + [SITE + slug_url(c, s) for c in NAMES for s in sorted(slugs)]
     out["docs/sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                                "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     stale = []

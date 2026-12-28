@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>설치 및 업데이트 · Monitor Root</title>
+<meta name="description" content="root(Magisk, KernelSU, APatch 또는 임시), Shizuku, 또는 둘 다 없는 기본 모드로 작동합니다.">
+<link rel="canonical" href="https://kevxngg.github.io/monitor-root/guide/ko/install/">
+<link rel="alternate" hreflang="en" href="https://kevxngg.github.io/monitor-root/guide/install/">
+<link rel="alternate" hreflang="es" href="https://kevxngg.github.io/monitor-root/guide/es/install/">
+<link rel="alternate" hreflang="pt" href="https://kevxngg.github.io/monitor-root/guide/pt/install/">
+<link rel="alternate" hreflang="fr" href="https://kevxngg.github.io/monitor-root/guide/fr/install/">
+<link rel="alternate" hreflang="de" href="https://kevxngg.github.io/monitor-root/guide/de/install/">
+<link rel="alternate" hreflang="it" href="https://kevxngg.github.io/monitor-root/guide/it/install/">
+<link rel="alternate" hreflang="pl" href="https://kevxngg.github.io/monitor-root/guide/pl/install/">
+<link rel="alternate" hreflang="tr" href="https://kevxngg.github.io/monitor-root/guide/tr/install/">
+<link rel="alternate" hreflang="vi" href="https://kevxngg.github.io/monitor-root/guide/vi/install/">
+<link rel="alternate" hreflang="id" href="https://kevxngg.github.io/monitor-root/guide/id/install/">
+<link rel="alternate" hreflang="ru" href="https://kevxngg.github.io/monitor-root/guide/ru/install/">
+<link rel="alternate" hreflang="uk" href="https://kevxngg.github.io/monitor-root/guide/uk/install/">
+<link rel="alternate" hreflang="ar" href="https://kevxngg.github.io/monitor-root/guide/ar/install/">
+<link rel="alternate" hreflang="hi" href="https://kevxngg.github.io/monitor-root/guide/hi/install/">
+<link rel="alternate" hreflang="zh" href="https://kevxngg.github.io/monitor-root/guide/zh/install/">
+<link rel="alternate" hreflang="ja" href="https://kevxngg.github.io/monitor-root/guide/ja/install/">
+<link rel="alternate" hreflang="ko" href="https://kevxngg.github.io/monitor-root/guide/ko/install/">
+<link rel="alternate" hreflang="x-default" href="https://kevxngg.github.io/monitor-root/guide/install/">
+<meta name="theme-color" content="#0E1013">
+<meta property="og:type" content="article">
+<meta property="og:title" content="설치 및 업데이트 · Monitor Root">
+<meta property="og:description" content="root(Magisk, KernelSU, APatch 또는 임시), Shizuku, 또는 둘 다 없는 기본 모드로 작동합니다.">
+<meta property="og:image" content="https://kevxngg.github.io/monitor-root/img/bg-poster.jpg?v=2">
+<link rel="icon" href="../../../img/logo.svg">
+<link rel="stylesheet" href="../../../site.css?v=10">
+<link rel="stylesheet" href="../../../docs.css?v=10">
+</head>
+<body class="docs" data-root="../../../" data-slug="install">
+<div class="offer" hidden><span></span><a></a><button type="button" aria-label="닫기">✕</button></div>
+<header class="dhead">
+<button class="dmenu" type="button" aria-expanded="false" aria-controls="dnav" aria-label="메뉴"><svg aria-hidden="true"><use href="../../../icons.svg#i-list"/></svg></button>
+<a class="player" href="../../../?lang=ko"><img src="../../../img/logo.svg" width="30" height="30" alt=""><b>Monitor Root</b></a>
+<a class="dhead__docs" href="../">문서</a>
+<button class="find" type="button" data-find><svg aria-hidden="true"><use href="../../../icons.svg#i-find"/></svg><span>문서 검색</span><kbd>Ctrl K</kbd></button>
+<details class="glang"><summary><svg aria-hidden="true"><use href="../../../icons.svg#i-lang"/></svg><span>한국어</span></summary><ul><li><a href="../../../guide/install/" lang="en" hreflang="en">English</a></li><li><a href="../../../guide/es/install/" lang="es" hreflang="es">Español</a></li><li><a href="../../../guide/pt/install/" lang="pt" hreflang="pt">Português</a></li><li><a href="../../../guide/fr/install/" lang="fr" hreflang="fr">Français</a></li><li><a href="../../../guide/de/install/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../../../guide/it/install/" lang="it" hreflang="it">Italiano</a></li><li><a href="../../../guide/pl/install/" lang="pl" hreflang="pl">Polski</a></li><li><a href="../../../guide/tr/install/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="../../../guide/vi/install/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="../../../guide/id/install/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="../../../guide/ru/install/" lang="ru" hreflang="ru">Русский</a></li><li><a href="../../../guide/uk/install/" lang="uk" hreflang="uk">Українська</a></li><li><a href="../../../guide/ar/install/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../../../guide/hi/install/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="../../../guide/zh/install/" lang="zh" hreflang="zh">中文</a></li><li><a href="../../../guide/ja/install/" lang="ja" hreflang="ja">日本語</a></li><li><a href="../../../guide/ko/install/" lang="ko" hreflang="ko" aria-current=true>한국어</a></li></ul></details>
+<a class="dhead__gh" href="https://github.com/kevxngg/monitor-root" aria-label="GitHub"><svg aria-hidden="true"><use href="../../../icons.svg#i-gh"/></svg></a>
+<a class="play" href="https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk"><svg aria-hidden="true"><use href="../../../icons.svg#i-down"/></svg><span>APK 다운로드</span></a>
+</header>
+<div class="dwrap">
+<nav class="dnav" id="dnav" aria-label="문서"><ul><li><b>시작하기</b><ul><li><a href="../quick/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bolt"/></svg>빠른 시작</a></li><li><a href="../about/"><svg aria-hidden="true"><use href="../../../icons.svg#i-info"/></svg>Monitor Root란</a></li><li><a href="../install/" aria-current=page><svg aria-hidden="true"><use href="../../../icons.svg#i-down"/></svg>설치 및 업데이트</a></li><li><a href="../access/"><svg aria-hidden="true"><use href="../../../icons.svg#i-key"/></svg>root, Shizuku 또는 없이도</a></li></ul></li><li><b>사용 안내</b><ul><li><a href="../interface/"><svg aria-hidden="true"><use href="../../../icons.svg#i-grid"/></svg>앱 둘러보기</a></li><li><a href="../processes/"><svg aria-hidden="true"><use href="../../../icons.svg#i-grid"/></svg>프로세스</a></li><li><a href="../performance/"><svg aria-hidden="true"><use href="../../../icons.svg#i-pulse"/></svg>성능</a></li><li><a href="../history/"><svg aria-hidden="true"><use href="../../../icons.svg#i-history"/></svg>시스템 기록</a></li><li><a href="../network/"><svg aria-hidden="true"><use href="../../../icons.svg#i-net"/></svg>네트워크</a></li><li><a href="../app-history/"><svg aria-hidden="true"><use href="../../../icons.svg#i-history"/></svg>앱 기록</a></li><li><a href="../battery/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bolt"/></svg>배터리</a></li><li><a href="../startup/"><svg aria-hidden="true"><use href="../../../icons.svg#i-speed"/></svg>시작 앱</a></li><li><a href="../details/"><svg aria-hidden="true"><use href="../../../icons.svg#i-list"/></svg>세부 정보</a></li><li><a href="../services/"><svg aria-hidden="true"><use href="../../../icons.svg#i-puzzle"/></svg>서비스</a></li><li><a href="../users/"><svg aria-hidden="true"><use href="../../../icons.svg#i-people"/></svg>사용자</a></li></ul></li><li><b>도구</b><ul><li><a href="../floating/"><svg aria-hidden="true"><use href="../../../icons.svg#i-float"/></svg>플로팅 모니터</a></li><li><a href="../games/"><svg aria-hidden="true"><use href="../../../icons.svg#i-game"/></svg>게임 모드</a></li><li><a href="../power/"><svg aria-hidden="true"><use href="../../../icons.svg#i-speed"/></svg>전원 모드</a></li><li><a href="../alerts/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bell"/></svg>알림</a></li><li><a href="../settings/"><svg aria-hidden="true"><use href="../../../icons.svg#i-gear"/></svg>설정</a></li></ul></li><li><b>도움말</b><ul><li><a href="../help/"><svg aria-hidden="true"><use href="../../../icons.svg#i-help"/></svg>문제가 있을 때</a></li><li><a href="../metrics/"><svg aria-hidden="true"><use href="../../../icons.svg#i-pulse"/></svg>각 측정값의 의미</a></li><li><a href="../faq/"><svg aria-hidden="true"><use href="../../../icons.svg#i-help"/></svg>자주 묻는 질문</a></li><li><a href="../privacy/"><svg aria-hidden="true"><use href="../../../icons.svg#i-shield"/></svg>권한 및 개인정보</a></li><li><a href="../build/"><svg aria-hidden="true"><use href="../../../icons.svg#i-code"/></svg>소스에서 빌드</a></li><li><a href="../changelog/"><svg aria-hidden="true"><use href="../../../icons.svg#i-update"/></svg>패치 노트</a></li></ul></li></ul></nav>
+<main>
+<p class="crumb">시작하기</p>
+<h1>설치 및 업데이트</h1>
+<p class="dlead">root(Magisk, KernelSU, APatch 또는 임시), Shizuku, 또는 둘 다 없는 기본 모드로 작동합니다.</p>
+<div class="prose"><h2 id="requirements">시스템 요구 사항</h2><div class="tbl "><table><tbody><tr><th scope="row">Android</th><td>8.0 이상</td></tr><tr><th scope="row">권한</th><td>root는 전체, Shizuku는 대부분, 없으면 기본 기능</td></tr><tr><th scope="row">프로세서</th><td>Snapdragon, MediaTek, Exynos 등</td></tr><tr><th scope="row">크기</th><td>약 3MB</td></tr><tr><th scope="row">앱 언어</th><td>한국어, 영어, 스페인어, 러시아어, 아랍어, 중국어, 일본어 등 17개</td></tr><tr><th scope="row">가격</th><td>무료, 광고 없음, 오픈 소스(AGPL-3.0)</td></tr></tbody></table></div><h2 id="steps">설치</h2><p><a class="play" href="https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk">APK 다운로드</a></p><ol><li><strong>APK 다운로드.</strong> 위 버튼이나 GitHub의 Releases 페이지에서 받으세요.</li><li><strong>출처를 알 수 없는 앱 허용.</strong> 브라우저나 파일 관리자에 대해 안드로이드가 한 번 묻습니다.</li><li><strong>Monitor 연결.</strong> “루트로 연결”을 고르고 루트 관리자에서 허용하거나, Shizuku가 실행 중일 때 “Shizuku로 연결”을 고르세요.</li><li><strong>완료.</strong> 다음 버전부터는 앱 안에서 받습니다.</li></ol><h2 id="updates">업데이트</h2><p>새 버전은 알림으로 도착하고 한 번 탭으로 설치됩니다.</p><p>루트나 Shizuku가 있으면 Monitor가 새 버전을 내려받아 설치합니다. 없으면 브라우저에서 다운로드를 열고 Android가 확인을 요청합니다.</p><h2 id="checksum">다운로드 확인</h2><p>GitHub는 모든 버전의 SHA-256 값을 공개합니다. 파일의 값이 같으면 원본입니다. 최신 버전의 값:</p><p class="sum" data-sum data-fail="GitHub 데이터를 불러오지 못했습니다. 다음에서 확인하세요:"><code dir="ltr">…</code></p><div class="code" dir="ltr"><pre><code>sha256sum MonitorRoot.apk</code></pre><button type="button" data-copy data-done="복사됨">복사</button></div><h2 id="uninstall">제거</h2><p>다른 앱처럼 삭제하면 됩니다. 그 전에 <strong>시작 앱</strong>에서 끄거나 최대 절전으로 둔 앱을 다시 켜세요. 이 변경은 Android에 저장되어 저절로 되돌아가지 않습니다.</p></div>
+<nav class="steps"><a class="steps__prev" href="../about/"><small>이전</small><b>Monitor Root란</b></a><a class="steps__next" href="../access/"><small>다음</small><b>root, Shizuku 또는 없이도</b></a></nav>
+<footer class="dfoot"><p>GNU AGPL v3 라이선스. Argus 스타일은 Ray-lea와 기여자들의 <a href="https://github.com/Ray-lea/Argus">Argus</a>에서 왔으며 같은 라이선스를 따릅니다.</p><p>Monitor Root는 kevxngg의 프로젝트입니다. Microsoft 및 Apple과 관련이 없습니다.</p><p><a href="https://github.com/kevxngg/monitor-root/issues/new">번역에 오류가 있나요? 수정 제안을 환영합니다.</a></p></footer>
+</main>
+<aside class="dtoc"><b>이 페이지 내용</b><ul><li><a href="#requirements">시스템 요구 사항</a></li><li><a href="#steps">설치</a></li><li><a href="#updates">업데이트</a></li><li><a href="#checksum">다운로드 확인</a></li><li><a href="#uninstall">제거</a></li></ul></aside>
+</div>
+<dialog class="finder" aria-label="문서 검색" data-index="../../../guide/search/ko.json" data-base="../" data-none="결과가 없습니다. 다른 단어로 찾아보세요."><input type="search" placeholder="문서 검색" aria-label="문서 검색" autocomplete="off" spellcheck="false"><ul></ul></dialog>
+<script src="../../../gh.js?v=10" defer></script>
+<script src="../../../search.js?v=10" defer></script>
+<script src="../../../guide/langs.js?v=10" defer></script>
+<script src="../../../docs.js?v=10" defer></script>
+</body>
+</html>
