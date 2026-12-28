@@ -23,25 +23,33 @@
     }
     return "en";
   }
-  var lang = detect(), version = null;
+  var lang = detect(), version = null, date = null;
   function t(k) { return T[lang][k] || T.en[k] || ""; }
 
   function apply() {
     var html = document.documentElement;
     html.lang = lang;
     html.dir = RTL[lang] ? "rtl" : "ltr";
+    var guide = "guide/" + (lang === "en" ? "" : lang + "/");
     nodes.forEach(function (el) { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll("[data-i18n-label]").forEach(function (el) { el.setAttribute("aria-label", t(el.dataset.i18nLabel)); });
     document.querySelectorAll("[data-i18n-alt]").forEach(function (el) { el.setAttribute("alt", t(el.dataset.i18nAlt)); });
     document.querySelectorAll("[data-shot]").forEach(function (el) { el.setAttribute("src", "img/l10n/" + lang + "/" + el.dataset.shot + ".jpg"); });
-    document.querySelectorAll("[data-guide]").forEach(function (el) { el.setAttribute("href", "guide/" + (lang === "en" ? "" : lang + "/")); });
+    document.querySelectorAll("[data-guide]").forEach(function (el) { el.setAttribute("href", guide + (el.dataset.guide ? el.dataset.guide + "/" : "")); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) { el.placeholder = t(el.dataset.i18nPh); el.setAttribute("aria-label", el.placeholder); });
+    document.querySelectorAll("[data-date]").forEach(function (el) { el.textContent = date ? "· " + GH.day(date, lang) + " ·" : "·"; });
+    var finder = document.querySelector(".finder");
+    if (finder) { finder.dataset.index = "guide/search/" + lang + ".json"; finder.dataset.base = guide; finder.dataset.none = t("d_none"); }
     document.querySelectorAll("[data-version]").forEach(function (el) { el.textContent = version ? t("v_ver").replace("{v}", version) : t("v_latest"); });
     var note = document.querySelector(".patch__note"); if (note) note.hidden = lang === "en";
     var cur = document.querySelector(".lang__cur"); if (cur) cur.textContent = NAMES[lang];
     var menu = document.querySelector(".lang__menu"); if (menu) menu.setAttribute("aria-label", t("lang_label"));
     document.querySelectorAll(".lang__opt").forEach(function (o) { o.setAttribute("aria-selected", String(o.dataset.lang === lang)); });
     document.title = t("title");
+    window.dispatchEvent(new Event("sitelang"));
   }
+
+  function pick(code) { lang = code; try { localStorage.setItem(KEY, lang); } catch (e) {} apply(); }
 
   // Custom menu: a native <select> list can't be styled.
   var box = document.querySelector(".lang"), btn = document.getElementById("lang"), menu = box && box.querySelector(".lang__menu");
@@ -77,7 +85,7 @@
       opts.forEach(function (o) { o.classList.remove("is-active"); });
       if (focusBtn) btn.focus();
     }
-    function choose(code) { lang = code; try { localStorage.setItem(KEY, lang); } catch (e) {} apply(); close(true); }
+    function choose(code) { pick(code); close(true); }
     btn.addEventListener("click", function () { box.classList.contains("is-open") ? close() : open(); });
     btn.addEventListener("keydown", function (e) { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); } });
     menu.addEventListener("click", function (e) { var o = e.target.closest(".lang__opt"); if (o) choose(o.dataset.lang); });
@@ -91,6 +99,6 @@
     });
     document.addEventListener("pointerdown", function (e) { if (!box.contains(e.target)) close(); });
   }
-  window.SiteI18n = { setVersion: function (v) { version = v; apply(); }, t: t };
+  window.SiteI18n = { setVersion: function (v, d) { version = v; date = d; apply(); }, t: t, names: NAMES, lang: function () { return lang; }, choose: pick };
   apply();
 })();

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>विवरण · Monitor Root</title>
+<meta name="description" content="PID के अनुसार हर प्रोसेस: प्राथमिकता, कोर एफ़िनिटी, रोकें या पूरी ट्री बंद करें।">
+<link rel="canonical" href="https://kevxngg.github.io/monitor-root/guide/hi/details/">
+<link rel="alternate" hreflang="en" href="https://kevxngg.github.io/monitor-root/guide/details/">
+<link rel="alternate" hreflang="es" href="https://kevxngg.github.io/monitor-root/guide/es/details/">
+<link rel="alternate" hreflang="pt" href="https://kevxngg.github.io/monitor-root/guide/pt/details/">
+<link rel="alternate" hreflang="fr" href="https://kevxngg.github.io/monitor-root/guide/fr/details/">
+<link rel="alternate" hreflang="de" href="https://kevxngg.github.io/monitor-root/guide/de/details/">
+<link rel="alternate" hreflang="it" href="https://kevxngg.github.io/monitor-root/guide/it/details/">
+<link rel="alternate" hreflang="pl" href="https://kevxngg.github.io/monitor-root/guide/pl/details/">
+<link rel="alternate" hreflang="tr" href="https://kevxngg.github.io/monitor-root/guide/tr/details/">
+<link rel="alternate" hreflang="vi" href="https://kevxngg.github.io/monitor-root/guide/vi/details/">
+<link rel="alternate" hreflang="id" href="https://kevxngg.github.io/monitor-root/guide/id/details/">
+<link rel="alternate" hreflang="ru" href="https://kevxngg.github.io/monitor-root/guide/ru/details/">
+<link rel="alternate" hreflang="uk" href="https://kevxngg.github.io/monitor-root/guide/uk/details/">
+<link rel="alternate" hreflang="ar" href="https://kevxngg.github.io/monitor-root/guide/ar/details/">
+<link rel="alternate" hreflang="hi" href="https://kevxngg.github.io/monitor-root/guide/hi/details/">
+<link rel="alternate" hreflang="zh" href="https://kevxngg.github.io/monitor-root/guide/zh/details/">
+<link rel="alternate" hreflang="ja" href="https://kevxngg.github.io/monitor-root/guide/ja/details/">
+<link rel="alternate" hreflang="ko" href="https://kevxngg.github.io/monitor-root/guide/ko/details/">
+<link rel="alternate" hreflang="x-default" href="https://kevxngg.github.io/monitor-root/guide/details/">
+<meta name="theme-color" content="#0E1013">
+<meta property="og:type" content="article">
+<meta property="og:title" content="विवरण · Monitor Root">
+<meta property="og:description" content="PID के अनुसार हर प्रोसेस: प्राथमिकता, कोर एफ़िनिटी, रोकें या पूरी ट्री बंद करें।">
+<meta property="og:image" content="https://kevxngg.github.io/monitor-root/img/bg-poster.jpg?v=2">
+<link rel="icon" href="../../../img/logo.svg">
+<link rel="stylesheet" href="../../../site.css?v=10">
+<link rel="stylesheet" href="../../../docs.css?v=10">
+</head>
+<body class="docs" data-root="../../../" data-slug="details">
+<div class="offer" hidden><span></span><a></a><button type="button" aria-label="बंद करें">✕</button></div>
+<header class="dhead">
+<button class="dmenu" type="button" aria-expanded="false" aria-controls="dnav" aria-label="मेन्यू"><svg aria-hidden="true"><use href="../../../icons.svg#i-list"/></svg></button>
+<a class="player" href="../../../?lang=hi"><img src="../../../img/logo.svg" width="30" height="30" alt=""><b>Monitor Root</b></a>
+<a class="dhead__docs" href="../">दस्तावेज़</a>
+<button class="find" type="button" data-find><svg aria-hidden="true"><use href="../../../icons.svg#i-find"/></svg><span>दस्तावेज़ में खोजें</span><kbd>Ctrl K</kbd></button>
+<details class="glang"><summary><svg aria-hidden="true"><use href="../../../icons.svg#i-lang"/></svg><span>हिन्दी</span></summary><ul><li><a href="../../../guide/details/" lang="en" hreflang="en">English</a></li><li><a href="../../../guide/es/details/" lang="es" hreflang="es">Español</a></li><li><a href="../../../guide/pt/details/" lang="pt" hreflang="pt">Português</a></li><li><a href="../../../guide/fr/details/" lang="fr" hreflang="fr">Français</a></li><li><a href="../../../guide/de/details/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../../../guide/it/details/" lang="it" hreflang="it">Italiano</a></li><li><a href="../../../guide/pl/details/" lang="pl" hreflang="pl">Polski</a></li><li><a href="../../../guide/tr/details/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="../../../guide/vi/details/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="../../../guide/id/details/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="../../../guide/ru/details/" lang="ru" hreflang="ru">Русский</a></li><li><a href="../../../guide/uk/details/" lang="uk" hreflang="uk">Українська</a></li><li><a href="../../../guide/ar/details/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../../../guide/hi/details/" lang="hi" hreflang="hi" aria-current=true>हिन्दी</a></li><li><a href="../../../guide/zh/details/" lang="zh" hreflang="zh">中文</a></li><li><a href="../../../guide/ja/details/" lang="ja" hreflang="ja">日本語</a></li><li><a href="../../../guide/ko/details/" lang="ko" hreflang="ko">한국어</a></li></ul></details>
+<a class="dhead__gh" href="https://github.com/kevxngg/monitor-root" aria-label="GitHub"><svg aria-hidden="true"><use href="../../../icons.svg#i-gh"/></svg></a>
+<a class="play" href="https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk"><svg aria-hidden="true"><use href="../../../icons.svg#i-down"/></svg><span>APK डाउनलोड करें</span></a>
+</header>
+<div class="dwrap">
+<nav class="dnav" id="dnav" aria-label="दस्तावेज़"><ul><li><b>शुरुआत</b><ul><li><a href="../quick/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bolt"/></svg>झटपट शुरुआत</a></li><li><a href="../about/"><svg aria-hidden="true"><use href="../../../icons.svg#i-info"/></svg>Monitor Root क्या है</a></li><li><a href="../install/"><svg aria-hidden="true"><use href="../../../icons.svg#i-down"/></svg>इंस्टॉल और अपडेट</a></li><li><a href="../access/"><svg aria-hidden="true"><use href="../../../icons.svg#i-key"/></svg>Root, Shizuku या दोनों के बिना</a></li></ul></li><li><b>उपयोग गाइड</b><ul><li><a href="../interface/"><svg aria-hidden="true"><use href="../../../icons.svg#i-grid"/></svg>ऐप में रास्ता ढूँढना</a></li><li><a href="../processes/"><svg aria-hidden="true"><use href="../../../icons.svg#i-grid"/></svg>प्रोसेस</a></li><li><a href="../performance/"><svg aria-hidden="true"><use href="../../../icons.svg#i-pulse"/></svg>परफ़ॉर्मेंस</a></li><li><a href="../history/"><svg aria-hidden="true"><use href="../../../icons.svg#i-history"/></svg>सिस्टम इतिहास</a></li><li><a href="../network/"><svg aria-hidden="true"><use href="../../../icons.svg#i-net"/></svg>नेटवर्क</a></li><li><a href="../app-history/"><svg aria-hidden="true"><use href="../../../icons.svg#i-history"/></svg>ऐप इतिहास</a></li><li><a href="../battery/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bolt"/></svg>बैटरी</a></li><li><a href="../startup/"><svg aria-hidden="true"><use href="../../../icons.svg#i-speed"/></svg>स्टार्टअप ऐप्स</a></li><li><a href="../details/" aria-current=page><svg aria-hidden="true"><use href="../../../icons.svg#i-list"/></svg>विवरण</a></li><li><a href="../services/"><svg aria-hidden="true"><use href="../../../icons.svg#i-puzzle"/></svg>सर्विसेज़</a></li><li><a href="../users/"><svg aria-hidden="true"><use href="../../../icons.svg#i-people"/></svg>उपयोगकर्ता</a></li></ul></li><li><b>टूल</b><ul><li><a href="../floating/"><svg aria-hidden="true"><use href="../../../icons.svg#i-float"/></svg>फ़्लोटिंग मॉनिटर</a></li><li><a href="../games/"><svg aria-hidden="true"><use href="../../../icons.svg#i-game"/></svg>गेम मोड</a></li><li><a href="../power/"><svg aria-hidden="true"><use href="../../../icons.svg#i-speed"/></svg>पावर मोड</a></li><li><a href="../alerts/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bell"/></svg>अलर्ट</a></li><li><a href="../settings/"><svg aria-hidden="true"><use href="../../../icons.svg#i-gear"/></svg>सेटिंग्स</a></li></ul></li><li><b>मदद</b><ul><li><a href="../help/"><svg aria-hidden="true"><use href="../../../icons.svg#i-help"/></svg>अगर कुछ काम न करे</a></li><li><a href="../metrics/"><svg aria-hidden="true"><use href="../../../icons.svg#i-pulse"/></svg>हर रीडिंग का मतलब</a></li><li><a href="../faq/"><svg aria-hidden="true"><use href="../../../icons.svg#i-help"/></svg>सवाल</a></li><li><a href="../privacy/"><svg aria-hidden="true"><use href="../../../icons.svg#i-shield"/></svg>अनुमतियाँ और गोपनीयता</a></li><li><a href="../build/"><svg aria-hidden="true"><use href="../../../icons.svg#i-code"/></svg>सोर्स से बनाना</a></li><li><a href="../changelog/"><svg aria-hidden="true"><use href="../../../icons.svg#i-update"/></svg>पैच नोट्स</a></li></ul></li></ul></nav>
+<main>
+<p class="crumb">उपयोग गाइड</p>
+<h1>विवरण</h1>
+<p class="dlead">PID के अनुसार हर प्रोसेस: प्राथमिकता, कोर एफ़िनिटी, रोकें या पूरी ट्री बंद करें।</p>
+<div class="prose"><h2 id="actions">विकल्प</h2><div class="tbl "><table><thead><tr><th scope="col">विकल्प</th><th scope="col">क्या करता है</th></tr></thead><tbody><tr><th scope="row">प्राथमिकता सेट करें</th><td>प्रोसेसर व्यस्त हो तो तय करता है कि पहले कौन चले।</td></tr><tr><th scope="row">अफ़िनिटी सेट करें</th><td>इस प्रोसेस को कौन-से कोर चला सकते हैं?</td></tr><tr><th scope="row">प्रोसेस निलंबित करें</th><td>बिना बंद किए रोक देता है। <strong>प्रोसेस फिर शुरू करें</strong> उसे फिर चलाता है।</td></tr><tr><th scope="row">प्रोसेस ट्री समाप्त करें</th><td>यह प्रोसेस और इसके शुरू किए सभी प्रोसेस समाप्त हो जाएँगे। अगर ये सिस्टम प्रोसेस हैं, तो फ़ोन रीस्टार्ट हो सकता है।</td></tr></tbody></table></div><p class="note note--warn">यह सिस्टम प्रोसेस है: इसे निलंबित करने से रीस्टार्ट करने तक फ़ोन अटक सकता है।</p><h2 id="props">प्रॉपर्टीज़</h2><p class="names"><span>पैरेंट प्रोसेस (PPID)</span><span>कब से चल रहा है</span><span>एक्ज़ीक्यूटेबल</span><span>कमांड लाइन</span><span>OOM प्राथमिकता</span><span>Swap की गई मेमोरी</span><span>अनुमत कोर</span><span>खुली फ़ाइलें</span></p></div>
+<nav class="steps"><a class="steps__prev" href="../startup/"><small>पिछला</small><b>स्टार्टअप ऐप्स</b></a><a class="steps__next" href="../services/"><small>अगला</small><b>सर्विसेज़</b></a></nav>
+<footer class="dfoot"><p>GNU AGPL v3 लाइसेंस। Argus शैली Ray-lea और योगदानकर्ताओं के <a href="https://github.com/Ray-lea/Argus">Argus</a> से ली गई है, उसी लाइसेंस के तहत।</p><p>Monitor Root, kevxngg का प्रोजेक्ट है। Microsoft या Apple से संबद्ध नहीं।</p><p><a href="https://github.com/kevxngg/monitor-root/issues/new">इस अनुवाद में गलती दिखी? सुधार का स्वागत है।</a></p></footer>
+</main>
+<aside class="dtoc"><b>इस पेज पर</b><ul><li><a href="#actions">विकल्प</a></li><li><a href="#props">प्रॉपर्टीज़</a></li></ul></aside>
+</div>
+<dialog class="finder" aria-label="दस्तावेज़ में खोजें" data-index="../../../guide/search/hi.json" data-base="../" data-none="कोई नतीजा नहीं। कोई और शब्द आज़माएँ।"><input type="search" placeholder="दस्तावेज़ में खोजें" aria-label="दस्तावेज़ में खोजें" autocomplete="off" spellcheck="false"><ul></ul></dialog>
+<script src="../../../gh.js?v=10" defer></script>
+<script src="../../../search.js?v=10" defer></script>
+<script src="../../../guide/langs.js?v=10" defer></script>
+<script src="../../../docs.js?v=10" defer></script>
+</body>
+</html>

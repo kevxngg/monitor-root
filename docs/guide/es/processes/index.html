@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Procesos · Monitor Root</title>
+<meta name="description" content="Apps, procesos en segundo plano y de Android con su uso de CPU, memoria y disco.">
+<link rel="canonical" href="https://kevxngg.github.io/monitor-root/guide/es/processes/">
+<link rel="alternate" hreflang="en" href="https://kevxngg.github.io/monitor-root/guide/processes/">
+<link rel="alternate" hreflang="es" href="https://kevxngg.github.io/monitor-root/guide/es/processes/">
+<link rel="alternate" hreflang="pt" href="https://kevxngg.github.io/monitor-root/guide/pt/processes/">
+<link rel="alternate" hreflang="fr" href="https://kevxngg.github.io/monitor-root/guide/fr/processes/">
+<link rel="alternate" hreflang="de" href="https://kevxngg.github.io/monitor-root/guide/de/processes/">
+<link rel="alternate" hreflang="it" href="https://kevxngg.github.io/monitor-root/guide/it/processes/">
+<link rel="alternate" hreflang="pl" href="https://kevxngg.github.io/monitor-root/guide/pl/processes/">
+<link rel="alternate" hreflang="tr" href="https://kevxngg.github.io/monitor-root/guide/tr/processes/">
+<link rel="alternate" hreflang="vi" href="https://kevxngg.github.io/monitor-root/guide/vi/processes/">
+<link rel="alternate" hreflang="id" href="https://kevxngg.github.io/monitor-root/guide/id/processes/">
+<link rel="alternate" hreflang="ru" href="https://kevxngg.github.io/monitor-root/guide/ru/processes/">
+<link rel="alternate" hreflang="uk" href="https://kevxngg.github.io/monitor-root/guide/uk/processes/">
+<link rel="alternate" hreflang="ar" href="https://kevxngg.github.io/monitor-root/guide/ar/processes/">
+<link rel="alternate" hreflang="hi" href="https://kevxngg.github.io/monitor-root/guide/hi/processes/">
+<link rel="alternate" hreflang="zh" href="https://kevxngg.github.io/monitor-root/guide/zh/processes/">
+<link rel="alternate" hreflang="ja" href="https://kevxngg.github.io/monitor-root/guide/ja/processes/">
+<link rel="alternate" hreflang="ko" href="https://kevxngg.github.io/monitor-root/guide/ko/processes/">
+<link rel="alternate" hreflang="x-default" href="https://kevxngg.github.io/monitor-root/guide/processes/">
+<meta name="theme-color" content="#0E1013">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Procesos · Monitor Root">
+<meta property="og:description" content="Apps, procesos en segundo plano y de Android con su uso de CPU, memoria y disco.">
+<meta property="og:image" content="https://kevxngg.github.io/monitor-root/img/bg-poster.jpg?v=2">
+<link rel="icon" href="../../../img/logo.svg">
+<link rel="stylesheet" href="../../../site.css?v=10">
+<link rel="stylesheet" href="../../../docs.css?v=10">
+</head>
+<body class="docs" data-root="../../../" data-slug="processes">
+<div class="offer" hidden><span></span><a></a><button type="button" aria-label="Cerrar">✕</button></div>
+<header class="dhead">
+<button class="dmenu" type="button" aria-expanded="false" aria-controls="dnav" aria-label="Menú"><svg aria-hidden="true"><use href="../../../icons.svg#i-list"/></svg></button>
+<a class="player" href="../../../?lang=es"><img src="../../../img/logo.svg" width="30" height="30" alt=""><b>Monitor Root</b></a>
+<a class="dhead__docs" href="../">Documentación</a>
+<button class="find" type="button" data-find><svg aria-hidden="true"><use href="../../../icons.svg#i-find"/></svg><span>Buscar en la documentación</span><kbd>Ctrl K</kbd></button>
+<details class="glang"><summary><svg aria-hidden="true"><use href="../../../icons.svg#i-lang"/></svg><span>Español</span></summary><ul><li><a href="../../../guide/processes/" lang="en" hreflang="en">English</a></li><li><a href="../../../guide/es/processes/" lang="es" hreflang="es" aria-current=true>Español</a></li><li><a href="../../../guide/pt/processes/" lang="pt" hreflang="pt">Português</a></li><li><a href="../../../guide/fr/processes/" lang="fr" hreflang="fr">Français</a></li><li><a href="../../../guide/de/processes/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../../../guide/it/processes/" lang="it" hreflang="it">Italiano</a></li><li><a href="../../../guide/pl/processes/" lang="pl" hreflang="pl">Polski</a></li><li><a href="../../../guide/tr/processes/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="../../../guide/vi/processes/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="../../../guide/id/processes/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="../../../guide/ru/processes/" lang="ru" hreflang="ru">Русский</a></li><li><a href="../../../guide/uk/processes/" lang="uk" hreflang="uk">Українська</a></li><li><a href="../../../guide/ar/processes/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../../../guide/hi/processes/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="../../../guide/zh/processes/" lang="zh" hreflang="zh">中文</a></li><li><a href="../../../guide/ja/processes/" lang="ja" hreflang="ja">日本語</a></li><li><a href="../../../guide/ko/processes/" lang="ko" hreflang="ko">한국어</a></li></ul></details>
+<a class="dhead__gh" href="https://github.com/kevxngg/monitor-root" aria-label="GitHub"><svg aria-hidden="true"><use href="../../../icons.svg#i-gh"/></svg></a>
+<a class="play" href="https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk"><svg aria-hidden="true"><use href="../../../icons.svg#i-down"/></svg><span>Descargar APK</span></a>
+</header>
+<div class="dwrap">
+<nav class="dnav" id="dnav" aria-label="Documentación"><ul><li><b>Primeros pasos</b><ul><li><a href="../quick/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bolt"/></svg>Inicio rápido</a></li><li><a href="../about/"><svg aria-hidden="true"><use href="../../../icons.svg#i-info"/></svg>Qué es Monitor Root</a></li><li><a href="../install/"><svg aria-hidden="true"><use href="../../../icons.svg#i-down"/></svg>Instalar y actualizar</a></li><li><a href="../access/"><svg aria-hidden="true"><use href="../../../icons.svg#i-key"/></svg>Root, Shizuku o ninguno</a></li></ul></li><li><b>Guía de uso</b><ul><li><a href="../interface/"><svg aria-hidden="true"><use href="../../../icons.svg#i-grid"/></svg>Moverse por la app</a></li><li><a href="../processes/" aria-current=page><svg aria-hidden="true"><use href="../../../icons.svg#i-grid"/></svg>Procesos</a></li><li><a href="../performance/"><svg aria-hidden="true"><use href="../../../icons.svg#i-pulse"/></svg>Rendimiento</a></li><li><a href="../history/"><svg aria-hidden="true"><use href="../../../icons.svg#i-history"/></svg>Historial del sistema</a></li><li><a href="../network/"><svg aria-hidden="true"><use href="../../../icons.svg#i-net"/></svg>Red</a></li><li><a href="../app-history/"><svg aria-hidden="true"><use href="../../../icons.svg#i-history"/></svg>Historial de aplicaciones</a></li><li><a href="../battery/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bolt"/></svg>Batería</a></li><li><a href="../startup/"><svg aria-hidden="true"><use href="../../../icons.svg#i-speed"/></svg>Aplicaciones de arranque</a></li><li><a href="../details/"><svg aria-hidden="true"><use href="../../../icons.svg#i-list"/></svg>Detalles</a></li><li><a href="../services/"><svg aria-hidden="true"><use href="../../../icons.svg#i-puzzle"/></svg>Servicios</a></li><li><a href="../users/"><svg aria-hidden="true"><use href="../../../icons.svg#i-people"/></svg>Usuarios</a></li></ul></li><li><b>Herramientas</b><ul><li><a href="../floating/"><svg aria-hidden="true"><use href="../../../icons.svg#i-float"/></svg>Monitor flotante</a></li><li><a href="../games/"><svg aria-hidden="true"><use href="../../../icons.svg#i-game"/></svg>Modo juego</a></li><li><a href="../power/"><svg aria-hidden="true"><use href="../../../icons.svg#i-speed"/></svg>Modo de energía</a></li><li><a href="../alerts/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bell"/></svg>Alertas</a></li><li><a href="../settings/"><svg aria-hidden="true"><use href="../../../icons.svg#i-gear"/></svg>Configuración</a></li></ul></li><li><b>Ayuda</b><ul><li><a href="../help/"><svg aria-hidden="true"><use href="../../../icons.svg#i-help"/></svg>Si algo no funciona</a></li><li><a href="../metrics/"><svg aria-hidden="true"><use href="../../../icons.svg#i-pulse"/></svg>Qué significa cada lectura</a></li><li><a href="../faq/"><svg aria-hidden="true"><use href="../../../icons.svg#i-help"/></svg>Preguntas</a></li><li><a href="../privacy/"><svg aria-hidden="true"><use href="../../../icons.svg#i-shield"/></svg>Permisos y privacidad</a></li><li><a href="../build/"><svg aria-hidden="true"><use href="../../../icons.svg#i-code"/></svg>Compilar desde el código</a></li><li><a href="../changelog/"><svg aria-hidden="true"><use href="../../../icons.svg#i-update"/></svg>Notas del parche</a></li></ul></li></ul></nav>
+<main>
+<p class="crumb">Guía de uso</p>
+<h1>Procesos</h1>
+<p class="dlead">Apps, procesos en segundo plano y de Android con su uso de CPU, memoria y disco. Finaliza tareas o activa el modo de eficiencia.</p>
+<div class="prose"><img class="shot" src="../../../img/l10n/es/processes.jpg" width="720" height="1493" loading="lazy" alt="Procesos"><p>La lista se puede ver de cuatro formas: <strong>Apps</strong>, <strong>Árbol</strong>, <strong>Lista</strong> y <strong>Distribución</strong>, donde cada app es tan grande como lo que ocupa.</p><p>Toca el título de una columna para ordenar. Mantenlo pulsado para elegir las columnas y arrastra su borde para cambiar el ancho.</p><h2 id="actions">Qué puedes hacer con una app</h2><p>Toca una app para ver sus detalles y lo que puedes hacer con ella: <strong>Finalizar tarea</strong>, <strong>Modo de eficiencia</strong>, <strong>Reglas por app</strong> y <strong>Archivos abiertos</strong>. Las reglas y los archivos necesitan root.</p><div class="tbl "><table><thead><tr><th scope="col">Opción</th><th scope="col">Qué hace</th></tr></thead><tbody><tr><th scope="row">Finalizar tarea</th><td>Cierra la app al momento. Lo que no hayas guardado en ella se pierde.</td></tr><tr><th scope="row">Modo de eficiencia</th><td>Baja la prioridad de la app y la limita en segundo plano.</td></tr><tr><th scope="row">Reglas por app</th><td>Prioridad y núcleos propios para cada app, que se aplican cada vez que se abre. Necesita root.</td></tr><tr><th scope="row">Archivos abiertos</th><td>Los archivos, dispositivos y conexiones que tiene abiertos. Necesita root.</td></tr></tbody></table></div><p class="note note--warn">Es un proceso del sistema. Si lo finalizas, el teléfono puede volverse inestable o reiniciarse.</p><h2 id="rules">Reglas por app</h2><p>Monitor la vuelve a aplicar cada vez que la app se abre, mientras Monitor esté abierto.</p><p class="names"><span>Prioridad</span><span>Núcleos que puede usar</span></p><h2 id="colors">Colores de procesos</h2><p>Colorea las filas de Procesos y Detalles según el tipo de proceso.</p><p class="names"><span>Procesos suspendidos</span><span>Sistema y procesos nativos</span><span>Servicios y apps en segundo plano</span></p><h2 id="basic">Básico</h2><p>Modo básico: Android solo deja ver los procesos de Monitor. Conecta con root o con Shizuku para verlos todos.</p></div>
+<nav class="steps"><a class="steps__prev" href="../interface/"><small>Anterior</small><b>Moverse por la app</b></a><a class="steps__next" href="../performance/"><small>Siguiente</small><b>Rendimiento</b></a></nav>
+<footer class="dfoot"><p>Licencia GNU AGPL v3. El estilo Argus viene de <a href="https://github.com/Ray-lea/Argus">Argus</a>, de Ray-lea y sus colaboradores, con la misma licencia.</p><p>Monitor Root es un proyecto de kevxngg. Sin relación con Microsoft ni Apple.</p><p><a href="https://github.com/kevxngg/monitor-root/issues/new">¿Ves un error en este texto? Las correcciones son bienvenidas.</a></p></footer>
+</main>
+<aside class="dtoc"><b>En esta página</b><ul><li><a href="#actions">Qué puedes hacer con una app</a></li><li><a href="#rules">Reglas por app</a></li><li><a href="#colors">Colores de procesos</a></li><li><a href="#basic">Básico</a></li></ul></aside>
+</div>
+<dialog class="finder" aria-label="Buscar en la documentación" data-index="../../../guide/search/es.json" data-base="../" data-none="Sin resultados. Prueba con otra palabra."><input type="search" placeholder="Buscar en la documentación" aria-label="Buscar en la documentación" autocomplete="off" spellcheck="false"><ul></ul></dialog>
+<script src="../../../gh.js?v=10" defer></script>
+<script src="../../../search.js?v=10" defer></script>
+<script src="../../../guide/langs.js?v=10" defer></script>
+<script src="../../../docs.js?v=10" defer></script>
+</body>
+</html>
