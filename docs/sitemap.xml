@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://kevxngg.github.io/monitor-root/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://kevxngg.github.io/monitor-root/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/es/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/pt/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/fr/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/de/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/it/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/pl/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/tr/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/vi/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/id/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/ru/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/uk/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/ar/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/hi/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/zh/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/ja/</loc></url>
+  <url><loc>https://kevxngg.github.io/monitor-root/guide/ko/</loc></url>
 </urlset>
