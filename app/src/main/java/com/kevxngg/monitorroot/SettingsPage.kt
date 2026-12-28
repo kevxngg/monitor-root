@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -78,9 +79,13 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             SectionLabel(tr("General"))
-            SettingCard(Icons.Outlined.Language, tr("Idioma"), tr("Idioma de la aplicación")) {
+            SettingCard(Icons.Outlined.Language, tr("Idioma"), tr("Idioma de la aplicación"), modifier = Modifier.tourTarget("settings:lang")) {
                 val codes = listOf("") + I18n.LANGS.map { it.first }
-                val names = listOf(tr("Usar idioma del sistema")) + I18n.LANGS.map { it.second }
+                // Its own name, and below what it is called in the current language
+                val names = listOf(tr("Usar idioma del sistema")) + I18n.LANGS.map { (code, own, _) ->
+                    val here = I18n.nameOf(code)
+                    if (here.equals(own, ignoreCase = true)) own else "$own\n$here"
+                }
                 WinDropdown(names, codes.indexOf(Prefs.language).coerceAtLeast(0)) {
                     Prefs.language = codes[it]
                     Prefs.save()
@@ -90,10 +95,12 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
             SettingCard(
                 Icons.Outlined.AdminPanelSettings, tr("Conexión"),
                 if (RootShell.viaShizuku) tr("Shizuku: lectura del sistema. El modo de energía y los ajustes de CPU y GPU necesitan root.")
+                else if (RootShell.basic) tr("Básico: solo lo que Android muestra a cualquier app. Con Shizuku o root se ven todos los procesos y sensores.")
                 else tr("Root: todas las funciones."),
+                modifier = Modifier.tourTarget("settings:access"),
             ) {
-                WinDropdown(listOf(tr("Root"), tr("Shizuku")), if (Prefs.accessMode == 1) 1 else 0) {
-                    if (it != (if (Prefs.accessMode == 1) 1 else 0)) {
+                WinDropdown(listOf(tr("Root"), tr("Shizuku"), tr("Básico")), Prefs.accessMode.coerceIn(0, 2)) {
+                    if (it != Prefs.accessMode.coerceIn(0, 2)) {
                         Prefs.accessMode = it
                         Prefs.save()
                         // Restart the app to connect using the chosen mode (the old shell is closed off
@@ -106,7 +113,7 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
                     }
                 }
             }
-            SettingCard(Icons.Outlined.Dashboard, tr("Estilo de interfaz"), tr("Cambia el diseño de toda la app. Se reinicia para aplicarlo.")) {
+            SettingCard(Icons.Outlined.Dashboard, tr("Estilo de interfaz"), tr("Cambia el diseño de toda la app. Se reinicia para aplicarlo."), modifier = Modifier.tourTarget("settings:style")) {
                 WinDropdown(UiStyles.NAMES, Prefs.uiStyle.coerceIn(0, UiStyles.NAMES.size - 1)) {
                     if (it != Prefs.uiStyle) {
                         Prefs.uiStyle = it
@@ -115,13 +122,21 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
                     }
                 }
             }
-            SettingCard(Icons.Outlined.Palette, tr("Tema de la aplicación"), tr("Elige la apariencia de la app")) {
-                WinDropdown(
-                    listOf(tr("Usar configuración del sistema"), tr("Claro"), tr("Oscuro"), tr("Negro puro")),
-                    Prefs.theme.coerceIn(0, 3),
-                ) {
-                    Prefs.theme = it; Prefs.save()
-                }
+            var themes by remember { mutableStateOf(false) }
+            SettingCard(
+                Icons.Outlined.Palette, tr("Tema de la aplicación"), Themes.name(Prefs.theme),
+                modifier = Modifier.tourTarget("settings:theme").clip(corner(6)).clickable { themes = true },
+            ) {
+                TextButton(onClick = { themes = true }) { Text(tr("Cambiar")) }
+            }
+            if (themes) ThemeDialog(Prefs.uiStyle != UiStyles.MACOS && isSystemInDarkTheme()) { themes = false }
+            var accents by remember { mutableStateOf(false) }
+            SettingCard(Icons.Outlined.Colorize, tr("Color de acento"), tr("Botones, selección y detalles de toda la app"), modifier = Modifier.tourTarget("settings:accent").clip(corner(6)).clickable { accents = true }) {
+                AccentButton { accents = true }
+            }
+            if (accents) AccentDialog { accents = false }
+            if (Prefs.uiStyle != UiStyles.WINDOWS) SettingCard(Icons.Outlined.ShowChart, tr("Gráficos continuos"), tr("Las curvas se deslizan entre lecturas. Apágalo para gastar menos batería."), modifier = Modifier.tourTarget("settings:smooth")) {
+                WinSwitch(Prefs.smoothCharts) { Prefs.smoothCharts = it; Prefs.save() }
             }
             SettingCard(Icons.Outlined.FormatSize, tr("Tamaño del texto"), tr("Agranda los textos de la app")) {
                 WinDropdown(listOf(tr("Normal"), tr("Grande"), tr("Muy grande")), Prefs.fontSize.coerceIn(0, FontScale.LEVELS.size - 1)) {
@@ -256,12 +271,17 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
                     Thread {
                         pkgs.forEach { pkg ->
                             Actions.setEfficiency(pkg, emptyList(), false)
-                            RootShell.run("for p in \$(pidof ${Actions.q(pkg)}); do renice -n 0 -p \$p; done")
                         }
+                        Actions.normalPriority(pkgs)
                     }.start()
                 }) {
                     Text(tr("Quitar todas"))
                 }
+            }
+            Spacer(Modifier.height(8.dp))
+            SectionLabel(tr("Reglas por app"))
+            SettingCard(Icons.Outlined.Tune, tr("Apps con regla"), tr("%d apps con prioridad o núcleos propios. Se crean en el menú de cada app, en Procesos.", Rules.all.size), modifier = Modifier.tourTarget("settings:rules")) {
+                TextButton(enabled = Rules.all.isNotEmpty(), onClick = { Thread { Rules.clear() }.start() }) { Text(tr("Quitar todas")) }
             }
             Spacer(Modifier.height(8.dp))
             SectionLabel(tr("Actualizaciones"))

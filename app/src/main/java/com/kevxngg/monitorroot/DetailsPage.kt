@@ -77,12 +77,12 @@ fun DetailsPage(
         val suspended = p.state == 'T' || p.state == 't'
         // With Shizuku you cannot send signals or change priorities of other apps;
         // apps can still be closed with "am force-stop".
-        val shizuku = RootShell.viaShizuku
+        val shizuku = RootShell.noRoot
         fun rootLabel(text: String) = if (shizuku) "$text (${tr("solo con root")})" else text
         return listOf(
             MenuEntry(
-                if (shizuku && p.pkg == null) rootLabel(tr("Finalizar tarea")) else tr("Finalizar tarea"),
-                Icons.Outlined.Block, enabled = !shizuku || p.pkg != null,
+                if (!RootShell.canEnd(p.pkg)) rootLabel(tr("Finalizar tarea")) else tr("Finalizar tarea"),
+                Icons.Outlined.Block, enabled = RootShell.canEnd(p.pkg),
             ) { confirmEnd = p to false },
             MenuEntry(rootLabel(tr("Finalizar árbol de procesos")), Icons.Outlined.AccountTree, enabled = !shizuku) { confirmEnd = p to true },
             MenuEntry(
@@ -130,8 +130,8 @@ fun DetailsPage(
         PageHeader(tr("Detalles")) {
             CmdButton(Icons.Outlined.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
             CmdButton(
-                Icons.Outlined.Block, tr("Finalizar tarea"), enabled = selected != null && !(RootShell.viaShizuku && selected.pkg == null),
-                disabledHint = if (selected != null) tr("Con Shizuku solo se pueden finalizar apps. Los procesos del sistema necesitan root.") else null,
+                Icons.Outlined.Block, tr("Finalizar tarea"), enabled = selected != null && RootShell.canEnd(selected.pkg),
+                disabledHint = if (selected != null) endHint() else null,
             ) { selected?.let { confirmEnd = it to false } }
             CmdMore(selected?.let { menuFor(it).drop(1) } ?: listOf(MenuEntry(tr("Selecciona un proceso"), enabled = false) {}))
         }
@@ -197,7 +197,7 @@ fun DetailsPage(
                 val pids = if (tree) Actions.tree(p.pid, s.processes) else listOf(p.pid)
                 val pkg = p.pkg
                 scope.launch(Dispatchers.IO) {
-                    if (RootShell.viaShizuku && pkg != null) Actions.forceStop(pkg) else Actions.kill(pids)
+                    if (RootShell.noRoot && pkg != null) Actions.forceStop(pkg) else Actions.kill(pids)
                     Feedback.show(tr("Se finalizó %s", p.name))
                 }
                 selPid = null

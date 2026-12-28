@@ -318,7 +318,7 @@ object CpuPower {
 
 @Composable
 fun CpuPowerSection() {
-    if (RootShell.viaShizuku) {
+    if (RootShell.noRoot) {
         RootOnlyCard(tr("Modo de energía y ajustes avanzados de la CPU"))
         return
     }

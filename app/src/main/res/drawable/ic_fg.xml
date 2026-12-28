@@ -1,23 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "insights" icon from Material Icons (Apache 2.0), the same one shown in About -->
+<!-- The logo in one colour: notifications, Quick Settings and themed icons -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="2.4"
-        android:scaleY="2.4"
-        android:translateX="25.2"
-        android:translateY="25.2">
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M21,8c-1.45,0 -2.26,1.44 -1.93,2.51l-3.55,3.56c-0.3,-0.09 -0.74,-0.09 -1.04,0l-2.55,-2.55C12.27,10.45 11.46,9 10,9c-1.45,0 -2.27,1.44 -1.93,2.52l-4.56,4.55C2.44,15.74 1,16.55 1,18c0,1.1 0.9,2 2,2c1.45,0 2.26,-1.44 1.93,-2.51l4.55,-4.56c0.3,0.09 0.74,0.09 1.04,0l2.55,2.55C12.73,16.55 13.54,18 15,18c1.45,0 2.27,-1.44 1.93,-2.52l3.56,-3.55C21.56,12.26 23,11.45 23,10C23,8.9 22.1,8 21,8z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M15,9L15.94,6.93L18,6L15.94,5.07L15,3L14.08,5.07L12,6L14.08,6.93Z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M3.5,11L4,9L6,8.5L4,8L3.5,6L3,8L1,8.5L3,9Z" />
-    </group>
+    <path
+        android:pathData="M45,27V33M45,75V81M27,45H33M75,45H81M54,27V33M54,75V81M27,54H33M75,54H81M63,27V33M63,75V81M27,63H33M75,63H81"
+        android:strokeColor="#FFFFFF"
+        android:strokeAlpha="0.7"
+        android:strokeWidth="3" />
+    <path
+        android:pathData="M37.5,34.5H70.5A3,3 0 0,1 73.5,37.5V70.5A3,3 0 0,1 70.5,73.5H37.5A3,3 0 0,1 34.5,70.5V37.5A3,3 0 0,1 37.5,34.5Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.5" />
+    <path
+        android:pathData="M36.2,55H45L50,45L57,64L61.5,55H71.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.8" />
 </vector>

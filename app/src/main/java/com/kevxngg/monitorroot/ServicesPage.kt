@@ -161,8 +161,8 @@ fun ServicesPage(s: Snapshot, query: String, onRun: () -> Unit, onGoDetails: (In
 
     // With Shizuku, native services can't be started or stopped (they need root)
     fun label(text: String, native: Boolean) =
-        if (native && RootShell.viaShizuku) "$text (${tr("solo con root")})" else text
-    fun allowed(native: Boolean) = !(native && RootShell.viaShizuku)
+        if (native && RootShell.noRoot) "$text (${tr("solo con root")})" else text
+    fun allowed(native: Boolean) = !RootShell.basic && !(native && RootShell.noRoot)
 
     fun menuFor(sv: Service) = listOfNotNull(
         if (sv.native) MenuEntry(label(tr("Iniciar"), true), Icons.Outlined.PlayArrow, enabled = !sv.running && allowed(true)) { act(sv, "start") } else null,

@@ -103,12 +103,12 @@ object StartupGuard {
      * Returns the apps changed. Cheap when nothing changed: only PackageManager is asked.
      */
     fun enforce(ctx: Context, atBoot: Boolean): List<String> {
-        if (!enabled(ctx) || RootShell.viaShizuku) return emptyList()
+        if (!enabled(ctx) || RootShell.noRoot) return emptyList()
         val pm = ctx.packageManager
         val todo = watched(ctx).filter { it != ctx.packageName }
             .associateWith { pkg -> enabledBootReceivers(pm, pkg) }
             .filterValues { it.isNotEmpty() }
-        if (todo.isEmpty() || !RootShell.open() || RootShell.viaShizuku) return emptyList()
+        if (todo.isEmpty() || !RootShell.open() || RootShell.noRoot) return emptyList()
         val script = todo.entries.joinToString("\n") { (pkg, comps) ->
             val off = comps.joinToString("; ") { "pm disable ${Actions.q("${it.packageName}/${it.className}")} >/dev/null 2>&1" }
             if (atBoot) "$off; echo ${Actions.q("done $pkg")}"
