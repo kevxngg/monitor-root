@@ -4,10 +4,11 @@
 - Twelve color themes besides light, dark and pure black: Midnight, Nord, Dracula, Forest, Coffee, Gruvbox, Solarized dark and light, High contrast, Paper, Lavender and Mint. Each one works in the three styles.
 - Six new languages: Hindi, Indonesian, Turkish, Vietnamese, Polish and Ukrainian, 17 in all. The list shows each language in its own writing and in yours.
 - New logo.
+- Guide on the website, in the 17 languages: how to connect Monitor and how to use each section.
 - After updating, the guide lights the new options one by one, as in the last version, with the ones of the style you use.
 - Processes can be seen in four ways: by app, as a tree (each process under the one that started it), as a plain list, or as a map where each app is as big as the memory or CPU it takes.
 - Network column in Processes: how fast each app is downloading and uploading right now.
-- System history: a new tab with CPU, memory, GPU, network, disk, battery and temperature over the last 24 hours. Slide your finger along the chart and a small card shows the reading and the apps that were busy at that moment; the time with Monitor closed is a dashed line. It is recorded only while Monitor is open and never leaves the phone.
+- System history: a new tab with CPU, memory, GPU, network, disk, battery and temperature over the last 24 hours. Slide your finger along the chart and a small card shows the reading and the apps that were busy at that moment. It also covers the time with Monitor closed: it takes a short reading every few minutes, only when the phone is already awake, and adds what Android itself records about the processor, the network and the battery. There is no notification, nothing stays running in the background, and nothing leaves the phone.
 - Rules per app (root): give an app its own priority and choose the cores it can use. Monitor applies them again each time the app opens, while Monitor is open.
 - Open files (root): see the files, devices and connections a process has open.
 - Basic mode: Monitor now opens without root and without Shizuku, and shows what Android lets any app see. What needs more access says so.

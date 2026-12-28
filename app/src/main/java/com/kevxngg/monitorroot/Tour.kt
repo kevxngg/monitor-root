@@ -127,6 +127,10 @@ object Tour {
             "Nuevo: qué hacía el teléfono en las últimas 24 horas y qué apps estaban activas en cada momento.",
         ),
         Step(
+            "5.0-timeline-card", "timeline:chart", "Desliza el dedo por el gráfico",
+            "Nuevo: un recuadro sigue al dedo con la lectura y las apps de ese momento. Con Monitor cerrado se usa lo que registra Android.",
+        ),
+        Step(
             "5.0-style-nav", "nav:SETTINGS", "Estilo Argus",
             "Nuevo en Configuración: un tercer diseño para toda la app, con tarjetas de resumen, panel de detalles y gráficos continuos.",
             go = Page.SETTINGS,
