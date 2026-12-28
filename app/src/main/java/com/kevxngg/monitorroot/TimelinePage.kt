@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -19,18 +18,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.DateFormat
 import java.util.Date
 
-private val RANGES = listOf(15 * 60_000L to "15 min", 3_600_000L to "1 h", 6 * 3_600_000L to "6 h", 24 * 3_600_000L to "24 h")
+private val RANGES = listOf(15 * 60_000L, 3_600_000L, 6 * 3_600_000L, 24 * 3_600_000L)
 
 private enum class Metric(val title: String, val res: Res, val pct: Boolean, val value: (Timeline.Frame) -> Float?) {
     CPU("CPU", Res.CPU, true, { it.cpu }),
@@ -38,10 +39,14 @@ private enum class Metric(val title: String, val res: Res, val pct: Boolean, val
     GPU("GPU", Res.GPU, true, { it.gpu }),
     NET("Red", Res.WIFI, false, { it.netBps.toFloat() }),
     DISK("Disco", Res.DISK, false, { it.diskBps?.toFloat() }),
+    HEAT("Temperatura", Res.TEMP, true, { it.temp }),
     BATT("Batería", Res.TEMP, true, { it.batt?.toFloat() }),
 }
 
+private fun Metric.color(win: Win): Color = if (this == Metric.HEAT) ArgusTheme.temp(win.dark) else res.color(win)
+
 /** System history: the last hours of each resource and which apps were busy at a given moment. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TimelinePage(query: String, onRun: () -> Unit) {
     val win = LocalWin.current
@@ -50,16 +55,16 @@ fun TimelinePage(query: String, onRun: () -> Unit) {
     var picked by remember { mutableStateOf<Long?>(null) }
     var confirm by remember { mutableStateOf(false) }
     val frames = remember(Timeline.version) { Timeline.all() }
-    val span = RANGES[range].first
+    val span = RANGES[range]
     val end = remember(Timeline.version) { System.currentTimeMillis() }
-    val start = end - span
-    val slot = maxOf(Timeline.STEP_MS, span / 300)
-    val shown = remember(frames, range) { frames.filter { it.t >= start } }
-    val main = remember(shown, metric) { Timeline.peaks(shown, start, slot, metric.value) }
-    val temp = remember(shown) { Timeline.peaks(shown, start, slot) { it.temp } }
+    val shown = remember(frames, range) { frames.filter { it.t >= end - span } }
+    val start = Timeline.start(shown, end, span)
+    val slot = Timeline.slot(end - start)
+    val gap = maxOf(60_000L, slot * 3 / 2)
+    // A little before the left edge too, so the curve comes in from outside
+    val main = remember(frames, range, metric) { Timeline.averages(frames.filter { it.t >= start - gap }, slot, metric.value) }
     val top = if (metric.pct) 100f else niceScale(main.values.filterNotNull().maxOrNull() ?: 0f, 1_048_576f)
-    val color = metric.res.color(win)
-    val tempColor = ArgusTheme.temp(win.dark)
+    val color = metric.color(win)
     val moment = picked?.takeIf { it >= start }?.let { Timeline.nearest(shown, it) } ?: shown.lastOrNull()
     val time = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
     val timeSec = remember { DateFormat.getTimeInstance(DateFormat.MEDIUM) }
@@ -80,11 +85,11 @@ fun TimelinePage(query: String, onRun: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(box.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Metric.entries.forEach { m -> Pill(tr(m.title), m == metric, m.res.color(win)) { metric = m } }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Metric.entries.forEach { m -> Pill(tr(m.title), m == metric, m.color(win)) { metric = m } }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Segmented(RANGES.map { it.second to null }, range) { range = it; picked = null }
+                    Segmented(RANGES.map { (if (it < 3_600_000L) tr("%d min", it / 60_000L) else tr("%d h", it / 3_600_000L)) to null }, range) { range = it; picked = null }
                 }
                 if (shown.isEmpty()) {
                     Text(
@@ -94,20 +99,23 @@ fun TimelinePage(query: String, onRun: () -> Unit) {
                     )
                 } else {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(if (metric.pct) "100%" else formatRate(top), fontSize = 11.sp, color = color, style = TabularStyle)
-                        if (temp.values.any { it != null }) Text("${tr("Temperatura")} · 100 °C", fontSize = 11.sp, color = tempColor, style = TabularStyle)
+                        Text(tr(metric.title), fontSize = 12.sp, color = win.sub)
+                        Text(if (metric == Metric.HEAT) "100 °C" else if (metric.pct) "100%" else formatRate(top), fontSize = 12.sp, color = win.sub, style = TabularStyle)
                     }
-                    StepChart(
-                        main.times, main.values, top, color, start, end, gapMs = maxOf(3 * Timeline.STEP_MS, slot * 2),
-                        Modifier.fillMaxWidth().height(200.dp)
-                            .pointerInput(start, end) { detectTapGestures { o -> picked = start + ((end - start) * (o.x / size.width).coerceIn(0f, 1f)).toLong() } }
-                            .pointerInput(start, end) {
-                                detectHorizontalDragGestures { c, _ -> c.consume(); picked = start + ((end - start) * (c.position.x / size.width).coerceIn(0f, 1f)).toLong() }
-                            },
-                        second = temp.values, secondColor = tempColor, cursor = moment?.t?.takeIf { picked != null },
-                    )
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        listOf(start, (start + end) / 2, end).forEach { Text(time.format(Date(it)), fontSize = 11.sp, color = win.sub, style = TabularStyle) }
+                    // Time runs from left to right in every language, and its labels with it
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        HistoryChart(
+                            main, top, color, start, end, gap,
+                            Modifier.fillMaxWidth().height(200.dp)
+                                .pointerInput(start, end) { detectTapGestures { o -> picked = start + ((end - start) * (o.x / size.width).coerceIn(0f, 1f)).toLong() } }
+                                .pointerInput(start, end) {
+                                    detectHorizontalDragGestures { c, _ -> c.consume(); picked = start + ((end - start) * (c.position.x / size.width).coerceIn(0f, 1f)).toLong() }
+                                },
+                            cursor = moment?.t?.takeIf { picked != null },
+                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            listOf(start, (start + end) / 2, end).forEach { Text(time.format(Date(it)), fontSize = 11.sp, color = win.sub, style = TabularStyle) }
+                        }
                     }
                 }
             }
@@ -149,9 +157,9 @@ private fun MomentCard(f: Timeline.Frame, time: String, chosen: Boolean, query: 
         if (top.isNotEmpty()) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(win.divider))
             Row {
-                Text(tr("Más activas en ese momento"), fontSize = 12.sp, color = win.sub, modifier = Modifier.weight(1f))
+                Text(tr("Más activas en ese momento"), fontSize = 12.sp, lineHeight = 15.sp, color = win.sub, modifier = Modifier.weight(1f))
                 Text("CPU", fontSize = 12.sp, color = win.sub, textAlign = TextAlign.End, modifier = Modifier.width(64.dp))
-                Text(tr("Memoria"), fontSize = 12.sp, color = win.sub, textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.width(88.dp))
+                Text(tr("Memoria"), fontSize = 12.sp, color = win.sub, textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(88.dp).padding(start = 8.dp))
             }
             top.forEach {
                 Row {
