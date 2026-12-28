@@ -263,10 +263,12 @@ class TimelineTest {
         assertEquals(listOf(15_000L, 30_000L, 180_000L, 720_000L), listOf(900_000L, 3_600_000L, 6 * 3_600_000L, day).map(Timeline::slot))
     }
 
-    @Test fun theTimeWithMonitorClosedSplitsTheCurve() {
-        val s = Timeline.Series(longArrayOf(0, 15, 30, 300, 315, 330), listOf(1f, 2f, 3f, 4f, null, 5f))
-        assertEquals(listOf(0..2, 3..3, 5..5), Timeline.segments(s, 60))
-        assertEquals(emptyList<IntRange>(), Timeline.segments(Timeline.Series(LongArray(0), emptyList()), 60))
+    @Test fun missingReadingsDoNotCutTheCurve() {
+        val s = Timeline.averages(listOf(frame(0, 1f), frame(15_000, null), frame(30_000, 3f), frame(300_000, 4f)), 15_000) { it.cpu }
+        assertEquals(listOf(0L, 30_000L, 300_000L), s.times.toList())
+        assertEquals(listOf(1f, 3f, 4f), s.values)
+        assertTrue(Timeline.hasGap(s, 60_000))
+        assertTrue(!Timeline.hasGap(s, 270_000))
     }
 }
 
