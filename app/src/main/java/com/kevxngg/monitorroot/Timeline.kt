@@ -121,7 +121,7 @@ object Timeline {
         )
     }
 
-    class Series(val times: LongArray, val values: List<Float?>)
+    class Series(val times: LongArray, val values: List<Float>)
 
     /** The chart begins at the first record of the range: before it there is nothing to see. */
     fun start(shown: List<Frame>, end: Long, span: Long): Long =
@@ -135,27 +135,15 @@ object Timeline {
      * record adds a point and does not reshape the curve already drawn.
      */
     fun averages(frames: List<Frame>, slotMs: Long, value: (Frame) -> Float?): Series {
-        val slots = frames.groupBy { it.t / slotMs }.toSortedMap()
+        val slots = frames.filter { value(it)?.isFinite() == true }.groupBy { it.t / slotMs }.toSortedMap().values
         return Series(
-            LongArray(slots.size).also { a -> slots.values.forEachIndexed { i, l -> a[i] = l.sumOf { it.t } / l.size } },
-            slots.values.map { l -> l.mapNotNull(value).filter { it.isFinite() }.takeIf { it.isNotEmpty() }?.average()?.toFloat() },
+            LongArray(slots.size).also { a -> slots.forEachIndexed { i, l -> a[i] = l.sumOf { it.t } / l.size } },
+            slots.map { l -> l.mapNotNull(value).average().toFloat() },
         )
     }
 
-    /** Runs of points with a value and no more than [gapMs] between them. */
-    fun segments(s: Series, gapMs: Long): List<IntRange> {
-        val out = ArrayList<IntRange>()
-        var from = -1
-        for (i in s.times.indices) {
-            if (s.values[i] == null) {
-                if (from >= 0) out += from until i
-                from = -1
-            } else if (from < 0) from = i
-            else if (s.times[i] - s.times[i - 1] > gapMs) { out += from until i; from = i }
-        }
-        if (from >= 0) out += from..s.times.lastIndex
-        return out
-    }
+    /** Whether two neighbouring points are more than [gapMs] apart: Monitor was closed in between. */
+    fun hasGap(s: Series, gapMs: Long): Boolean = (1 until s.times.size).any { s.times[it] - s.times[it - 1] > gapMs }
 
     fun nearest(frames: List<Frame>, t: Long): Frame? = frames.minByOrNull { kotlin.math.abs(it.t - t) }
 }

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,7 +64,7 @@ fun TimelinePage(query: String, onRun: () -> Unit) {
     val gap = maxOf(60_000L, slot * 3 / 2)
     // A little before the left edge too, so the curve comes in from outside
     val main = remember(frames, range, metric) { Timeline.averages(frames.filter { it.t >= start - gap }, slot, metric.value) }
-    val top = if (metric.pct) 100f else niceScale(main.values.filterNotNull().maxOrNull() ?: 0f, 1_048_576f)
+    val top = if (metric.pct) 100f else niceScale(main.values.maxOrNull() ?: 0f, 102_400f)
     val color = metric.color(win)
     val moment = picked?.takeIf { it >= start }?.let { Timeline.nearest(shown, it) } ?: shown.lastOrNull()
     val time = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
@@ -104,19 +105,42 @@ fun TimelinePage(query: String, onRun: () -> Unit) {
                     }
                     // Time runs from left to right in every language, and its labels with it
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                        HistoryChart(
-                            main, top, color, start, end, gap,
-                            Modifier.fillMaxWidth().height(200.dp)
-                                .pointerInput(start, end) { detectTapGestures { o -> picked = start + ((end - start) * (o.x / size.width).coerceIn(0f, 1f)).toLong() } }
-                                .pointerInput(start, end) {
-                                    detectHorizontalDragGestures { c, _ -> c.consume(); picked = start + ((end - start) * (c.position.x / size.width).coerceIn(0f, 1f)).toLong() }
-                                },
-                            cursor = moment?.t?.takeIf { picked != null },
-                        )
+                        // The gesture must survive the new record that arrives every 10 s
+                        val from by rememberUpdatedState(start)
+                        val to by rememberUpdatedState(end)
+                        fun pick(x: Float, width: Int) { picked = from + ((to - from) * (x / width).coerceIn(0f, 1f)).toLong() }
+                        // Where Monitor was closed the line stays under the finger instead of jumping to the nearest record
+                        val at = picked?.takeIf { it >= start }
+                        val closed = at != null && moment != null && kotlin.math.abs(moment.t - at) > gap
+                        val cursor = if (closed) at else moment?.t?.takeIf { at != null }
+                        BoxWithConstraints(Modifier.fillMaxWidth().height(200.dp)) {
+                            HistoryChart(
+                                main, top, color, start, end, gap,
+                                Modifier.matchParentSize()
+                                    .pointerInput(Unit) { detectTapGestures { pick(it.x, size.width) } }
+                                    .pointerInput(Unit) {
+                                        detectHorizontalDragGestures(onDragStart = { pick(it.x, size.width) }) { c, _ -> c.consume(); pick(c.position.x, size.width) }
+                                    },
+                                cursor = cursor,
+                            )
+                            if (cursor != null && moment != null) {
+                                // Beside the line, on the side with more room, so it covers neither the line nor the finger
+                                val x = maxWidth * ((cursor - start).toFloat() / (end - start).coerceAtLeast(1)).coerceIn(0f, 1f)
+                                val left = x > maxWidth / 2
+                                val width = ((if (left) x else maxWidth - x) - 12.dp).coerceIn(100.dp, 190.dp)
+                                CompositionLocalProvider(LocalLayoutDirection provides if (I18n.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                                    MomentTip(
+                                        moment.takeIf { !closed }, metric, timeSec.format(Date(cursor)),
+                                        Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(x = if (left) x - width - 8.dp else x + 8.dp, y = 8.dp).width(width),
+                                    )
+                                }
+                            }
+                        }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             listOf(start, (start + end) / 2, end).forEach { Text(time.format(Date(it)), fontSize = 11.sp, color = win.sub, style = TabularStyle) }
                         }
                     }
+                    if (Timeline.hasGap(main, gap)) Text(tr("Línea discontinua: Monitor estaba cerrado."), fontSize = 11.sp, lineHeight = 14.sp, color = win.sub)
                 }
             }
             if (moment != null) MomentCard(moment, timeSec.format(Date(moment.t)), picked != null, query, box) { picked = null }
@@ -130,6 +154,54 @@ fun TimelinePage(query: String, onRun: () -> Unit) {
         tr("¿Borrar el historial del sistema?"), tr("Se eliminarán los registros de las últimas 24 horas."), tr("Borrar"),
         onConfirm = { Thread { Timeline.clear() }.start(); picked = null }, onDismiss = { confirm = false },
     )
+}
+
+private fun Metric.text(f: Timeline.Frame): String? = when (this) {
+    Metric.NET -> formatRate(f.netBps.toFloat())
+    Metric.DISK -> f.diskBps?.let { formatRate(it.toFloat()) }
+    Metric.HEAT -> f.temp?.let { "%.0f °C".format(it) }
+    else -> value(f)?.let { "%.0f%%".format(it) }
+}
+
+/**
+ * The small card that follows the finger, as in the history of Argus: the time, the reading and the
+ * apps that made it. Android gives no share per app of the others, so those show the CPU, the
+ * memory and the temperature of that moment. [f] null: Monitor was closed.
+ */
+@Composable
+private fun MomentTip(f: Timeline.Frame?, metric: Metric, time: String, modifier: Modifier) {
+    val win = LocalWin.current
+    Column(
+        modifier.clip(corner(8)).background(win.content).border(1.dp, win.border, corner(8)).padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(time, fontSize = 13.sp, lineHeight = 16.sp, color = win.text, fontWeight = FontWeight.Medium, style = TabularStyle, maxLines = 1)
+        if (f == null) {
+            Text(tr("Monitor estaba cerrado"), fontSize = 12.sp, lineHeight = 15.sp, color = win.sub)
+            return@Column
+        }
+        TipRow(tr(metric.title), metric.text(f) ?: "—", metric.color(win), strong = true)
+        val apps = when (metric) {
+            Metric.CPU -> f.top.filter { it.cpu >= 0.1f }.sortedByDescending { it.cpu }.map { it.name to "%.1f %%".format(it.cpu) }
+            Metric.MEM -> f.top.sortedByDescending { it.rssKb }.map { it.name to formatKb(it.rssKb) }
+            else -> emptyList()
+        }.take(4)
+        val others = if (metric == Metric.CPU || metric == Metric.MEM) emptyList() else listOf(Metric.CPU, Metric.MEM, Metric.HEAT).filter { it != metric }
+        if (apps.isEmpty() && others.isEmpty()) return@Column
+        Box(Modifier.fillMaxWidth().padding(vertical = 1.dp).height(1.dp).background(win.divider))
+        apps.forEach { (name, value) -> TipRow(name, value, null) }
+        others.forEach { m -> m.text(f)?.let { TipRow(tr(m.title), it, m.color(win)) } }
+    }
+}
+
+@Composable
+private fun TipRow(name: String, value: String, color: Color?, strong: Boolean = false) {
+    val win = LocalWin.current
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (color != null) Box(Modifier.size(8.dp).clip(corner(2)).background(color))
+        Text(name, fontSize = 12.sp, lineHeight = 15.sp, color = if (color == null) win.text else win.sub, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(value, fontSize = 12.sp, lineHeight = 15.sp, color = if (strong) win.text else win.sub, fontWeight = if (strong) FontWeight.Medium else FontWeight.Normal, style = TabularStyle, maxLines = 1)
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

@@ -20,13 +20,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * One clock for every chart: between two readings the curves slide one step. Shared, so they all
@@ -182,11 +177,12 @@ fun ArgusGraph(
 }
 
 /**
- * A stretch of the system history, drawn like the Performance charts. The time with no records
- * (Monitor was closed) is hatched and named instead of left as an unexplained hole.
+ * A stretch of the system history, drawn like the Performance charts. The curve is never cut: the
+ * time with no records (Monitor was closed) is crossed with a dashed line.
  */
 @Composable
 fun HistoryChart(
+    /** Without missing values: see [Timeline.averages]. */
     series: Timeline.Series,
     max: Float,
     color: Color,
@@ -197,8 +193,6 @@ fun HistoryChart(
     cursor: Long? = null,
 ) {
     val win = LocalWin.current
-    val measurer = rememberTextMeasurer()
-    val empty = tr("Sin registros")
     Spacer(
         modifier.clip(RoundedCornerShape(4.dp)).drawWithCache {
             val w = size.width
@@ -207,56 +201,42 @@ fun HistoryChart(
             val span = (end - start).coerceAtLeast(1).toFloat()
             val scale = if (max > 0f) max else 1f
             fun x(t: Long) = (t - start) / span * w
-            val parts = Timeline.segments(series, gapMs)
+            val xs = FloatArray(series.times.size) { x(series.times[it]) }
+            val ys = FloatArray(xs.size) { (h - stroke / 2) - (series.values[it] / scale).coerceIn(0f, 1f) * (h - stroke) }
             val line = Path()
+            val closed = Path()
             val area = Path()
-            // Stretches without records, from the end of one curve to the start of the next
-            val holes = ArrayList<Pair<Float, Float>>()
-            var covered = 0f
-            parts.forEachIndexed { n, r ->
-                val xs = FloatArray(r.count()) { x(series.times[r.first + it]) }
-                val ys = FloatArray(xs.size) { (h - stroke / 2) - (series.values[r.first + it]!! / scale).coerceIn(0f, 1f) * (h - stroke) }
-                // The newest record holds until now, and a lone one is seen as a short line
-                val now = n == parts.lastIndex && end - series.times[r.last] <= gapMs
-                val stop = if (now) w else if (xs.size == 1) xs[0] + 4.dp.toPx() else xs.last()
+            if (xs.isNotEmpty()) {
                 val tangents = Curve.tangents(xs, ys)
-                val one = Path().apply {
-                    moveTo(xs[0], ys[0])
-                    for (i in 0 until xs.size - 1) {
-                        val third = (xs[i + 1] - xs[i]) / 3f
-                        cubicTo(xs[i] + third, ys[i] + tangents[i * 2] * third, xs[i + 1] - third, ys[i + 1] - tangents[i * 2 + 1] * third, xs[i + 1], ys[i + 1])
-                    }
-                    lineTo(stop, ys.last())
+                area.moveTo(xs[0], h)
+                area.lineTo(xs[0], ys[0])
+                for (i in 0 until xs.size - 1) {
+                    val third = (xs[i + 1] - xs[i]) / 3f
+                    val y1 = ys[i] + tangents[i * 2] * third
+                    val y2 = ys[i + 1] - tangents[i * 2 + 1] * third
+                    val into = if (series.times[i + 1] - series.times[i] > gapMs) closed else line
+                    // moveTo only where the kind of line changes, so the joints stay round
+                    if (i == 0 || (series.times[i] - series.times[i - 1] > gapMs) != (into === closed)) into.moveTo(xs[i], ys[i])
+                    into.cubicTo(xs[i] + third, y1, xs[i + 1] - third, y2, xs[i + 1], ys[i + 1])
+                    area.cubicTo(xs[i] + third, y1, xs[i + 1] - third, y2, xs[i + 1], ys[i + 1])
                 }
-                line.addPath(one)
-                area.addPath(Path().apply { addPath(one); lineTo(stop, h); lineTo(xs[0], h); close() })
-                if (xs[0] - covered > 2.dp.toPx()) holes += covered to xs[0]
-                covered = stop
+                // The newest record holds until now
+                line.moveTo(xs.last(), ys.last())
+                line.lineTo(maxOf(w, xs.last()), ys.last())
+                area.lineTo(maxOf(w, xs.last()), ys.last())
+                area.lineTo(maxOf(w, xs.last()), h)
+                area.close()
             }
-            if (w - covered > 2.dp.toPx()) holes += covered to w
-            val label = measurer.measure(empty, TextStyle(color = win.sub, fontSize = 11.sp), maxLines = 1)
             val grid = color.copy(alpha = if (win.dark) 0.20f else 0.16f)
-            val hatch = win.sub.copy(alpha = 0.16f)
             val fill = Brush.verticalGradient(listOf(color.copy(alpha = if (win.dark) 0.30f else 0.22f), color.copy(alpha = 0.02f)))
             val solid = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            val dashes = Stroke(stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())))
             onDrawBehind {
                 for (i in 1 until ArgusTheme.GRID_ROWS) (h * i / ArgusTheme.GRID_ROWS).let { y -> drawLine(grid, Offset(0f, y), Offset(w, y), 1f) }
                 for (i in 1 until ArgusTheme.GRID_COLS) (w * i / ArgusTheme.GRID_COLS).let { gx -> drawLine(grid, Offset(gx, 0f), Offset(gx, h), 1f) }
-                holes.forEach { (a, b) ->
-                    clipRect(a, 0f, b, h) {
-                        drawRect(win.card)
-                        var d = a - h
-                        while (d < b) { drawLine(hatch, Offset(d, h), Offset(d + h, 0f), 1.dp.toPx()); d += 9.dp.toPx() }
-                    }
-                    if (b - a > label.size.width + 16.dp.toPx()) {
-                        val at = Offset((a + b - label.size.width) / 2, (h - label.size.height) / 2f)
-                        val pad = 6.dp.toPx()
-                        drawRect(win.card, at - Offset(pad, pad / 2), Size(label.size.width + pad * 2, label.size.height + pad))
-                        drawText(label, topLeft = at)
-                    }
-                }
                 drawPath(area, fill)
                 drawPath(line, color, style = solid)
+                drawPath(closed, color, style = dashes)
                 cursor?.let { drawLine(win.text, Offset(x(it), 0f), Offset(x(it), h), 1.dp.toPx()) }
                 drawRoundRect(color.copy(alpha = 0.55f), Offset.Zero, Size(w, h), CornerRadius(4.dp.toPx()), style = Stroke(1.dp.toPx()))
             }
