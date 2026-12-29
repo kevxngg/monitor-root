@@ -239,8 +239,7 @@ private fun Modifier.topLine(color: Color) = drawBehind { drawLine(color, Offset
 
 /** Dialogs (new task and refresh) for the macOS style. */
 @Composable
-fun MacDialogs(runOpen: Boolean, onRunClose: () -> Unit, latest: UpdateInfo?, required: UpdateInfo?, onUpdateClose: () -> Unit) {
+fun MacDialogs(runOpen: Boolean, onRunClose: () -> Unit, latest: UpdateInfo?, onUpdateClose: () -> Unit) {
     if (runOpen) RunTaskDialog(onRunClose)
-    if (required != null) UpdateDialog(required, required = true) {}
-    else latest?.let { UpdateDialog(it, onDismiss = onUpdateClose) }
+    latest?.let { UpdateDialog(it, onDismiss = onUpdateClose) }
 }

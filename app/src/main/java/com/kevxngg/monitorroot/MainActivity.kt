@@ -330,7 +330,6 @@ fun Shell() {
     var runOpen by remember { mutableStateOf(false) }
     var focusPid by remember { mutableStateOf<Int?>(null) }
     var update by remember { mutableStateOf<UpdateInfo?>(null) }
-    var latestInfo by remember { mutableStateOf(Updater.cached(context)) }
 
     // Android's own notification permission dialog, once: the user decides, root is not used for it
     val askNotifications = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -347,7 +346,7 @@ fun Shell() {
         }
     }
 
-    // Check on resume and once a minute while visible, including the required-version policy.
+    // Check on resume and once a minute while visible, only if the user left the setting on.
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
             // If game mode was active, make sure it keeps working
@@ -357,29 +356,21 @@ fun Shell() {
         }
         (context as LifecycleOwner).repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                // Always verify the supported version, even when optional alerts are disabled.
+                // Off means off: GitHub is not contacted at all
+                if (!Prefs.autoUpdate) { delay(5_000L); continue }
                 when (val result = withContext(Dispatchers.IO) { Updater.fetch(context.applicationContext) }) {
                     is UpdateResult.Success -> {
                         val info = result.info
-                        latestInfo = info
-                        if (Prefs.autoUpdate && update == null && Updater.isOffered(context, info) && !Updater.isSnoozed(info.build)) {
+                        if (update == null && Updater.isOffered(context, info) && !Updater.isSnoozed(info.build)) {
                             update = info
                             UpdateWorker.cancelNotification(context.applicationContext)
                         }
                     }
-                    is UpdateResult.Failure -> Unit // Preserve the last verified policy while offline.
+                    is UpdateResult.Failure -> Unit
                 }
-                // With alerts disabled it only checks once in a while
-                delay(if (Prefs.autoUpdate) 60 * 1000L else 15 * 60 * 1000L)
+                delay(60 * 1000L)
             }
         }
-    }
-
-    val required = latestInfo?.takeIf { Updater.isRequired(context, it) }
-    if (required != null) {
-        CenterText(tr("Actualiza Monitor para continuar."))
-        UpdateDialog(required, required = true) {}
-        return
     }
 
     if (win.argus || win.mac) LaunchedEffect(Unit) {
@@ -454,7 +445,7 @@ fun Shell() {
                 else Column(Modifier.fillMaxSize()) {
                     BasicNotice(page)
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        PageContent(s, hist, query, page, { page = it }, focusPid, { focusPid = it }, { latestInfo = it }) { runOpen = true }
+                        PageContent(s, hist, query, page, { page = it }, focusPid, { focusPid = it }) { runOpen = true }
                     }
                 }
             }
@@ -464,7 +455,7 @@ fun Shell() {
             }
             if (win.mac) {
                 MacShell(snap, hist, query, { query = it }, page, { page = it }, chrome, short, content)
-                MacDialogs(runOpen, { runOpen = false }, update, required, { update = null })
+                MacDialogs(runOpen, { runOpen = false }, update, { update = null })
                 return@CompositionLocalProvider
             }
             CollapsingChrome(chrome, collapsible = short, resetKey = page, top = { TitleBar(query, { query = it }) }) {
@@ -511,7 +502,7 @@ fun Shell() {
 @Composable
 private fun PageContent(
     s: Snapshot, hist: History, query: String, page: Page, onPage: (Page) -> Unit,
-    focusPid: Int?, onFocusPid: (Int?) -> Unit, onLatest: (UpdateInfo?) -> Unit, onRun: () -> Unit,
+    focusPid: Int?, onFocusPid: (Int?) -> Unit, onRun: () -> Unit,
 ) {
     val goDetails: (Int) -> Unit = { onFocusPid(it); onPage(Page.DETAILS) }
     CompositionLocalProvider(LocalTable provides page.name) {
@@ -527,7 +518,7 @@ private fun PageContent(
             Page.GAMES -> GamesPage(onRun)
             Page.NETWORK -> NetworkPage(query)
             Page.TIMELINE -> TimelinePage(query, onRun)
-            Page.SETTINGS -> SettingsPage(onLatest)
+            Page.SETTINGS -> SettingsPage()
         }
     }
 }

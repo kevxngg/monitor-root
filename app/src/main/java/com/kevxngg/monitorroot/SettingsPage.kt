@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
 // ===================== SETTINGS =====================
 
 @Composable
-fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
+fun SettingsPage() {
     val win = LocalWin.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -299,9 +299,8 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
                         when (result) {
                             is UpdateResult.Success -> {
                                 val info = result.info
-                                onVerified(info)
                                 if (Updater.isOffered(ctx, info, ignoreSkipped = true)) {
-                                    if (!Updater.isRequired(ctx, info)) found = info
+                                    found = info
                                     checkMsg = tr("Versión %s disponible", info.label)
                                 } else checkMsg = tr("Ya tienes la última versión (%s)", version)
                             }

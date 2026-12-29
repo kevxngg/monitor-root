@@ -195,9 +195,6 @@ object Updater {
         for (source in listOf(::fromFeed, ::fromApi)) {
             try {
                 val info = source()
-                val j = JSONObject().put("build", info.build).put("title", info.title)
-                    .put("notes", info.notes).put("apk", info.apkUrl).put("size", info.sizeBytes).put("min_build", info.minBuild).put("version", info.version).put("sha256", info.sha256)
-                ctx.getSharedPreferences("updates", Context.MODE_PRIVATE).edit().putString("latest", j.toString()).apply()
                 return UpdateResult.Success(info)
             } catch (e: Exception) {
                 Log.w("MonitorRootUpdater", "Update source failed: ${e.javaClass.simpleName}: ${e.message}")
@@ -208,14 +205,6 @@ object Updater {
             ?: failures.last()
         return UpdateResult.Failure(reason, privateDnsActive(ctx))
     }
-
-    fun cached(ctx: Context): UpdateInfo? = try {
-        val text = ctx.getSharedPreferences("updates", Context.MODE_PRIVATE).getString("latest", null)
-        if (text == null) null else {
-            val j = JSONObject(text)
-            validated(UpdateInfo(j.getInt("build"), j.optString("title"), j.optString("notes"), j.getString("apk"), j.optLong("size"), j.optInt("min_build", 0), j.optString("version"), j.optString("sha256")))
-        }
-    } catch (_: Exception) { null }
 
     fun isRequired(ctx: Context, info: UpdateInfo) = UpdatePolicy.isRequired(currentBuild(ctx), info.minBuild)
 
@@ -355,7 +344,7 @@ object Updater {
 }
 
 @Composable
-fun UpdateDialog(info: UpdateInfo, required: Boolean = false, onDismiss: () -> Unit) {
+fun UpdateDialog(info: UpdateInfo, onDismiss: () -> Unit) {
     val win = LocalWin.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -363,6 +352,8 @@ fun UpdateDialog(info: UpdateInfo, required: Boolean = false, onDismiss: () -> U
     var status by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val current = remember { Updater.currentVersion(ctx) }
+    // Marked as important by the release: it can be put off, not skipped
+    val required = remember(info) { Updater.isRequired(ctx, info) }
 
     fun start() {
         busy = true
@@ -396,8 +387,8 @@ fun UpdateDialog(info: UpdateInfo, required: Boolean = false, onDismiss: () -> U
     }
 
     AlertDialog(
-        onDismissRequest = { if (!busy && !required) onDismiss() },
-        title = { Text(tr(if (required) "Actualización obligatoria" else "Hay una nueva versión"), fontSize = 18.sp) },
+        onDismissRequest = { if (!busy) { Updater.snooze(info.build); onDismiss() } },
+        title = { Text(tr(if (required) "Actualización importante" else "Hay una nueva versión"), fontSize = 18.sp) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -405,7 +396,7 @@ fun UpdateDialog(info: UpdateInfo, required: Boolean = false, onDismiss: () -> U
                         if (info.sizeBytes > 0) " · ${formatBytes(info.sizeBytes)}" else "",
                     fontSize = 13.sp, color = win.sub,
                 )
-                if (required) Text(tr("Esta versión ya no es compatible. Actualiza para continuar usando Monitor."), fontSize = 13.sp)
+                if (required) Text(tr("La versión que tienes ya no recibe correcciones. Puedes seguir usándola, pero te recomendamos actualizar."), fontSize = 13.sp)
                 if (info.notes.isNotBlank()) ReleaseNotes(info.notes)
                 progress?.let { p ->
                     LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth(), color = win.accent)
@@ -426,7 +417,7 @@ fun UpdateDialog(info: UpdateInfo, required: Boolean = false, onDismiss: () -> U
                     Prefs.save()
                     onDismiss()
                 }) { Text(tr("Omitir")) }
-                if (!required) TextButton(enabled = !busy, onClick = { Updater.snooze(info.build); onDismiss() }) { Text(tr("Más tarde")) }
+                TextButton(enabled = !busy, onClick = { Updater.snooze(info.build); onDismiss() }) { Text(tr("Más tarde")) }
             }
         },
     )

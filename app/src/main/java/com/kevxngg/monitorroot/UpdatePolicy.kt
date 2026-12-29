@@ -1,8 +1,9 @@
 package com.kevxngg.monitorroot
 
 /**
- * An update is mandatory only when the published release says so with
- * a minimum build (the repository's MIN_BUILD file). By default it never blocks.
+ * An update is important when the published release says so with a minimum build
+ * (the repository's MIN_BUILD file): it can't be skipped for good, but the notice can always be closed.
+ * Monitor never blocks itself, and looks for nothing by itself while the update setting is off.
  */
 object UpdatePolicy {
     fun isRequired(installed: Int, minBuild: Int): Boolean =
