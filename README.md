@@ -102,6 +102,12 @@ No. Everything stays on your phone. The only connection is to GitHub, to check f
 **How do I report a problem?**<br>
 Open an issue on GitHub. In the app, Settings → About copies your device information for the report. [Open an issue](https://github.com/kevxngg/monitor-root/issues/new)
 
+## What's new in 5.0.1
+
+- **Battery:** Monitor no longer lifts its own battery restrictions. It is now a switch in Settings, off unless you turn it on. Thanks to @axonasif for the report!
+- **Updates:** with the update check turned off, Monitor doesn't contact GitHub by itself, and an important update is a notice you can close instead of a block. Thanks to @axonasif!
+- **Hardware:** type of memory, storage version, Wi-Fi chip and modem in Performance, when the phone gives them.
+
 ## What's new in 5.0
 
 - **Argus style:** a third design for the whole app, with overview cards, groups with totals, a details panel and charts that move smoothly.
@@ -226,7 +232,7 @@ Open an issue on GitHub. In the app, Settings → About copies your device infor
 - Start page and data refresh speed.
 - Automatic updates: in-app prompt and a notification with an **Update now** button. Checks use GitHub; Android may delay background checks, so notifications are not instantaneous.
 - Failed checks show the type of error and indicate when active private DNS may be related. The app does not change the phone’s DNS.
-- Updates are optional. Only a release explicitly marked as required (with the `MIN_BUILD` file in this repository) asks older versions to update before continuing.
+- Updates are optional. Only a release explicitly marked as required (with the `MIN_BUILD` file in this repository) shows older versions a notice that comes back until they update; it can always be closed.
 
 </details>
 

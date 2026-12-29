@@ -759,7 +759,8 @@ class SystemReader(context: Context) {
         val w = ifaces["wlan0"]
         // If wlan0 disappears for a moment, no zero is stored: on return it would look like a huge spike
         val wifiNet = if (w == null) NetStat() else rate("wlan0", w.first, w.second)
-        val mobileNames = ifaces.keys.filter { MOBILE_RE.matches(it) }.sorted()
+        val mobileNames = ifaces.keys.filter { MOBILE_RE.matches(it) }
+            .sortedWith(compareBy({ it.trimEnd(Char::isDigit) }, { it.takeLastWhile(Char::isDigit).toIntOrNull() ?: 0 }))
         val mobile = if (mobileNames.isEmpty()) null else rate(
             "mobile",
             mobileNames.sumOf { ifaces[it]?.first ?: 0L },
