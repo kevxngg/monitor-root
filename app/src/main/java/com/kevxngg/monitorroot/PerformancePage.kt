@@ -543,7 +543,7 @@ private fun MobileDetail(s: Snapshot, h: History) {
     val m = s.mobile
     val hw = rememberDeviceInfo(s)
     val scale = netScale(h["mrx"], h["mtx"])
-    DetailHeader(tr("Datos móviles"), if (m == null) tr("Sin interfaz activa") else s.mobileIfaces.joinToString(", "))
+    DetailHeader(tr("Datos móviles"), if (m == null) tr("Sin interfaz activa") else s.operator ?: hw?.modem ?: s.mobileIfaces.first())
     BigGraph(tr("Rendimiento"), formatBits(scale), h["mrx"], scale, color, second = h["mtx"])
     Legend(color, tr("Recibir"), tr("Enviar"))
     StatsBlock(

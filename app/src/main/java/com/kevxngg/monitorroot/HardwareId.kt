@@ -96,8 +96,18 @@ object HardwareId {
         return listOfNotNull(maker, v["model"] ?: v["name"]).joinToString(" ").ifBlank { null }
     }
 
-    /** Wi-Fi chip from the PCI bus, the device tree or MediaTek's own property. */
+    private val CHIP = Regex("(wcn|qca|mt|bcm)\\d{4,5}[a-z]?", RegexOption.IGNORE_CASE)
+    private val CHIP_MAKERS = mapOf("WCN" to "Qualcomm", "QCA" to "Qualcomm", "MT" to "MediaTek", "BCM" to "Broadcom")
+
+    private fun named(raw: String?): String? = CHIP.find(raw.orEmpty())?.let {
+        val chip = it.value.uppercase()
+        "${CHIP_MAKERS[it.groupValues[1].uppercase()]} $chip"
+    }
+
+    /** Wi-Fi chip from the manufacturer's property, the PCI bus, the device tree, the driver or MediaTek's property. */
     fun wifiChip(v: Map<String, String>): String? {
+        // The exact chip ("wcn3988"); the driver may only give its family (WCN3990)
+        named(v["chip"])?.let { return it }
         val vendor = v["vendor"]?.lowercase()?.removePrefix("0x")
         val device = v["device"]?.lowercase()?.removePrefix("0x")
         if (vendor != null && device != null) {
@@ -106,7 +116,9 @@ object HardwareId {
             PCI_MAKERS[vendor]?.let { return "$it ($vendor:$device)" }
         }
         // Built into the processor: "qcom,wcn3990"
-        Regex("wcn\\d{4}", RegexOption.IGNORE_CASE).find(v["compat"].orEmpty())?.let { return "Qualcomm ${it.value.uppercase()}" }
+        named(v["compat"])?.let { return it }
+        // "FW:3.2.4.0 HW:WCN3990"
+        named(v["fw"]?.substringAfter("HW:", ""))?.let { return it }
         // "0x6785"; "-1" until the driver has started
         Regex("^0x([0-9a-fA-F]{4})$").find(v["connsys"].orEmpty())?.let { return "MediaTek MT${it.groupValues[1].uppercase()}" }
         return null

@@ -79,6 +79,7 @@ object DeviceInfo {
             echo "vendor=§(cat §w/vendor)"; echo "device=§(cat §w/device)"
             echo "compat=§(tr '\0' ' ' < §w/of_node/compatible)"
             [ -e §w/driver ] && echo "driver=§(basename "§(readlink -f §w/driver)")"
+            echo "chip=§(getprop ro.hardware.wlan.chip)"; echo "fw=§(getprop vendor.wlan.firmware.version)"
             echo "connsys=§(getprop persist.vendor.connsys.chipid)"
             echo @@MODEM
             echo "base=§(getprop gsm.version.baseband)"; echo "ril=§(getprop gsm.version.ril-impl)"

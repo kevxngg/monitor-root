@@ -46,6 +46,9 @@ class HardwareIdTest {
         assertEquals("Qualcomm WCN3990", HardwareId.wifiChip(v("compat=qcom,wcn3990-wifi ")))
         assertEquals("MediaTek MT6785", HardwareId.wifiChip(v("compat=mediatek,wifi", "connsys=0x6785")))
         assertNull(HardwareId.wifiChip(v("connsys=-1")))
+        assertEquals("Qualcomm WCN3988", HardwareId.wifiChip(v("compat=qcom,icnss", "chip=wcn3988", "fw=FW:3.2 HW:WCN3990 STT:")))
+        assertEquals("Qualcomm WCN3990", HardwareId.wifiChip(v("compat=qcom,icnss", "fw=FW:3.2 HW:WCN3990 STT:")))
+        assertNull(HardwareId.wifiChip(v("compat=qcom,icnss", "fw=FW:3.2")))
     }
 
     @Test fun modem() {
