@@ -247,6 +247,7 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
                     WinSwitch(Prefs.alertCharge) { Prefs.alertCharge = it; Prefs.save() }
                 }
             }
+            BackgroundUseCard()
             Text(tr("Las alertas se revisan cada pocos minutos, también con la app cerrada."), fontSize = 12.sp, color = win.sub, modifier = Modifier.padding(start = 4.dp))
             Spacer(Modifier.height(8.dp))
             SectionLabel(tr("Opciones de vista"))
@@ -313,6 +314,28 @@ fun SettingsPage(onVerified: (UpdateInfo) -> Unit = {}) {
             SectionLabel(tr("Acerca de"))
             AboutEntry { showAbout = true }
             Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+/** Monitor without Android's battery restrictions, only if the user wants it. */
+@Composable
+private fun BackgroundUseCard() {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var on by remember { mutableStateOf(BackgroundUse.unrestricted(ctx)) }
+    // It can also be changed in Android's settings: read again on coming back
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(owner) {
+        owner.lifecycle.currentStateFlow.collect { if (it == androidx.lifecycle.Lifecycle.State.RESUMED) on = BackgroundUse.unrestricted(ctx) }
+    }
+    SettingCard(
+        Icons.Outlined.BatterySaver, tr("Sin restricciones de batería"),
+        tr("Android no frena a Monitor en segundo plano: alertas e historial más puntuales, con algo más de consumo. Monitor no lo cambia por su cuenta."),
+    ) {
+        WinSwitch(on) { want ->
+            if (RootShell.basic) BackgroundUse.openSettings(ctx)
+            else scope.launch { on = withContext(Dispatchers.IO) { BackgroundUse.set(ctx.applicationContext, want) } }
         }
     }
 }

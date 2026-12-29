@@ -332,10 +332,24 @@ fun Shell() {
     var update by remember { mutableStateOf<UpdateInfo?>(null) }
     var latestInfo by remember { mutableStateOf(Updater.cached(context)) }
 
+    // Android's own notification permission dialog, once: the user decides, root is not used for it
+    val askNotifications = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) {}
+    LaunchedEffect(Unit) {
+        val sp = context.getSharedPreferences("prefs", android.content.Context.MODE_PRIVATE)
+        val permission = "android.permission.POST_NOTIFICATIONS"
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !sp.getBoolean("notifAsked", false) &&
+            context.checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            sp.edit().putBoolean("notifAsked", true).apply()
+            runCatching { askNotifications.launch(permission) }
+        }
+    }
+
     // Check on resume and once a minute while visible, including the required-version policy.
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
-            UpdateWorker.prepare(context.applicationContext)
             // If game mode was active, make sure it keeps working
             if (Prefs.gameMode) GameMode.start(context.applicationContext)
             // If the app was killed abruptly with Diablo Mode active, thermal control is restored

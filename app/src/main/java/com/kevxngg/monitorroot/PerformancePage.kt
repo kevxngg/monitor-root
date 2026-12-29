@@ -282,10 +282,10 @@ private fun KeyValues(items: List<Pair<String, String>>) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         items.forEach { (k, v) ->
             Row(Modifier.fillMaxWidth()) {
-                // The label keeps its width; a long value (e.g. the driver version) is cut with "…" instead of hiding the label
+                // The label keeps its width; a long value (e.g. the driver version) takes two lines and is then cut with "…"
                 Text("$k:", fontSize = 12.sp, color = win.sub, maxLines = 1)
                 Text(
-                    v, fontSize = 12.sp, color = win.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    v, fontSize = 12.sp, color = win.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.End, modifier = Modifier.weight(1f).padding(start = 8.dp),
                 )
             }
@@ -384,7 +384,8 @@ private fun MemDetail(s: Snapshot, h: History) {
     val color = Res.MEM.color(win)
     val m = s.mem
     val nominalGb = nominalRamGb(m.totalKb)
-    DetailHeader(tr("Memoria"), nominalGb?.let { "$it GB" } ?: formatGb(m.totalKb))
+    val type = rememberDeviceInfo(s)?.memoryType
+    DetailHeader(tr("Memoria"), listOfNotNull(nominalGb?.let { "$it GB" } ?: formatGb(m.totalKb), type).joinToString(" "))
     BigGraph(tr("Uso de memoria"), formatGb(m.totalKb), h["mem"], 100f, color)
     if (m.totalKb > 0) {
         Column {
@@ -413,7 +414,7 @@ private fun MemDetail(s: Snapshot, h: History) {
             tr("Kernel (slab)") to formatKb(m.slabKb),
             tr("No recuperable") to formatKb(m.sunreclaimKb),
         ),
-        listOf(
+        listOfNotNull(type?.let { tr("Tipo") to it }) + listOf(
             tr("Swap / ZRAM") to tr("%s de %s", formatGb(m.swapTotalKb - m.swapFreeKb), formatGb(m.swapTotalKb)),
         ) + listOfNotNull(
             nominalGb?.let { gb -> tr("Reservada para hardware") to formatKb((gb * 1024L * 1024L - m.totalKb).coerceAtLeast(0)) },
@@ -451,7 +452,7 @@ private fun DiskDetail(s: Snapshot, h: History) {
     }
     val hw = rememberDeviceInfo(s)
     if (!d.ioAvailable) {
-        DetailHeader(tr("Disco 0"), hw?.storageModel ?: tr("Almacenamiento interno"))
+        DetailHeader(tr("Disco 0"), hw?.storageModel ?: hw?.storageType ?: tr("Almacenamiento interno"))
         val used = d.totalBytes - d.freeBytes
         val frac = if (d.totalBytes > 0) used.toFloat() / d.totalBytes else 0f
         StatsBlock(
@@ -461,6 +462,7 @@ private fun DiskDetail(s: Snapshot, h: History) {
                 tr("Capacidad (/data)") to formatBytes(d.totalBytes),
             ),
             listOfNotNull(
+                hw?.storageType?.let { tr("Tipo") to it },
                 tr("Uso del almacenamiento") to "%.0f%%".format(frac * 100),
                 d.fsType?.let { tr("Sistema de archivos") to it },
             ),
@@ -468,7 +470,8 @@ private fun DiskDetail(s: Snapshot, h: History) {
         RootOnlyCard(tr("Actividad y velocidad del disco"))
         return
     }
-    DetailHeader(tr("Disco 0"), hw?.storageModel ?: "${d.type} (${d.name})")
+    val type = "${hw?.storageType ?: d.type} (${hw?.diskName ?: d.name})"
+    DetailHeader(tr("Disco 0"), hw?.storageModel ?: type)
     BigGraph(tr("Actividad"), "100%", h["dact"], 100f, color)
     val scale = niceScale((h["drd"] + h["dwr"]).maxOrNull() ?: 0f, 1_048_576f)
     BigGraph(tr("Velocidad de transferencia del disco"), formatRate(scale), h["drd"], scale, color, second = h["dwr"], height = 90)
@@ -486,7 +489,7 @@ private fun DiskDetail(s: Snapshot, h: History) {
                 (if (d.totalBytes > 0) " (%.0f%%)".format((d.totalBytes - d.freeBytes) * 100f / d.totalBytes) else ""),
             tr("Disponible") to formatBytes(d.freeBytes),
             tr("Disco del sistema") to tr("Sí"),
-            tr("Tipo") to "${d.type} (${d.name})",
+            tr("Tipo") to type,
             d.fsType?.let { tr("Sistema de archivos") to it },
             tr("Leído desde el encendido") to formatBytes(d.readTotal),
             tr("Escrito desde el encendido") to formatBytes(d.writeTotal),
@@ -501,6 +504,7 @@ private fun WifiDetail(s: Snapshot, h: History) {
     val win = LocalWin.current
     val color = Res.WIFI.color(win)
     val w = s.wifi
+    val hw = rememberDeviceInfo(s)
     val scale = netScale(h["wrx"], h["wtx"])
     DetailHeader("Wi‑Fi", w.ssid ?: if (w.ip != null) tr("Conectado") else tr("Desconectado"))
     BigGraph(tr("Rendimiento"), formatBits(scale), h["wrx"], scale, color, second = h["wtx"])
@@ -511,7 +515,9 @@ private fun WifiDetail(s: Snapshot, h: History) {
             tr("Recibir") to formatBits(w.net.rxBps * 8f),
             tr("Intensidad") to (w.rssi?.let { "$it dBm" } ?: "—"),
         ),
-        listOf(
+        listOfNotNull(
+            hw?.wifiChip?.let { tr("Chip") to it },
+            hw?.wifiDriver?.let { tr("Controlador") to it },
             tr("Nombre del adaptador") to "wlan0",
             tr("Tipo de conexión") to (wifiStandardLabel(w.standard, w.freqMhz) ?: "—"),
             "SSID" to (w.ssid ?: "—"),
@@ -535,6 +541,7 @@ private fun MobileDetail(s: Snapshot, h: History) {
     val win = LocalWin.current
     val color = Res.MOBILE.color(win)
     val m = s.mobile
+    val hw = rememberDeviceInfo(s)
     val scale = netScale(h["mrx"], h["mtx"])
     DetailHeader(tr("Datos móviles"), if (m == null) tr("Sin interfaz activa") else s.mobileIfaces.joinToString(", "))
     BigGraph(tr("Rendimiento"), formatBits(scale), h["mrx"], scale, color, second = h["mtx"])
@@ -548,6 +555,8 @@ private fun MobileDetail(s: Snapshot, h: History) {
             s.operator?.let { tr("Operador") to it },
             s.netType?.let { tr("Tipo de red") to it },
             s.roaming?.let { tr("Itinerancia") to if (it) tr("Sí") else tr("No") },
+            hw?.modem?.let { tr("Módem") to it },
+            hw?.baseband?.let { tr("Versión del módem") to it },
             tr("Interfaces") to (s.mobileIfaces.joinToString(", ").ifEmpty { "—" }),
             tr("Recibido desde el encendido") to formatBytes(m?.rxTotal ?: 0L),
             tr("Enviado desde el encendido") to formatBytes(m?.txTotal ?: 0L),
@@ -655,6 +664,8 @@ private fun TempDetail(s: Snapshot, h: History) {
 }
 
 private fun summary(r: Res, s: Snapshot): String {
+    // Already read when its page was shown; never read here (this runs on the main thread)
+    val hw = DeviceInfo.known
     fun line(k: String, v: String) = "${tr(k)}: $v"
     val lines: List<String> = when (r) {
         Res.CPU -> listOf(
@@ -665,10 +676,10 @@ private fun summary(r: Res, s: Snapshot): String {
         Res.MEM -> listOf(
             line("Memoria", "${formatGb(s.mem.usedKb)} / ${formatGb(s.mem.totalKb)} (%.0f%%)".format(s.mem.usedPct)),
             line("Disponible", formatGb(s.mem.availKb)), line("En caché", formatGb(s.mem.cachedKb)),
-        )
+        ) + listOfNotNull(hw?.memoryType?.let { line("Tipo", it) })
         Res.DISK -> s.disk?.let {
             listOf(
-                "${tr("Disco 0")} (${it.type})", line("Actividad", "%.0f%%".format(it.activePct)),
+                "${tr("Disco 0")} (${listOfNotNull(hw?.storageModel, hw?.storageType ?: it.type).joinToString(", ")})", line("Actividad", "%.0f%%".format(it.activePct)),
                 line("Velocidad de lectura", formatRate(it.readBps.toFloat())),
                 line("Velocidad de escritura", formatRate(it.writeBps.toFloat())),
             )
@@ -676,11 +687,11 @@ private fun summary(r: Res, s: Snapshot): String {
         Res.WIFI -> listOf(
             "Wi‑Fi ${s.wifi.ssid ?: ""}", line("Enviar", formatBits(s.wifi.net.txBps * 8f)),
             line("Recibir", formatBits(s.wifi.net.rxBps * 8f)), "IPv4: ${s.wifi.ip ?: "—"}",
-        )
+        ) + listOfNotNull(hw?.wifiChip?.let { line("Chip", it) })
         Res.MOBILE -> listOf(
             tr("Datos móviles"), line("Enviar", formatBits((s.mobile?.txBps ?: 0L) * 8f)),
             line("Recibir", formatBits((s.mobile?.rxBps ?: 0L) * 8f)),
-        )
+        ) + listOfNotNull(hw?.modem?.let { line("Módem", it) }, hw?.baseband?.let { line("Versión del módem", it) })
         Res.GPU -> listOf(
             "GPU 0: ${s.gpu.model ?: tr(s.gpu.source)}", line("Uso", s.gpu.load?.let { "$it%" } ?: "—"),
             line("Frecuencia", s.gpu.freqMhz?.let { "$it MHz" } ?: "—"),

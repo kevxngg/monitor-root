@@ -81,24 +81,6 @@ class UpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
 
         private const val BG_INTERVAL_MS = 60 * 60 * 1000L
 
-        /**
-         * With root: grants the notification permission and removes battery
-         * restrictions so background checks are not delayed.
-         */
-        fun prepare(ctx: Context) {
-            val p = ctx.packageName
-            val cmds = mutableListOf(
-                "cmd deviceidle whitelist +$p",
-                "appops set $p RUN_IN_BACKGROUND allow",
-                "appops set $p RUN_ANY_IN_BACKGROUND allow",
-                "am set-standby-bucket $p active",
-            )
-            if (Build.VERSION.SDK_INT >= 33 &&
-                ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-            ) cmds.add("pm grant $p android.permission.POST_NOTIFICATIONS")
-            RootShell.run(cmds.joinToString("; "))
-        }
-
         private fun channel(ctx: Context) {
             if (Build.VERSION.SDK_INT >= 26) {
                 ctx.getSystemService(NotificationManager::class.java).createNotificationChannel(

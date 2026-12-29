@@ -12,11 +12,25 @@ object DeviceInfo {
         val caches: List<Pair<String, String>>,
         /** Manufacturer and model of the internal storage. */
         val storageModel: String?,
+        /** "UFS 3.1", "eMMC 5.1"… */
+        val storageType: String?,
+        /** Disk that holds /data ("sda"), null if it can't be read. */
+        val diskName: String?,
+        /** "LPDDR5"… */
+        val memoryType: String?,
+        val wifiChip: String?,
+        /** Kernel driver of the Wi-Fi chip. */
+        val wifiDriver: String?,
+        val modem: String?,
+        val baseband: String?,
         /** Seconds Android took to boot (until the screen is shown). */
         val bootSeconds: Float?,
     )
 
     @Volatile private var cached: Info? = null
+
+    /** What has already been read, without reading anything. */
+    val known: Info? get() = cached
 
     // ARM cores: (vendor, part number) → commercial name
     private val PARTS = mapOf(
@@ -27,6 +41,11 @@ object DeviceInfo {
         "0x41:0xd47" to "Cortex-A710", "0x41:0xd48" to "Cortex-X2", "0x41:0xd4d" to "Cortex-A715",
         "0x41:0xd4e" to "Cortex-X3", "0x41:0xd80" to "Cortex-A520", "0x41:0xd81" to "Cortex-A720",
         "0x41:0xd82" to "Cortex-X4", "0x41:0xd85" to "Cortex-X925", "0x41:0xd87" to "Cortex-A725",
+        "0x41:0xd4b" to "Cortex-A78C", "0x41:0xd4c" to "Cortex-X1C", "0x41:0xd8f" to "Cortex-A320",
+        "0x41:0xd8a" to "C1-Nano", "0x41:0xd8b" to "C1-Pro", "0x41:0xd8c" to "C1-Ultra", "0x41:0xd90" to "C1-Premium",
+        // HiSilicon numbers its Cortex cores its own way
+        "0x48:0xd40" to "Cortex-A76", "0x48:0xd41" to "Cortex-A77",
+        "0x51:0x001" to "Oryon", "0x51:0x002" to "Oryon",
         // Qualcomm Kryo (Cortex-based)
         "0x51:0x800" to "Kryo Gold", "0x51:0x801" to "Kryo Silver", "0x51:0x802" to "Kryo Gold",
         "0x51:0x803" to "Kryo Silver", "0x51:0x804" to "Kryo Gold", "0x51:0x805" to "Kryo Silver",
@@ -39,7 +58,30 @@ object DeviceInfo {
             echo @@CPUINFO; cat /proc/cpuinfo
             echo @@CACHE
             for d in /sys/devices/system/cpu/cpu*/cache/index*; do echo "§(cat §d/level)|§(cat §d/type)|§(cat §d/size)"; done
-            echo @@DISK; cat /sys/block/$disk/device/vendor /sys/block/$disk/device/model /sys/block/$disk/device/name
+            echo @@DISK
+            b=§(basename "§(readlink -f "§(grep ' /data ' /proc/mounts | head -n 1 | cut -d' ' -f1)")")
+            while s=§(ls /sys/class/block/§b/slaves | head -n 1); [ -n "§s" ]; do b=§s; done
+            [ -e /sys/class/block/§b/partition ] && b=§(basename "§(dirname "§(readlink -f /sys/class/block/§b)")")
+            [ -e /sys/block/§b/device ] || b=$disk
+            [ -e /sys/block/§b/device ] && echo "disk=§b"
+            for k in vendor model name manfid rev; do echo "§k=§(cat /sys/block/§b/device/§k)"; done
+            p=§(readlink -f /sys/block/§b/device)
+            while [ -n "§p" ] && [ ! -e "§p/device_descriptor" ]; do p=§{p%/*}; done
+            [ -n "§p" ] && echo "ufs=§(cat "§p/device_descriptor/specification_version")"
+            echo "boot=§(getprop ro.boot.bootdevice) §(getprop ro.boot.boot_devices)"
+            echo @@RAM
+            echo "prop=§(getprop ro.boot.hardware.ddr)"
+            for f in /proc/device-tree/memory*/ddr_device_type; do echo "qcom=§(od -An -tx1 §f)"; done
+            for f in /sys/bus/platform/drivers/dramc_drv/*/of_node/dram_type; do echo "mtk=§(od -An -tx1 §f)"; done
+            echo "any=§(getprop | grep -iE '^[^:]*(ddr|dram)' | grep -ioE 'lpddr[0-9]x?' | tr '\n' ' ')"
+            echo @@WIFI
+            w=/sys/class/net/wlan0/device
+            echo "vendor=§(cat §w/vendor)"; echo "device=§(cat §w/device)"
+            echo "compat=§(tr '\0' ' ' < §w/of_node/compatible)"
+            [ -e §w/driver ] && echo "driver=§(basename "§(readlink -f §w/driver)")"
+            echo "connsys=§(getprop persist.vendor.connsys.chipid)"
+            echo @@MODEM
+            echo "base=§(getprop gsm.version.baseband)"; echo "ril=§(getprop gsm.version.ril-impl)"
             echo @@BOOT; logcat -b events -d | grep -m 1 boot_progress_enable_screen
         """.trimIndent().replace("§", "$")
         val sec = HashMap<String, MutableList<String>>()
@@ -51,10 +93,21 @@ object DeviceInfo {
                 cur = list
             } else cur?.add(l)
         }
+        val dsk = HardwareId.values(sec["DISK"].orEmpty())
+        val wifi = HardwareId.values(sec["WIFI"].orEmpty())
+        val modem = HardwareId.values(sec["MODEM"].orEmpty())
+        val baseband = HardwareId.baseband(modem["base"]) ?: HardwareId.baseband(android.os.Build.getRadioVersion())
         val info = Info(
             coreTypes = coreTypes(sec["CPUINFO"].orEmpty()),
             caches = caches(sec["CACHE"].orEmpty()),
-            storageModel = sec["DISK"].orEmpty().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" ").ifBlank { null },
+            storageModel = HardwareId.storageModel(dsk),
+            storageType = HardwareId.storageType(dsk),
+            diskName = dsk["disk"],
+            memoryType = HardwareId.memoryType(HardwareId.values(sec["RAM"].orEmpty())),
+            wifiChip = HardwareId.wifiChip(wifi),
+            wifiDriver = wifi["driver"],
+            modem = HardwareId.modem(baseband, modem["ril"]),
+            baseband = baseband,
             bootSeconds = sec["BOOT"]?.firstOrNull()
                 ?.let { Regex("boot_progress_enable_screen:\\s*(\\d+)").find(it)?.groupValues?.get(1)?.toLongOrNull() }
                 ?.let { it / 1000f },
