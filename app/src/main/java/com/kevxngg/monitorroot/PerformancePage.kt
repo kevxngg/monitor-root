@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -77,12 +75,12 @@ fun PerformancePage(s: Snapshot, h: History, onRun: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("Rendimiento")) {
-            CmdButton(Icons.Outlined.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
+            CmdButton(Ico.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
             CmdMore(
                 listOf(
                     MenuEntry(tr("Gráfico: uso general"), checked = !logical, enabled = res == Res.CPU) { logical = false },
                     MenuEntry(tr("Gráfico: procesadores lógicos"), checked = logical, enabled = res == Res.CPU) { logical = true },
-                    MenuEntry(tr("Copiar resumen"), Icons.Outlined.ContentCopy) {
+                    MenuEntry(tr("Copiar resumen"), Ico.ContentCopy) {
                         clipboard.setText(AnnotatedString(summary(res, s)))
                     },
                 )

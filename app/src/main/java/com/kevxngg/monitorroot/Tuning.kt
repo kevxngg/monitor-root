@@ -5,8 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,7 +53,7 @@ fun TuneDropdown(value: String, options: List<String>, enabled: Boolean, onSelec
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
             )
             Spacer(Modifier.width(4.dp))
-            Icon(Icons.Outlined.KeyboardArrowDown, null, tint = win.sub, modifier = Modifier.size(16.dp))
+            Icon(Ico.KeyboardArrowDown, null, tint = win.sub, modifier = Modifier.size(16.dp))
         }
         WinMenu(open, { open = false }, options.mapIndexed { i, o -> MenuEntry(o, checked = o == value) { onSelect(i) } })
     }

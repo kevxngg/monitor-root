@@ -34,7 +34,7 @@
 
 **[下载 APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [网站](https://kevxngg.github.io/monitor-root/?lang=zh) · [使用指南](https://kevxngg.github.io/monitor-root/guide/zh/) · [在 GitHub 查看所有版本](https://github.com/kevxngg/monitor-root/releases) · [提交 issue](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/zh/processes.jpg" width="31%" alt="进程"> <img src="../docs/img/l10n/zh/memory.jpg" width="31%" alt="性能"> <img src="../docs/img/l10n/zh/history.jpg" width="31%" alt="系统历史">
+<img src="../docs/img/l10n/zh/processes.jpg" width="31%" alt="进程"> <img src="../docs/img/l10n/zh/memory.jpg" width="31%" alt="性能"> <img src="../docs/img/l10n/zh/history.jpg" width="31%" alt="系统历史"> <img src="../docs/img/l10n/zh/battery.jpg" width="31%" alt="电池"> <img src="../docs/img/l10n/zh/games.jpg" width="31%" alt="游戏"> <img src="../docs/img/l10n/zh/settings.jpg" width="31%" alt="设置">
 
 </div>
 
@@ -104,7 +104,7 @@
 
 ---
 
-GNU AGPL v3 许可证。Argus 风格来自 Ray-lea 及其贡献者的 [Argus](https://github.com/Ray-lea/Argus)，采用相同许可证。
+GNU AGPL v3 许可证。Argus 风格来自 Ray-lea 及其贡献者的 [Argus](https://github.com/Ray-lea/Argus)，采用相同许可证。任何副本或修改版都必须注明基于 kevxngg 的 Monitor Root，且不得冒充官方版本。 [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root 是 kevxngg 的项目，与 Microsoft 和 Apple 无关。
 

@@ -27,8 +27,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -56,22 +54,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-/** [procs]: the page lists processes, so every reading includes them (the rest read them every 5 s). */
-enum class Page(val title: String, val icon: ImageVector, val procs: Boolean = false) {
-    PROCESSES("Procesos", Icons.Outlined.GridView, procs = true),
-    PERFORMANCE("Rendimiento", Icons.Outlined.MonitorHeart),
-    HISTORY("Historial de aplicaciones", Icons.Outlined.History),
-    STARTUP("Aplicaciones de arranque", Icons.Outlined.Speed),
-    USERS("Usuarios", Icons.Outlined.People, procs = true),
-    DETAILS("Detalles", Icons.Outlined.FormatListBulleted, procs = true),
-    SERVICES("Servicios", Icons.Outlined.Extension, procs = true),
-    GAMES("Juegos", Icons.Outlined.SportsEsports),
+/** [filled]: icon while it is the open page. [procs]: the page lists processes, so every reading includes them (the rest read them every 5 s). */
+enum class Page(val title: String, val icon: ImageVector, val procs: Boolean = false, val filled: ImageVector = icon) {
+    PROCESSES("Procesos", Ico.GridView, procs = true, filled = Ico.Filled.GridView),
+    PERFORMANCE("Rendimiento", Ico.MonitorHeart, filled = Ico.Filled.MonitorHeart),
+    HISTORY("Historial de aplicaciones", Ico.History, filled = Ico.Filled.History),
+    STARTUP("Aplicaciones de arranque", Ico.Rocket, filled = Ico.Filled.Rocket),
+    USERS("Usuarios", Ico.People, procs = true, filled = Ico.Filled.People),
+    DETAILS("Detalles", Ico.FormatListBulleted, procs = true, filled = Ico.Filled.FormatListBulleted),
+    SERVICES("Servicios", Ico.Extension, procs = true, filled = Ico.Filled.Extension),
+    GAMES("Juegos", Ico.SportsEsports, filled = Ico.Filled.SportsEsports),
     // Last before Settings: the saved start page is an index, so the earlier pages keep theirs
-    NETWORK("Red", Icons.Outlined.NetworkCheck),
+    NETWORK("Red", Ico.Globe, filled = Ico.Filled.Globe),
     // Added after Network for the same reason
-    BATTERY("Batería", Icons.Outlined.BatteryChargingFull),
-    TIMELINE("Historial del sistema", Icons.Outlined.Timeline),
-    SETTINGS("Configuración", Icons.Outlined.Settings),
+    BATTERY("Batería", Ico.BatteryChargingFull, filled = Ico.Filled.BatteryChargingFull),
+    TIMELINE("Historial del sistema", Ico.Timeline, filled = Ico.Filled.Timeline),
+    SETTINGS("Configuración", Ico.Settings, filled = Ico.Filled.Settings),
 }
 
 class MainActivity : ComponentActivity() {
@@ -174,7 +172,7 @@ private fun AccessChooser(error: String?, busy: Boolean, onRoot: () -> Unit, onS
         )
         Spacer(Modifier.height(28.dp))
         AccessOption(
-            icon = Icons.Outlined.AdminPanelSettings,
+            icon = Ico.AdminPanelSettings,
             title = tr("Conectar con root"),
             text = tr("Magisk, KernelSU o APatch. Todas las funciones, incluidos el modo de energía y los ajustes de CPU y GPU."),
             enabled = !busy, onClick = onRoot,
@@ -182,7 +180,7 @@ private fun AccessChooser(error: String?, busy: Boolean, onRoot: () -> Unit, onS
         Spacer(Modifier.height(12.dp))
         val shizukuOn = ShizukuShell.available()
         AccessOption(
-            icon = Icons.Outlined.Adb,
+            icon = Ico.Adb,
             title = tr("Conectar con Shizuku"),
             text = tr("Sin root. Monitor lee todo el sistema y puede finalizar apps; las funciones que cambian el sistema necesitan root."),
             note = if (shizukuOn) null else tr("Shizuku no está activo: ábrelo e inícialo primero."),
@@ -190,7 +188,7 @@ private fun AccessChooser(error: String?, busy: Boolean, onRoot: () -> Unit, onS
         )
         Spacer(Modifier.height(12.dp))
         AccessOption(
-            icon = Icons.Outlined.PhoneAndroid,
+            icon = Ico.PhoneAndroid,
             title = tr("Continuar sin root"),
             text = tr("Batería, memoria, red, almacenamiento y estado térmico. Android no deja ver los procesos de otras apps ni los sensores."),
             enabled = !busy, onClick = onBasic,
@@ -308,14 +306,15 @@ fun Shell() {
     var samples by remember { mutableIntStateOf(0) }
     // Game mode notifications open the Games page directly
     // ...and Settings comes back after its own restart (changing the text size)
-    val askedPage = (context as? android.app.Activity)?.intent?.let { i ->
+    // Read once: when the style changes this is drawn again just before the restart, and would use up the request
+    val askedPage = remember { (context as? android.app.Activity)?.intent?.let { i ->
         // A session summary notification opens that session's details
         i.getLongExtra("session", 0L).takeIf { it > 0 }?.let {
             GameModeState.openSession = it
             i.removeExtra("session")
         }
         i.getStringExtra("page").also { if (it == "settings") i.removeExtra("page") }
-    }
+    } }
     var page by remember {
         mutableStateOf(
             when (askedPage) {
@@ -327,6 +326,13 @@ fun Shell() {
     }
     var navOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
+    val go: (Page) -> Unit = { to ->
+        // In Settings the box searches options, not processes: the text is not carried over
+        if ((to == Page.SETTINGS) != (page == Page.SETTINGS)) query = ""
+        // Tapping Settings again goes back to its list
+        if (to == Page.SETTINGS) SettingsNav.section = null
+        page = to
+    }
     var runOpen by remember { mutableStateOf(false) }
     var focusPid by remember { mutableStateOf<Int?>(null) }
     var update by remember { mutableStateOf<UpdateInfo?>(null) }
@@ -445,23 +451,23 @@ fun Shell() {
                 else Column(Modifier.fillMaxSize()) {
                     BasicNotice(page)
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        PageContent(s, hist, query, page, { page = it }, focusPid, { focusPid = it }) { runOpen = true }
+                        PageContent(s, hist, query, page, go, focusPid, { focusPid = it }) { runOpen = true }
                     }
                 }
             }
             if (win.argus) {
-                ArgusShell(snap, query, { query = it }, page, { page = it }, chrome, short, content)
+                ArgusShell(snap, query, { query = it }, page, go, chrome, short, content)
                 return@CompositionLocalProvider
             }
             if (win.mac) {
-                MacShell(snap, hist, query, { query = it }, page, { page = it }, chrome, short, content)
+                MacShell(snap, hist, query, { query = it }, page, go, chrome, short, content)
                 MacDialogs(runOpen, { runOpen = false }, update, { update = null })
                 return@CompositionLocalProvider
             }
-            CollapsingChrome(chrome, collapsible = short, resetKey = page, top = { TitleBar(query, { query = it }) }) {
+            CollapsingChrome(chrome, collapsible = short, resetKey = page, top = { TitleBar(page, query) { query = it } }) {
                 Box(Modifier.fillMaxSize()) {
                     Row(Modifier.fillMaxSize()) {
-                        NavRail(page, expanded = false, onMenu = { navOpen = true }) { page = it }
+                        NavRail(page, expanded = false, onMenu = { navOpen = true }, onSelect = go)
                         Box(
                             Modifier
                                 .weight(1f)
@@ -481,7 +487,7 @@ fun Shell() {
                                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { navOpen = false },
                         )
                         NavRail(page, expanded = true, onMenu = { navOpen = false }) {
-                            page = it
+                            go(it)
                             navOpen = false
                         }
                     }
@@ -489,7 +495,7 @@ fun Shell() {
             }
         }
         // Guide to what is new: greys the screen and lights the new option
-        TourHost { page = it }
+        TourHost(go)
     }
 
     if (!win.mac) {
@@ -518,13 +524,16 @@ private fun PageContent(
             Page.GAMES -> GamesPage(onRun)
             Page.NETWORK -> NetworkPage(query)
             Page.TIMELINE -> TimelinePage(query, onRun)
-            Page.SETTINGS -> SettingsPage()
+            Page.SETTINGS -> SettingsPage(s, query)
         }
     }
 }
 
+/** What the search box looks for on [page]. */
+fun searchHint(page: Page): String = if (page == Page.SETTINGS) tr("Buscar un ajuste") else tr("Busca un nombre, paquete o PID…")
+
 @Composable
-private fun TitleBar(query: String, onQuery: (String) -> Unit) {
+private fun TitleBar(page: Page, query: String, onQuery: (String) -> Unit) {
     val win = LocalWin.current
     val compact = LocalCompact.current
     Row(
@@ -547,11 +556,11 @@ private fun TitleBar(query: String, onQuery: (String) -> Unit) {
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.Search, null, tint = win.sub, modifier = Modifier.size(16.dp))
+            Icon(Ico.Search, null, tint = win.sub, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
-                    Text(tr("Busca un nombre, paquete o PID…"), fontSize = 13.sp, color = win.sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(searchHint(page), fontSize = 13.sp, color = win.sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 BasicTextField(
                     value = query,
@@ -564,7 +573,7 @@ private fun TitleBar(query: String, onQuery: (String) -> Unit) {
             }
             if (query.isNotEmpty()) {
                 Icon(
-                    Icons.Outlined.Close, tr("Borrar"), tint = win.sub,
+                    Ico.Close, tr("Borrar"), tint = win.sub,
                     modifier = Modifier.size(32.dp).clip(corner(16)).clickable { onQuery("") }.padding(8.dp),
                 )
             }
@@ -586,14 +595,14 @@ private fun NavRail(page: Page, expanded: Boolean, onMenu: () -> Unit, onSelect:
             .then(if (short) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .padding(horizontal = 4.dp, vertical = 2.dp),
     ) {
-        NavItem(Icons.Outlined.Menu, "", selected = false, expanded = false, onClick = onMenu, description = tr("Menú"))
+        NavItem(Ico.Menu, "", selected = false, expanded = false, onClick = onMenu, description = tr("Menú"))
         Spacer(Modifier.height(4.dp))
         Page.entries.filter { it != Page.SETTINGS }.forEach { p ->
-            NavItem(p.icon, tr(p.title), page == p, expanded, modifier = if (expanded) Modifier else Modifier.tourTarget("nav:${p.name}")) { onSelect(p) }
+            NavItem(if (page == p) p.filled else p.icon, tr(p.title), page == p, expanded, modifier = if (expanded) Modifier else Modifier.tourTarget("nav:${p.name}")) { onSelect(p) }
         }
         if (short) Spacer(Modifier.height(8.dp)) else Spacer(Modifier.weight(1f))
         NavItem(
-            Page.SETTINGS.icon, tr(Page.SETTINGS.title), page == Page.SETTINGS, expanded,
+            if (page == Page.SETTINGS) Page.SETTINGS.filled else Page.SETTINGS.icon, tr(Page.SETTINGS.title), page == Page.SETTINGS, expanded,
             modifier = if (expanded) Modifier else Modifier.tourTarget("nav:${Page.SETTINGS.name}"),
         ) { onSelect(Page.SETTINGS) }
         Spacer(Modifier.height(4.dp))
@@ -625,7 +634,7 @@ private fun NavItem(
                 .background(if (selected) win.accent else Color.Transparent),
         )
         Spacer(Modifier.width(10.dp))
-        Icon(icon, description, tint = win.text, modifier = Modifier.size(20.dp))
+        Icon(icon, description, tint = if (selected) win.accent else win.text, modifier = Modifier.size(20.dp))
         if (expanded && title.isNotEmpty()) {
             Spacer(Modifier.width(14.dp))
             Text(title, fontSize = 14.sp, color = win.text, maxLines = 1, overflow = TextOverflow.Ellipsis)

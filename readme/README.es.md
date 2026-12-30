@@ -34,7 +34,7 @@
 
 **[Descargar APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Sitio web](https://kevxngg.github.io/monitor-root/?lang=es) · [Guía](https://kevxngg.github.io/monitor-root/guide/es/) · [Todas las versiones en GitHub](https://github.com/kevxngg/monitor-root/releases) · [Abrir un reporte](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/es/processes.jpg" width="31%" alt="Procesos"> <img src="../docs/img/l10n/es/memory.jpg" width="31%" alt="Rendimiento"> <img src="../docs/img/l10n/es/history.jpg" width="31%" alt="Historial del sistema">
+<img src="../docs/img/l10n/es/processes.jpg" width="31%" alt="Procesos"> <img src="../docs/img/l10n/es/memory.jpg" width="31%" alt="Rendimiento"> <img src="../docs/img/l10n/es/history.jpg" width="31%" alt="Historial del sistema"> <img src="../docs/img/l10n/es/battery.jpg" width="31%" alt="Batería"> <img src="../docs/img/l10n/es/games.jpg" width="31%" alt="Juegos"> <img src="../docs/img/l10n/es/settings.jpg" width="31%" alt="Configuración">
 
 </div>
 
@@ -104,7 +104,7 @@ Abre un reporte en GitHub. En la app, Ajustes → Acerca de copia la informació
 
 ---
 
-Licencia GNU AGPL v3. El estilo Argus viene de [Argus](https://github.com/Ray-lea/Argus), de Ray-lea y sus colaboradores, con la misma licencia.
+Licencia GNU AGPL v3. El estilo Argus viene de [Argus](https://github.com/Ray-lea/Argus), de Ray-lea y sus colaboradores, con la misma licencia. Toda copia o versión modificada debe decir que se basa en Monitor Root, de kevxngg, y no presentarse como la oficial. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root es un proyecto de kevxngg. Sin relación con Microsoft ni Apple.
 

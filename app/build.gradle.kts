@@ -71,8 +71,15 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
     // Shizuku: ADB-level command access without root
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
 }
+
+// The license, the notice and the credits travel inside the app
+val legal = tasks.register<Copy>("legalAssets") {
+    from(rootProject.file("LICENSE"), rootProject.file("NOTICE"), rootProject.file("THIRD_PARTY.md"))
+    into(layout.buildDirectory.dir("generated/legal/legal"))
+}
+android.sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/legal"))
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") || it.name.contains("lint", true) }.configureEach { dependsOn(legal) }

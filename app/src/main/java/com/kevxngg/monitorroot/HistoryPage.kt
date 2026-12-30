@@ -12,9 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.*
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -148,8 +145,8 @@ fun HistoryPage(s: Snapshot, query: String, onRun: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("Historial de aplicaciones")) {
-            CmdButton(Icons.Outlined.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
-            CmdButton(Icons.Outlined.Refresh, tr("Actualizar")) { reload++ }
+            CmdButton(Ico.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
+            CmdButton(Ico.Refresh, tr("Actualizar")) { reload++ }
             CmdMore(PERIODS.mapIndexed { i, (label, _) -> MenuEntry(tr(label), checked = period == i) { period = i } })
         }
         val sinceMs = maxOf(System.currentTimeMillis() - PERIODS[period].second * 24 * 3600 * 1000, Prefs.historyResetAt)
@@ -198,11 +195,11 @@ fun HistoryPage(s: Snapshot, query: String, onRun: () -> Unit) {
                                     WinMenu(
                                         menuPkg == r.pkg, { menuPkg = null },
                                         listOf(
-                                            MenuEntry(tr("Abrir"), Icons.AutoMirrored.Outlined.OpenInNew) {
+                                            MenuEntry(tr("Abrir"), Ico.OpenInNew) {
                                                 Apps.pm()?.getLaunchIntentForPackage(r.pkg)?.let { ctx.startActivity(it) }
                                             },
-                                            MenuEntry(tr("Información de la app"), Icons.Outlined.Info) { openAppInfo(ctx, r.pkg) },
-                                            MenuEntry(tr("Buscar en línea"), Icons.Outlined.Search) { searchOnline(ctx, r.label) },
+                                            MenuEntry(tr("Información de la app"), Ico.Info) { openAppInfo(ctx, r.pkg) },
+                                            MenuEntry(tr("Buscar en línea"), Ico.Search) { searchOnline(ctx, r.label) },
                                         ),
                                     )
                                 },

@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -38,19 +35,19 @@ private class BattRow(
 )
 
 private fun partIcon(key: String) = when (key) {
-    "screen", "ambient_display" -> Icons.Outlined.Smartphone
-    "cpu" -> Icons.Outlined.Memory
-    "camera" -> Icons.Outlined.PhotoCamera
-    "audio" -> Icons.AutoMirrored.Outlined.VolumeUp
-    "video" -> Icons.Outlined.Movie
-    "flashlight" -> Icons.Outlined.FlashlightOn
-    "mobile_radio", "phone" -> Icons.Outlined.SignalCellularAlt
-    "wifi" -> Icons.Outlined.Wifi
-    "bluetooth" -> Icons.Outlined.Bluetooth
-    "gnss" -> Icons.Outlined.LocationOn
-    "sensors" -> Icons.Outlined.Sensors
-    "wakelock" -> Icons.Outlined.LockClock
-    else -> Icons.Outlined.BatteryStd
+    "screen", "ambient_display" -> Ico.PhoneAndroid
+    "cpu" -> Ico.Memory
+    "camera" -> Ico.PhotoCamera
+    "audio" -> Ico.VolumeUp
+    "video" -> Ico.Movie
+    "flashlight" -> Ico.FlashlightOn
+    "mobile_radio", "phone" -> Ico.SignalCellularAlt
+    "wifi" -> Ico.Wifi
+    "bluetooth" -> Ico.Bluetooth
+    "gnss" -> Ico.LocationOn
+    "sensors" -> Ico.Sensors
+    "wakelock" -> Ico.LockClock
+    else -> Ico.BatteryStd
 }
 
 private fun appRow(u: BatteryStats.UidUse, total: Double): BattRow {
@@ -135,7 +132,7 @@ fun BatteryPage(s: Snapshot, query: String, onRun: () -> Unit) {
     }
 
     val cols = listOf(
-        Col("share", tr("Uso"), 64.dp),
+        Col("share", tr("Uso"), 88.dp),
         Col("mah", "mAh", 72.dp),
         Col("fg", tr("En pantalla"), 92.dp),
         Col("bg", tr("Segundo plano"), 104.dp),
@@ -154,7 +151,7 @@ fun BatteryPage(s: Snapshot, query: String, onRun: () -> Unit) {
 
     fun menuFor(r: BattRow): List<MenuEntry> = buildList {
         val pkg = r.pkg ?: return@buildList
-        add(MenuEntry(tr("Forzar detención"), Icons.Outlined.Close) {
+        add(MenuEntry(tr("Forzar detención"), Ico.Close) {
             scope.launch(Dispatchers.IO) {
                 Actions.forceStop(pkg)
                 // Read back: the app has no process left only if it really stopped
@@ -163,15 +160,15 @@ fun BatteryPage(s: Snapshot, query: String, onRun: () -> Unit) {
                 Feedback.show(if (ok) tr("Se finalizó %s", r.name) else tr("No se pudo finalizar %s", r.name), ok = ok)
             }
         })
-        add(MenuEntry(tr("Información de la app"), Icons.Outlined.Info) { openAppInfo(ctx, pkg) })
-        add(MenuEntry(tr("Buscar en línea"), Icons.Outlined.Search) { searchOnline(ctx, r.name) })
+        add(MenuEntry(tr("Información de la app"), Ico.Info) { openAppInfo(ctx, pkg) })
+        add(MenuEntry(tr("Buscar en línea"), Ico.Search) { searchOnline(ctx, r.name) })
     }
 
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("Batería")) {
-            CmdButton(Icons.Outlined.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
-            CmdButton(Icons.Outlined.Refresh, tr("Actualizar")) { reload++ }
-            CmdButton(Icons.Outlined.BatteryChargingFull, tr("Uso de batería de Android")) {
+            CmdButton(Ico.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
+            CmdButton(Ico.Refresh, tr("Actualizar")) { reload++ }
+            CmdButton(Ico.BatteryChargingFull, tr("Uso de batería de Android")) {
                 try {
                     ctx.startActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (_: Exception) {
@@ -180,6 +177,8 @@ fun BatteryPage(s: Snapshot, query: String, onRun: () -> Unit) {
             }
         }
         BatterySummary(s.batt, u)
+        // On its side the phone has no height to spare: the table goes first
+        if (query.isBlank() && !LocalShortHeight.current) ScreenTimeCard()
         if (u != null && failed) {
             Text(
                 tr("No se pudo actualizar: se muestran los últimos datos leídos."),
@@ -270,8 +269,8 @@ private fun BatterySummary(b: BattInfo, u: BatteryStats.Usage?) {
             )
         }
     }.joinToString("  ·  ")
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
-        if (first.isNotEmpty()) Text(first, fontSize = 12.sp, color = win.text)
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = if (win.argus) 10.dp else 0.dp, bottom = 8.dp)) {
+        if (first.isNotEmpty()) Text(first, fontSize = 12.sp, lineHeight = 17.sp, color = win.text)
         if (second.isNotEmpty()) Text(second, fontSize = 12.sp, lineHeight = 16.sp, color = win.sub)
     }
 }

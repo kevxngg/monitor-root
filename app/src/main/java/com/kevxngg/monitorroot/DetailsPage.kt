@@ -7,8 +7,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -82,12 +80,12 @@ fun DetailsPage(
         return listOf(
             MenuEntry(
                 if (!RootShell.canEnd(p.pkg)) rootLabel(tr("Finalizar tarea")) else tr("Finalizar tarea"),
-                Icons.Outlined.Block, enabled = RootShell.canEnd(p.pkg),
+                Ico.Block, enabled = RootShell.canEnd(p.pkg),
             ) { confirmEnd = p to false },
-            MenuEntry(rootLabel(tr("Finalizar árbol de procesos")), Icons.Outlined.AccountTree, enabled = !shizuku) { confirmEnd = p to true },
+            MenuEntry(rootLabel(tr("Finalizar árbol de procesos")), Ico.AccountTree, enabled = !shizuku) { confirmEnd = p to true },
             MenuEntry(
                 rootLabel(if (suspended) tr("Reanudar proceso") else tr("Suspender proceso")),
-                if (suspended) Icons.Outlined.PlayArrow else Icons.Outlined.Pause, enabled = !shizuku,
+                if (suspended) Ico.PlayArrow else Ico.Pause, enabled = !shizuku,
             ) {
                 if (!suspended && p.pkg == null) confirmSuspend = p
                 else scope.launch(Dispatchers.IO) {
@@ -95,10 +93,10 @@ fun DetailsPage(
                     Feedback.show(if (suspended) tr("%s reanudado", p.name) else tr("%s suspendido", p.name))
                 }
             },
-            MenuEntry(rootLabel(tr("Establecer prioridad")), Icons.Outlined.LowPriority, enabled = !shizuku) { prio = p },
-            MenuEntry(rootLabel(tr("Establecer afinidad")), Icons.Outlined.Memory, enabled = !shizuku) { affinity = p },
-            MenuEntry(tr("Buscar en línea"), Icons.Outlined.Search) { searchOnline(ctx, p.pkg ?: p.name) },
-            MenuEntry(tr("Propiedades"), Icons.Outlined.Description) { props = p },
+            MenuEntry(rootLabel(tr("Establecer prioridad")), Ico.LowPriority, enabled = !shizuku) { prio = p },
+            MenuEntry(rootLabel(tr("Establecer afinidad")), Ico.Memory, enabled = !shizuku) { affinity = p },
+            MenuEntry(tr("Buscar en línea"), Ico.Search) { searchOnline(ctx, p.pkg ?: p.name) },
+            MenuEntry(tr("Propiedades"), Ico.Description) { props = p },
         )
     }
 
@@ -128,9 +126,9 @@ fun DetailsPage(
 
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("Detalles")) {
-            CmdButton(Icons.Outlined.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
+            CmdButton(Ico.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
             CmdButton(
-                Icons.Outlined.Block, tr("Finalizar tarea"), enabled = selected != null && RootShell.canEnd(selected.pkg),
+                Ico.Block, tr("Finalizar tarea"), enabled = selected != null && RootShell.canEnd(selected.pkg),
                 disabledHint = if (selected != null) endHint() else null,
             ) { selected?.let { confirmEnd = it to false } }
             CmdMore(selected?.let { menuFor(it).drop(1) } ?: listOf(MenuEntry(tr("Selecciona un proceso"), enabled = false) {}))

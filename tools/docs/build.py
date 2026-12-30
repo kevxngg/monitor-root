@@ -112,7 +112,8 @@ def readme(code, t, basic):
     up = "" if code == "en" else "../"
     shots = " ".join(
         f'<img src="{up}docs/img/l10n/{code}/{k}.jpg" width="31%" alt="{html.escape(a)}">'
-        for k, a in (("processes", t["f1"]), ("memory", t["f2"]), ("history", t["f_hist"])))
+        for k, a in (("processes", t["f1"]), ("memory", t["f2"]), ("history", t["f_hist"]),
+                     ("battery", t["n_bat"]), ("games", t["n_game"]), ("settings", t["n_set"])))
     o = [
         '<div align="center">', "", f'<img src="{up}docs/img/logo.svg" width="112" alt="Monitor Root">', "",
         "# Monitor Root", "", f"**{t['hero_tag']}**", "", bar(code), "",

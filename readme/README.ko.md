@@ -34,7 +34,7 @@
 
 **[APK 다운로드](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [웹사이트](https://kevxngg.github.io/monitor-root/?lang=ko) · [사용 안내](https://kevxngg.github.io/monitor-root/guide/ko/) · [GitHub에서 모든 버전 보기](https://github.com/kevxngg/monitor-root/releases) · [issue 열기](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/ko/processes.jpg" width="31%" alt="프로세스"> <img src="../docs/img/l10n/ko/memory.jpg" width="31%" alt="성능"> <img src="../docs/img/l10n/ko/history.jpg" width="31%" alt="시스템 기록">
+<img src="../docs/img/l10n/ko/processes.jpg" width="31%" alt="프로세스"> <img src="../docs/img/l10n/ko/memory.jpg" width="31%" alt="성능"> <img src="../docs/img/l10n/ko/history.jpg" width="31%" alt="시스템 기록"> <img src="../docs/img/l10n/ko/battery.jpg" width="31%" alt="배터리"> <img src="../docs/img/l10n/ko/games.jpg" width="31%" alt="게임"> <img src="../docs/img/l10n/ko/settings.jpg" width="31%" alt="설정">
 
 </div>
 
@@ -104,7 +104,7 @@ GitHub에 issue를 열어 주세요. 앱의 설정 → 정보에서 기기 정�
 
 ---
 
-GNU AGPL v3 라이선스. Argus 스타일은 Ray-lea와 기여자들의 [Argus](https://github.com/Ray-lea/Argus)에서 왔으며 같은 라이선스를 따릅니다.
+GNU AGPL v3 라이선스. Argus 스타일은 Ray-lea와 기여자들의 [Argus](https://github.com/Ray-lea/Argus)에서 왔으며 같은 라이선스를 따릅니다. 모든 사본이나 수정 버전은 kevxngg의 Monitor Root를 기반으로 한다고 밝혀야 하며 공식 버전인 것처럼 내세우면 안 됩니다. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root는 kevxngg의 프로젝트입니다. Microsoft 및 Apple과 관련이 없습니다.
 

@@ -34,7 +34,7 @@
 
 **[APK をダウンロード](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [ウェブサイト](https://kevxngg.github.io/monitor-root/?lang=ja) · [使い方](https://kevxngg.github.io/monitor-root/guide/ja/) · [GitHub ですべてのバージョンを見る](https://github.com/kevxngg/monitor-root/releases) · [issue を作成](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/ja/processes.jpg" width="31%" alt="プロセス"> <img src="../docs/img/l10n/ja/memory.jpg" width="31%" alt="パフォーマンス"> <img src="../docs/img/l10n/ja/history.jpg" width="31%" alt="システム履歴">
+<img src="../docs/img/l10n/ja/processes.jpg" width="31%" alt="プロセス"> <img src="../docs/img/l10n/ja/memory.jpg" width="31%" alt="パフォーマンス"> <img src="../docs/img/l10n/ja/history.jpg" width="31%" alt="システム履歴"> <img src="../docs/img/l10n/ja/battery.jpg" width="31%" alt="バッテリー"> <img src="../docs/img/l10n/ja/games.jpg" width="31%" alt="ゲーム"> <img src="../docs/img/l10n/ja/settings.jpg" width="31%" alt="設定">
 
 </div>
 
@@ -104,7 +104,7 @@ GitHub で issue を作成してください。アプリの「設定 → 情報�
 
 ---
 
-ライセンスは GNU AGPL v3。Argus スタイルは、Ray-lea とコントリビューターによる [Argus](https://github.com/Ray-lea/Argus)（同じライセンス）に基づいています。
+ライセンスは GNU AGPL v3。Argus スタイルは、Ray-lea とコントリビューターによる [Argus](https://github.com/Ray-lea/Argus)（同じライセンス）に基づいています。コピーや改変版は、kevxngg の Monitor Root に基づくことを明記し、公式版を名乗ってはいけません。 [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root は kevxngg によるプロジェクトです。Microsoft および Apple とは関係ありません。
 

@@ -34,7 +34,7 @@
 
 **[Завантажити APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Сайт](https://kevxngg.github.io/monitor-root/?lang=uk) · [Посібник](https://kevxngg.github.io/monitor-root/guide/uk/) · [Усі версії на GitHub](https://github.com/kevxngg/monitor-root/releases) · [Створити звернення](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/uk/processes.jpg" width="31%" alt="Процеси"> <img src="../docs/img/l10n/uk/memory.jpg" width="31%" alt="Продуктивність"> <img src="../docs/img/l10n/uk/history.jpg" width="31%" alt="Історія системи">
+<img src="../docs/img/l10n/uk/processes.jpg" width="31%" alt="Процеси"> <img src="../docs/img/l10n/uk/memory.jpg" width="31%" alt="Продуктивність"> <img src="../docs/img/l10n/uk/history.jpg" width="31%" alt="Історія системи"> <img src="../docs/img/l10n/uk/battery.jpg" width="31%" alt="Акумулятор"> <img src="../docs/img/l10n/uk/games.jpg" width="31%" alt="Ігри"> <img src="../docs/img/l10n/uk/settings.jpg" width="31%" alt="Налаштування">
 
 </div>
 
@@ -104,7 +104,7 @@
 
 ---
 
-Ліцензія GNU AGPL v3. Стиль Argus узято з [Argus](https://github.com/Ray-lea/Argus) (Ray-lea та учасники проєкту) за тією самою ліцензією.
+Ліцензія GNU AGPL v3. Стиль Argus узято з [Argus](https://github.com/Ray-lea/Argus) (Ray-lea та учасники проєкту) за тією самою ліцензією. Кожна копія чи змінена версія має зазначати, що основана на Monitor Root від kevxngg, і не видавати себе за офіційну. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root — проєкт kevxngg. Не пов’язаний з Microsoft чи Apple.
 

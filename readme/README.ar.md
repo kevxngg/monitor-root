@@ -34,7 +34,7 @@
 
 **[تنزيل APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [الموقع](https://kevxngg.github.io/monitor-root/?lang=ar) · [الدليل](https://kevxngg.github.io/monitor-root/guide/ar/) · [كل الإصدارات على GitHub](https://github.com/kevxngg/monitor-root/releases) · [فتح بلاغ](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/ar/processes.jpg" width="31%" alt="العمليات"> <img src="../docs/img/l10n/ar/memory.jpg" width="31%" alt="الأداء"> <img src="../docs/img/l10n/ar/history.jpg" width="31%" alt="سجل النظام">
+<img src="../docs/img/l10n/ar/processes.jpg" width="31%" alt="العمليات"> <img src="../docs/img/l10n/ar/memory.jpg" width="31%" alt="الأداء"> <img src="../docs/img/l10n/ar/history.jpg" width="31%" alt="سجل النظام"> <img src="../docs/img/l10n/ar/battery.jpg" width="31%" alt="البطارية"> <img src="../docs/img/l10n/ar/games.jpg" width="31%" alt="الألعاب"> <img src="../docs/img/l10n/ar/settings.jpg" width="31%" alt="الإعدادات">
 
 </div>
 
@@ -106,7 +106,7 @@
 
 ---
 
-رخصة GNU AGPL v3. نمط Argus مأخوذ من [Argus](https://github.com/Ray-lea/Argus) لصاحبه Ray-lea والمساهمين فيه، بالرخصة نفسها.
+رخصة GNU AGPL v3. نمط Argus مأخوذ من [Argus](https://github.com/Ray-lea/Argus) لصاحبه Ray-lea والمساهمين فيه، بالرخصة نفسها. يجب أن تذكر كل نسخة أو إصدار معدّل أنه مبني على Monitor Root من kevxngg، وألا يُقدَّم على أنه الرسمي. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root مشروع من kevxngg. لا علاقة له بـ Microsoft أو Apple.
 

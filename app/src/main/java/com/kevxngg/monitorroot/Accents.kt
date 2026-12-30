@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
@@ -178,7 +176,7 @@ fun AccentDialog(onDismiss: () -> Unit) {
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     if (on) Icon(
-                                        Icons.Outlined.Check, null, modifier = Modifier.size(18.dp),
+                                        Ico.Check, null, modifier = Modifier.size(18.dp),
                                         tint = color?.let(Accents::on) ?: Color.Black,
                                     )
                                 }

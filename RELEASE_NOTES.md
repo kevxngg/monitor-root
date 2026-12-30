@@ -1,15 +1,14 @@
-## Thanks
-- This version comes from the report by @axonasif, who noticed that Monitor lifted its own battery restrictions without asking, and that updates could block the app. Thank you!
-
-## Fixes
-- Monitor no longer gives itself unrestricted battery use when it opens. It is now a switch in Settings, under Alerts, and turning it off puts Android's normal restrictions back. If it was already on, it stays on until you turn it off. Reported by @axonasif.
-- With "Check for updates on launch" turned off, Monitor no longer contacts GitHub by itself. Reported by @axonasif.
-- An update marked as important no longer blocks the app, with or without internet: it is a notice you can close. Reported by @axonasif.
-- The permission to show notifications is now asked with Android's own dialog instead of being granted with root. Found while reviewing the report by @axonasif.
-- The storage shown is now the one that holds your data, not simply the busiest one.
+## New
+- Settings is now arranged in sections: General, Appearance, Floating monitor, Alerts and battery, Processes and rules, Updates and help, and About.
+- In Settings, the search box at the top finds any option, with or without accents, and you can change it right there.
+- Games has a new design: your games come first, the performance profile is one tap away, and each session shows its FPS chart. Above the sessions you see how many there are, the time played and the average FPS.
+- About shows your phone's hardware, with its memory, storage, Wi-Fi and modem when the phone gives them, ready to copy when you report a problem.
+- Battery shows how long the screen has been on since the last charge, even if that was more than a day ago, and on each of the last seven days. Thanks to @user947551 for the idea!
+- New icons in the whole app: Fluent UI System Icons, by Microsoft (MIT license). The open page is shown with a solid icon.
 
 ## Improvements
-- Performance names more of the phone's hardware, when the phone gives it: type of memory (LPDDR4X, LPDDR5…), version of the storage (UFS 3.1, eMMC 5.1…), Wi-Fi chip and its driver, and modem with its version.
-- Mobile data shows the carrier as its title instead of a long list of interfaces.
-- Newer processor cores are shown by their name.
-- Long values in Performance take two lines instead of being cut.
+- On tablets and wide screens, Settings shows the sections and the open one side by side.
+- After changing the style or the text size, Monitor comes back to the same place in Settings.
+
+## License
+- Monitor Root is still open source under the GNU AGPL v3. A NOTICE file now asks every copy or modified version to say it is based on Monitor Root, by kevxngg, and not to present itself as the official one.

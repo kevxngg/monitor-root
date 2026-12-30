@@ -1,0 +1,37 @@
+Monitor Root
+Copyright (C) 2026 kevxngg
+https://github.com/kevxngg/monitor-root
+
+Monitor Root is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License, version 3, as published by
+the Free Software Foundation (see LICENSE). It comes WITHOUT ANY WARRANTY.
+
+
+ADDITIONAL TERMS UNDER SECTION 7 OF THE GNU AGPL, VERSION 3
+
+These terms apply to the material written by kevxngg for Monitor Root.
+
+1. Keep the credit (section 7(b)). Every copy, and every work based on this
+   program, must keep this NOTICE file and the copyright notices in the source
+   code. If it has a user interface, its "About" screen (or the place where it
+   shows its legal notices) must show this attribution, readable by the user
+   and with the link:
+
+       Based on Monitor Root, by kevxngg
+       https://github.com/kevxngg/monitor-root
+
+2. Say that it was changed (section 7(c)). A modified version must be marked
+   as different from the original in a reasonable way, for example with its
+   own name, and must not misrepresent the origin of the program.
+
+3. Names (sections 7(d) and 7(e)). This license gives no right to use the
+   name "Monitor Root", its logo or the name "kevxngg" as the name, brand or
+   advertising of another work, nor to suggest that a modified version is
+   official or approved by the author. Naming them to give the credit asked
+   for in point 1 is always allowed.
+
+
+MATERIAL BY OTHER AUTHORS
+
+The terms above do not apply to material by other authors, which keeps its own
+license. It is listed in THIRD_PARTY.md.

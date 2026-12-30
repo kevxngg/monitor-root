@@ -34,7 +34,7 @@
 
 **[Download APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/?lang=en) · [Guide](https://kevxngg.github.io/monitor-root/guide/) · [Every version on GitHub](https://github.com/kevxngg/monitor-root/releases) · [Open an issue](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="docs/img/l10n/en/processes.jpg" width="31%" alt="Processes"> <img src="docs/img/l10n/en/memory.jpg" width="31%" alt="Performance"> <img src="docs/img/l10n/en/history.jpg" width="31%" alt="System history">
+<img src="docs/img/l10n/en/processes.jpg" width="31%" alt="Processes"> <img src="docs/img/l10n/en/memory.jpg" width="31%" alt="Performance"> <img src="docs/img/l10n/en/history.jpg" width="31%" alt="System history"> <img src="docs/img/l10n/en/battery.jpg" width="31%" alt="Battery"> <img src="docs/img/l10n/en/games.jpg" width="31%" alt="Games"> <img src="docs/img/l10n/en/settings.jpg" width="31%" alt="Settings">
 
 </div>
 
@@ -101,6 +101,14 @@ No. Everything stays on your phone. The only connection is to GitHub, to check f
 
 **How do I report a problem?**<br>
 Open an issue on GitHub. In the app, Settings → About copies your device information for the report. [Open an issue](https://github.com/kevxngg/monitor-root/issues/new)
+
+## What's new in 5.1
+
+- **Settings** in sections, with a search that finds any option and lets you change it right there.
+- **Games** starts with your games. The profile is one tap away and every session shows its FPS chart.
+- **About** shows your phone's hardware, ready to copy, and thanks the people who report problems.
+- **Screen time** in Battery: since the last charge, even if it was days ago, and for each of the last seven days. Thanks to @user947551 for the idea!
+- **New icons** in the whole app: Fluent UI System Icons, by Microsoft (MIT license).
 
 ## What's new in 5.0.1
 
@@ -270,6 +278,6 @@ Made by **[kevxngg](https://github.com/kevxngg)**.
 
 ---
 
-GNU AGPL v3 license. The Argus style comes from [Argus](https://github.com/Ray-lea/Argus), by Ray-lea and its contributors, under the same license.
+GNU AGPL v3 license. The Argus style comes from [Argus](https://github.com/Ray-lea/Argus), by Ray-lea and its contributors, under the same license. Every copy or modified version must say it is based on Monitor Root, by kevxngg, and must not pass itself off as the official one. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root is a project by kevxngg. Not affiliated with Microsoft or Apple.

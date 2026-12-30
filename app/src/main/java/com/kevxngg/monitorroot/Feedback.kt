@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -94,7 +91,7 @@ fun FeedbackHost(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                if (m.ok) Icons.Outlined.CheckCircle else Icons.Outlined.Info, null,
+                if (m.ok) Ico.CheckCircle else Ico.Info, null,
                 tint = win.accent, modifier = Modifier.size(18.dp),
             )
             Spacer(Modifier.width(10.dp))

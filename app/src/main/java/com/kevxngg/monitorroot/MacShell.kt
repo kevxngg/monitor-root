@@ -10,9 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -78,7 +75,7 @@ private fun MacTitleBar(query: String, onQuery: (String) -> Unit, page: Page, on
             }
             Box(Modifier.weight(1f)) { MacTabs(page, onPage) }
             Spacer(Modifier.width(8.dp))
-            MacSearch(query, onQuery, Modifier.width(if (compact) 130.dp else 200.dp))
+            MacSearch(page, query, onQuery, Modifier.width(if (compact) 130.dp else 200.dp))
         }
         return
     }
@@ -96,7 +93,7 @@ private fun MacTitleBar(query: String, onQuery: (String) -> Unit, page: Page, on
                 Text(tr("Monitor de Actividad"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = win.text)
                 Text(tr(page.title), fontSize = 11.sp, color = win.sub)
             }
-            MacSearch(query, onQuery, Modifier.width(if (compact) 150.dp else 240.dp))
+            MacSearch(page, query, onQuery, Modifier.width(if (compact) 150.dp else 240.dp))
         }
         MacTabs(page, onPage)
     }
@@ -137,7 +134,7 @@ private fun MacTabs(page: Page, onPage: (Page) -> Unit) {
 }
 
 @Composable
-private fun MacSearch(query: String, onQuery: (String) -> Unit, modifier: Modifier) {
+private fun MacSearch(page: Page, query: String, onQuery: (String) -> Unit, modifier: Modifier) {
     val win = LocalWin.current
     Row(
         modifier
@@ -148,10 +145,10 @@ private fun MacSearch(query: String, onQuery: (String) -> Unit, modifier: Modifi
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Search, null, tint = win.sub, modifier = Modifier.size(15.dp))
+        Icon(Ico.Search, null, tint = win.sub, modifier = Modifier.size(15.dp))
         Spacer(Modifier.width(6.dp))
         Box(Modifier.weight(1f)) {
-            if (query.isEmpty()) Text(tr("Buscar"), fontSize = 13.sp, color = win.sub, maxLines = 1)
+            if (query.isEmpty()) Text(if (page == Page.SETTINGS) searchHint(page) else tr("Buscar"), fontSize = 13.sp, color = win.sub, maxLines = 1)
             BasicTextField(
                 value = query, onValueChange = onQuery, singleLine = true,
                 textStyle = TextStyle(fontSize = 13.sp, color = win.text),
@@ -160,7 +157,7 @@ private fun MacSearch(query: String, onQuery: (String) -> Unit, modifier: Modifi
         }
         if (query.isNotEmpty()) {
             Icon(
-                Icons.Outlined.Close, tr("Borrar"), tint = win.sub,
+                Ico.Close, tr("Borrar"), tint = win.sub,
                 modifier = Modifier.size(31.dp).clip(RoundedCornerShape(16.dp)).clickable { onQuery("") }.padding(8.dp),
             )
         }

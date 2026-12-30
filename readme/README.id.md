@@ -34,7 +34,7 @@
 
 **[Unduh APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Situs web](https://kevxngg.github.io/monitor-root/?lang=id) · [Panduan](https://kevxngg.github.io/monitor-root/guide/id/) · [Semua versi di GitHub](https://github.com/kevxngg/monitor-root/releases) · [Buka issue](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/id/processes.jpg" width="31%" alt="Proses"> <img src="../docs/img/l10n/id/memory.jpg" width="31%" alt="Performa"> <img src="../docs/img/l10n/id/history.jpg" width="31%" alt="Riwayat sistem">
+<img src="../docs/img/l10n/id/processes.jpg" width="31%" alt="Proses"> <img src="../docs/img/l10n/id/memory.jpg" width="31%" alt="Performa"> <img src="../docs/img/l10n/id/history.jpg" width="31%" alt="Riwayat sistem"> <img src="../docs/img/l10n/id/battery.jpg" width="31%" alt="Baterai"> <img src="../docs/img/l10n/id/games.jpg" width="31%" alt="Game"> <img src="../docs/img/l10n/id/settings.jpg" width="31%" alt="Setelan">
 
 </div>
 
@@ -104,7 +104,7 @@ Buka issue di GitHub. Di aplikasi, Setelan → Tentang menyalin info perangkatmu
 
 ---
 
-Lisensi GNU AGPL v3. Gaya Argus berasal dari [Argus](https://github.com/Ray-lea/Argus), oleh Ray-lea dan para kontributornya, dengan lisensi yang sama.
+Lisensi GNU AGPL v3. Gaya Argus berasal dari [Argus](https://github.com/Ray-lea/Argus), oleh Ray-lea dan para kontributornya, dengan lisensi yang sama. Setiap salinan atau versi modifikasi harus menyebutkan bahwa ia berbasis Monitor Root karya kevxngg, dan tidak mengaku sebagai versi resmi. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root adalah proyek kevxngg. Tidak berafiliasi dengan Microsoft atau Apple.
 

@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -270,7 +268,7 @@ private fun SpeedLine(down: Boolean, bps: Long, size: Float) {
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
-            if (down) Icons.Outlined.ArrowDownward else Icons.Outlined.ArrowUpward, null,
+            if (down) Ico.ArrowDownward else Ico.ArrowUpward, null,
             tint = tint, modifier = Modifier.size((size + 1f).dp),
         )
         Spacer(Modifier.width(3.dp))
@@ -356,7 +354,7 @@ private fun NetSortBar(sortId: String, asc: Boolean, onSort: (String) -> Unit) {
                 if (on) {
                     Spacer(Modifier.width(2.dp))
                     Icon(
-                        if (asc) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown, null,
+                        if (asc) Ico.KeyboardArrowUp else Ico.KeyboardArrowDown, null,
                         tint = win.text, modifier = Modifier.size(14.dp),
                     )
                 }
@@ -445,17 +443,17 @@ fun NetworkPage(query: String) {
                 expanded = if (r.key in expanded) expanded - r.key else expanded + r.key
             })
         }
-        r.pkg?.let { pkg -> add(MenuEntry(tr("Información de la app"), Icons.Outlined.Info) { openAppInfo(ctx, pkg) }) }
-        add(MenuEntry(tr("Buscar en línea"), Icons.Outlined.Search) { searchOnline(ctx, r.pkg ?: r.name) })
+        r.pkg?.let { pkg -> add(MenuEntry(tr("Información de la app"), Ico.Info) { openAppInfo(ctx, pkg) }) }
+        add(MenuEntry(tr("Buscar en línea"), Ico.Search) { searchOnline(ctx, r.pkg ?: r.name) })
     }
 
     fun connMenu(c: NetConns.Conn): List<MenuEntry> = buildList {
         val addr = c.remote ?: c.local
-        add(MenuEntry(tr("Copiar dirección"), Icons.Outlined.ContentCopy) {
+        add(MenuEntry(tr("Copiar dirección"), Ico.ContentCopy) {
             clipboard.setText(AnnotatedString(addr))
             Feedback.show(tr("Copiado"))
         })
-        if (c.remote != null) add(MenuEntry(tr("Buscar en línea"), Icons.Outlined.Search) { searchOnline(ctx, c.remoteIp) })
+        if (c.remote != null) add(MenuEntry(tr("Buscar en línea"), Ico.Search) { searchOnline(ctx, c.remoteIp) })
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -463,10 +461,10 @@ fun NetworkPage(query: String) {
             CmdMore(
                 listOf(
                     MenuEntry(tr("Mostrar conexiones locales"), checked = showLocal) { showLocal = !showLocal },
-                    MenuEntry(tr("Expandir todo"), Icons.Outlined.UnfoldMore) {
+                    MenuEntry(tr("Expandir todo"), Ico.UnfoldMore) {
                         expanded = rows.filter { it.conns.isNotEmpty() }.map { it.key }.toSet()
                     },
-                    MenuEntry(tr("Contraer todo"), Icons.Outlined.UnfoldLess) { expanded = emptySet() },
+                    MenuEntry(tr("Contraer todo"), Ico.UnfoldLess) { expanded = emptySet() },
                 )
             )
         }

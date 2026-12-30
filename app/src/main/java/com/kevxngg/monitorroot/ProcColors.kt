@@ -7,10 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -113,16 +109,14 @@ object ProcColors {
 @Composable
 fun ProcColorsCard() {
     val win = LocalWin.current
-    SettingCard(Icons.Outlined.Palette, tr("Colores de procesos"), tr("Colorea las filas de Procesos y Detalles según el tipo de proceso.")) {
+    SettingCard(Ico.Palette, tr("Colores de procesos"), tr("Colorea las filas de Procesos y Detalles según el tipo de proceso.")) {
         WinSwitch(ProcColors.enabled) { ProcColors.enabled = it; ProcColors.save() }
     }
     if (!ProcColors.enabled) return
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(corner(6))
-            .background(win.card)
-            .border(1.dp, win.border, corner(6))
+            .settingSurface()
             .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
         ProcColors.Kind.entries.forEach { kind ->
@@ -163,8 +157,8 @@ private fun Swatch(color: Color?, selected: Boolean, name: String, onClick: () -
         contentAlignment = Alignment.Center,
     ) {
         when {
-            selected -> Icon(Icons.Outlined.Check, null, tint = if (color == null) win.sub else win.text, modifier = Modifier.size(16.dp))
-            color == null -> Icon(Icons.Outlined.Block, null, tint = win.sub, modifier = Modifier.size(16.dp))
+            selected -> Icon(Ico.Check, null, tint = if (color == null) win.sub else win.text, modifier = Modifier.size(16.dp))
+            color == null -> Icon(Ico.Block, null, tint = win.sub, modifier = Modifier.size(16.dp))
         }
     }
 }

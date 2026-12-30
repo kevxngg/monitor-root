@@ -14,12 +14,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.RemoveCircleOutline
-import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -95,7 +89,7 @@ fun DiagDialog(onDismiss: () -> Unit) {
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Outlined.TaskAlt, null, tint = if (checking) win.sub else onAccent, modifier = Modifier.size(18.dp))
+                    Icon(Ico.TaskAlt, null, tint = if (checking) win.sub else onAccent, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         if (checking) tr("Comprobando…") else tr("Comprobar ahora"),
@@ -165,10 +159,10 @@ private fun CheckResults(items: List<SelfCheck.Item>) {
         )
         items.forEach { item ->
             val (icon, tint) = when (item.state) {
-                SelfCheck.State.OK -> Icons.Outlined.CheckCircle to ok
-                SelfCheck.State.LIMITED -> Icons.Outlined.Info to win.warn
-                SelfCheck.State.UNAVAILABLE -> Icons.Outlined.RemoveCircleOutline to win.sub
-                SelfCheck.State.FAIL -> Icons.Outlined.ErrorOutline to bad
+                SelfCheck.State.OK -> Ico.CheckCircle to ok
+                SelfCheck.State.LIMITED -> Ico.Info to win.warn
+                SelfCheck.State.UNAVAILABLE -> Ico.RemoveCircleOutline to win.sub
+                SelfCheck.State.FAIL -> Ico.ErrorOutline to bad
             }
             Row(verticalAlignment = Alignment.Top) {
                 Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp).padding(top = 1.dp))

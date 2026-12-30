@@ -5,10 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Park
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -107,9 +103,9 @@ fun AnnouncementHost() {
         icon = {
             Icon(
                 when (m.icon) {
-                    "tree" -> Icons.Outlined.Park
-                    "heart" -> Icons.Outlined.FavoriteBorder
-                    else -> Icons.Outlined.AutoAwesome
+                    "tree" -> Ico.Park
+                    "heart" -> Ico.FavoriteBorder
+                    else -> Ico.AutoAwesome
                 },
                 null, tint = win.accent, modifier = Modifier.size(32.dp),
             )

@@ -87,6 +87,8 @@ object Tour {
         val go: Page? = null,
         /** Interface styles that have the option; null: all of them. */
         val styles: Set<Int>? = null,
+        /** Section of Settings that "Show me" opens. */
+        val section: SettingsSection? = null,
     )
 
     /** Newest last. Ids are never reused: a seen id is never shown again. */
@@ -98,7 +100,7 @@ object Tour {
         Step(
             "4.7.1-check-nav", "nav:SETTINGS", "Comprobar ahora",
             "Nuevo en Configuración: Monitor prueba al momento qué funciones van bien en este teléfono.",
-            go = Page.SETTINGS,
+            go = Page.SETTINGS, section = SettingsSection.UPDATES,
         ),
         Step(
             "4.7.1-check", "settings:diag", "Comprobar ahora",
@@ -133,7 +135,7 @@ object Tour {
         Step(
             "5.0-style-nav", "nav:SETTINGS", "Estilo Argus",
             "Nuevo en Configuración: un tercer diseño para toda la app, con tarjetas de resumen, panel de detalles y gráficos continuos.",
-            go = Page.SETTINGS,
+            go = Page.SETTINGS, section = SettingsSection.APPEARANCE,
         ),
         Step(
             "5.0-lang", "settings:lang", "Idioma",
@@ -163,6 +165,20 @@ object Tour {
         Step(
             "5.0-rules", "settings:rules", "Reglas por app",
             "Nuevo: prioridad y núcleos propios para cada app. Mantén pulsada una app en Procesos y elige Regla; aquí se quitan todas.",
+        ),
+        Step(
+            "5.1-games", "nav:GAMES", "Juegos",
+            "Nuevo diseño: tus juegos van primero, con el perfil a un toque y el gráfico de FPS de cada partida.",
+            go = Page.GAMES,
+        ),
+        Step(
+            "5.1-screen", "battery:screen", "Pantalla encendida",
+            "Nuevo: el tiempo de pantalla desde la última carga, aunque haya pasado más de un día, y el de los últimos siete días.",
+        ),
+        Step(
+            "5.1-settings", "nav:SETTINGS", "Configuración",
+            "Ahora está ordenada por secciones. El buscador de arriba encuentra cualquier ajuste y lo cambias ahí mismo.",
+            go = Page.SETTINGS,
         ),
     )
 
@@ -220,7 +236,7 @@ private val EASE_OUT = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
 @Composable
 fun TourHost(onGo: (Page) -> Unit) {
     val ctx = LocalContext.current
-    remember { Tour.init(ctx.applicationContext) }
+    remember { Tour.init(ctx.applicationContext); true }
     val step = Tour.STEPS.firstOrNull { it.id !in Tour.seen && Tour.targets.containsKey(it.target) } ?: return
     val target = Tour.targets[step.target] ?: return
     val win = LocalWin.current
@@ -277,6 +293,7 @@ fun TourHost(onGo: (Page) -> Unit) {
     fun primary() {
         Tour.markSeen(step.id)
         step.go?.let(onGo)
+        step.section?.let { SettingsNav.section = it }
     }
 
     Box(

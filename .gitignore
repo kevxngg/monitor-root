@@ -3,6 +3,7 @@
 build/
 local.properties
 .idea/
+__pycache__/
 *.iml
 
 # Signing keys: only in GitHub Secrets

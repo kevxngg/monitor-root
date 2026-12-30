@@ -1,0 +1,126 @@
+# Name in the app = icon of Fluent UI System Icons (@fluentui/svg-icons, MIT). "+" adds the filled variant.
+AccountCircle person_circle
+AccountTree organization
+Adb usb_plug
+Add add
+AddBox add_square
+AdminPanelSettings shield_keyhole
+Android phone_status_bar
+ArrowBack arrow_left mirror
+ArrowDownward arrow_down
+ArrowUpward arrow_up
+Assessment data_histogram
+AutoAwesome sparkle
+Badge tag
+Balance scales
+BatteryChargingFull battery_charge +
+BatteryFull battery_10
+BatterySaver battery_saver
+BatteryStd battery_5
+Bedtime weather_moon
+Bell alert
+Block prohibited
+Bluetooth bluetooth
+Bolt flash
+Brush paint_brush
+BugReport bug
+Category shapes
+Certificate certificate
+Check checkmark
+CheckCircle checkmark_circle +
+Checklist task_list_square_ltr
+CleaningServices broom
+Close dismiss
+Code code
+Colorize eyedropper
+ContentCopy copy
+Dashboard board
+Delete delete
+Description document_text
+DeveloperBoard developer_board_lightning
+DoNotDisturbOn alert_off
+Eco leaf_two
+EnergySavingsLeaf leaf_one
+ErrorOutline error_circle
+Extension puzzle_piece +
+FavoriteBorder heart
+FlashlightOn flashlight
+FolderOpen folder_open
+FormatColorFill paint_bucket
+FormatListBulleted text_bullet_list_square +
+FormatSize text_font_size
+Forum chat_multiple
+Gavel gavel
+Globe globe +
+GridView apps +
+Groups people_community
+Handshake handshake
+History history +
+Home home
+Info info
+KeyboardArrowDown chevron_down
+KeyboardArrowRight chevron_right mirror
+KeyboardArrowUp chevron_up
+Language local_language
+LocalFireDepartment fire
+LocationOn location
+Lock lock_closed
+LockClock phone_screen_time
+LowPriority arrow_sort
+ManageAccounts person_settings
+Memory developer_board
+Menu navigation
+MonitorHeart pulse_square +
+MoreHoriz more_horizontal
+MoreVert more_vertical
+Movie movies_and_tv
+MusicNote music_note_2
+News megaphone
+Opacity drop
+OpenInNew open mirror
+Palette color
+Park tree_evergreen
+Pause pause
+PauseCircle pause_circle
+People people +
+Person person
+PersonOff person_prohibited
+PhoneAndroid phone
+PhotoCamera camera
+PictureInPicture picture_in_picture
+PlayArrow play +
+Ram ram
+Refresh arrow_sync
+RemoveCircleOutline subtract_circle
+RestartAlt arrow_reset
+Rocket rocket +
+Search search
+Send send
+Sensors live
+Settings settings +
+Shield shield
+ShieldCheck shield_checkmark
+ShowChart data_trending
+SignalCellularAlt cellular_data_1
+Speed top_speed
+SportsEsports games +
+Stop stop
+Storage hard_drive
+SwitchAccount person_swap
+SystemUpdate phone_update
+TaskAlt task_list_square_ltr
+Terminal window_console
+Thermostat temperature
+Timeline data_line +
+Timer timer
+Tune options
+UnfoldLess arrow_minimize_vertical
+UnfoldMore arrow_maximize_vertical
+Update arrow_clockwise
+ViewAgenda layout_row_two
+ViewColumn column_triple
+VolumeUp speaker_2 mirror
+WarningAmber warning
+Widgets apps_add_in
+Wifi wifi_1
+Work briefcase
