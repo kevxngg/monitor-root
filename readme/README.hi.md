@@ -34,7 +34,7 @@
 
 **[APK डाउनलोड करें](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [वेबसाइट](https://kevxngg.github.io/monitor-root/?lang=hi) · [गाइड](https://kevxngg.github.io/monitor-root/guide/hi/) · [GitHub पर सभी वर्ज़न](https://github.com/kevxngg/monitor-root/releases) · [issue खोलें](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/hi/processes.jpg" width="31%" alt="प्रोसेस"> <img src="../docs/img/l10n/hi/memory.jpg" width="31%" alt="परफ़ॉर्मेंस"> <img src="../docs/img/l10n/hi/history.jpg" width="31%" alt="सिस्टम इतिहास">
+<img src="../docs/img/l10n/hi/processes.jpg" width="31%" alt="प्रोसेस"> <img src="../docs/img/l10n/hi/memory.jpg" width="31%" alt="परफ़ॉर्मेंस"> <img src="../docs/img/l10n/hi/history.jpg" width="31%" alt="सिस्टम इतिहास"> <img src="../docs/img/l10n/hi/battery.jpg" width="31%" alt="बैटरी"> <img src="../docs/img/l10n/hi/games.jpg" width="31%" alt="गेम"> <img src="../docs/img/l10n/hi/settings.jpg" width="31%" alt="सेटिंग्स">
 
 </div>
 

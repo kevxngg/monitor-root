@@ -34,7 +34,7 @@
 
 **[APK をダウンロード](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [ウェブサイト](https://kevxngg.github.io/monitor-root/?lang=ja) · [使い方](https://kevxngg.github.io/monitor-root/guide/ja/) · [GitHub ですべてのバージョンを見る](https://github.com/kevxngg/monitor-root/releases) · [issue を作成](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/ja/processes.jpg" width="31%" alt="プロセス"> <img src="../docs/img/l10n/ja/memory.jpg" width="31%" alt="パフォーマンス"> <img src="../docs/img/l10n/ja/history.jpg" width="31%" alt="システム履歴">
+<img src="../docs/img/l10n/ja/processes.jpg" width="31%" alt="プロセス"> <img src="../docs/img/l10n/ja/memory.jpg" width="31%" alt="パフォーマンス"> <img src="../docs/img/l10n/ja/history.jpg" width="31%" alt="システム履歴"> <img src="../docs/img/l10n/ja/battery.jpg" width="31%" alt="バッテリー"> <img src="../docs/img/l10n/ja/games.jpg" width="31%" alt="ゲーム"> <img src="../docs/img/l10n/ja/settings.jpg" width="31%" alt="設定">
 
 </div>
 

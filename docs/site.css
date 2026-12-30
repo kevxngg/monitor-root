@@ -326,6 +326,14 @@ h3 { font: 600 19px/1.3 var(--display); letter-spacing: -0.02em; margin: 0 0 6px
   box-shadow: 0 -10px 40px -10px rgba(0, 0, 0, 0.6);
 }
 
+/* What the latest version brings: three cards with their screen */
+.freshes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.fresh, .fresh:hover { display: flex; flex-direction: column; padding: 28px 28px 0; overflow: hidden; color: inherit; text-decoration: none; }
+.fresh h3 { font-size: 24px; letter-spacing: -0.02em; margin-bottom: 8px; }
+.fresh p { margin: 0 0 26px; color: var(--sub); }
+.fresh .new { align-self: start; }
+.fresh .hero-slot__shot { align-self: center; margin-top: auto; width: min(250px, 100%); height: 320px; }
+
 /* Feature tiles: app-icon glyphs, like an iOS widget grid */
 .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .slot, .slot:hover {
@@ -484,6 +492,7 @@ details p { margin: -4px 0 0; padding: 0 20px 18px; color: var(--sub); }
   .slot { display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; padding: 16px 18px; }
   .slot svg { grid-row: span 2; margin: 0; }
   .slot h3 { margin: 0 0 2px; }
+  .freshes { grid-template-columns: 1fr; }
   .hero-slot { grid-template-columns: 1fr; padding: 28px 22px 0; gap: 0; }
   .hero-slot__txt { padding-bottom: 24px; }
   .hero-slot__shot { justify-self: center; width: min(250px, 78%); height: 270px; }

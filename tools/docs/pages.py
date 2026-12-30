@@ -11,6 +11,12 @@ APK = REPO + "/releases/latest/download/MonitorRoot.apk"
 SHIZUKU = "https://shizuku.rikka.app/"
 
 
+def after_colon(s):
+    """The home page says "New: ..."; the guide keeps the sentence alone."""
+    s = re.sub(r"^[^:：]*[:：]\s*", "", s)
+    return s[:1].upper() + s[1:]
+
+
 def rich(s):
     s = html.escape(s, quote=False)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
@@ -135,6 +141,8 @@ def pages(code, t, a, up):
          h("period", a("Hoy") + " · " + a("Últimos 30 días")) + names("Últimas 24 horas", "Últimos 7 días", "Últimos 30 días") +
          h("clear", a("Eliminar historial de uso")) + p(a("Monitor empezará a contar el uso desde ahora. Las estadísticas propias de Android no se borran."))),
         ("battery", "bolt", a("Batería"), t["g_batt"],
+         shot("battery", a("Batería")) +
+         h("screen", a("Pantalla encendida")) + p(after_colon(t["n_bat_p"]), a("Concede el acceso de uso para ver el tiempo de pantalla.")) +
          names("Por aplicación", "Por componente", "En pantalla", "Segundo plano") +
          h("history", a("Historial de batería")) + p(t["f5p"], a("Las estimaciones aparecen tras unos 15 minutos de uso.")) +
          names("Nivel de carga", "Tiempo restante estimado", "Tiempo hasta carga completa", "Velocidad de carga", "Velocidad de descarga", "Temperatura máxima (24 h)") +
@@ -168,7 +176,7 @@ def pages(code, t, a, up):
          h("tile", a("Botón de ajustes rápidos")) + p(a("Enciende o apaga el monitor flotante desde el panel de notificaciones."), a("Edita el panel de ajustes rápidos y arrastra el botón Monitor.")) +
          h("widget", a("Widget")) + p(a("CPU, RAM, temperatura y batería en la pantalla de inicio. También puedes añadirlo desde los widgets de tu teléfono."))),
         ("games", "game", t["f4"], t["f4p"],
-         p(t["g_game"], a("Toca un juego para abrirlo con el modo juego. Mantén pulsado para quitarlo.")) +
+         shot("games", a("Juegos")) + p(t["g_game"], a("Toca un juego para abrirlo con el modo juego. Mantén pulsado para quitarlo.")) +
          h("profiles", a("Perfil de rendimiento")) + p(a("Se aplica al abrir uno de tus juegos y se deshace al cerrarlo.")) +
          opts(*((a(x), a(y)) for x, y in (
              ("Sin cambios", "El teléfono decide"), ("Eficiencia", "Menos calor y batería"), ("Equilibrado", "Como viene de fábrica"), ("Rendimiento", "CPU al máximo"),
@@ -202,6 +210,12 @@ def pages(code, t, a, up):
              ("Límite de carga", "Avisa cuando la batería llega a este nivel mientras carga.")))) +
          note(a("Las alertas se revisan cada pocos minutos, también con la app cerrada."))),
         ("settings", "gear", a("Configuración"), t["g_look"],
+         shot("settings", a("Configuración")) + p(t["n_set_p"]) +
+         opts(*((a(x), a(y)) for x, y in (
+             ("General", "Idioma, conexión, página de inicio y velocidad"), ("Apariencia", "Estilo, tema, colores y tamaño del texto"),
+             ("Monitor flotante", "Panel sobre otras apps, widget y botón rápido"), ("Alertas y batería", "Temperatura, CPU, carga y segundo plano"),
+             ("Procesos y reglas", "Vista de la lista, colores, eficiencia y reglas"), ("Actualizaciones y ayuda", "Versiones nuevas, diagnóstico y prueba de FPS"),
+             ("Acerca de", "Tu teléfono, licencia y agradecimientos")))) +
          h("look", t["h_mod"]) +
          opts(*((a(x), a(y)) for x, y in (
              ("Estilo de interfaz", "Cambia el diseño de toda la app. Se reinicia para aplicarlo."), ("Tema de la aplicación", "Elige la apariencia de la app"),
@@ -219,7 +233,7 @@ def pages(code, t, a, up):
              ("Agrupar por tipo", "Separa aplicaciones, procesos en segundo plano y de Android"),
              ("Mostrar nombres de paquete", "Muestra com.ejemplo.app en lugar del nombre de la app"),
              ("Colores de procesos", "Colorea las filas de Procesos y Detalles según el tipo de proceso.")))) +
-         h("tools", a("Herramientas")) +
+         h("tools", a("Ayuda")) +
          opts((a("Informe de diagnóstico"), a("Qué funciones van bien y cuáles fallan en este teléfono. Se guarda solo aquí: no se envía nada a menos que lo compartas.")),
               (a("Probar medición de FPS"), a("Comprueba qué métodos de medición funcionan en este teléfono.")))),
     ]

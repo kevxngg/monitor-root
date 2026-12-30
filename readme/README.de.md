@@ -34,7 +34,7 @@
 
 **[APK herunterladen](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/?lang=de) · [Anleitung](https://kevxngg.github.io/monitor-root/guide/de/) · [Alle Versionen auf GitHub](https://github.com/kevxngg/monitor-root/releases) · [Issue eröffnen](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/de/processes.jpg" width="31%" alt="Prozesse"> <img src="../docs/img/l10n/de/memory.jpg" width="31%" alt="Leistung"> <img src="../docs/img/l10n/de/history.jpg" width="31%" alt="Systemverlauf">
+<img src="../docs/img/l10n/de/processes.jpg" width="31%" alt="Prozesse"> <img src="../docs/img/l10n/de/memory.jpg" width="31%" alt="Leistung"> <img src="../docs/img/l10n/de/history.jpg" width="31%" alt="Systemverlauf"> <img src="../docs/img/l10n/de/battery.jpg" width="31%" alt="Akku"> <img src="../docs/img/l10n/de/games.jpg" width="31%" alt="Spiele"> <img src="../docs/img/l10n/de/settings.jpg" width="31%" alt="Einstellungen">
 
 </div>
 

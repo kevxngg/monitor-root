@@ -34,7 +34,7 @@
 
 **[APK’yı indir](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Web sitesi](https://kevxngg.github.io/monitor-root/?lang=tr) · [Kılavuz](https://kevxngg.github.io/monitor-root/guide/tr/) · [GitHub’da tüm sürümler](https://github.com/kevxngg/monitor-root/releases) · [Bildirim aç](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/tr/processes.jpg" width="31%" alt="İşlemler"> <img src="../docs/img/l10n/tr/memory.jpg" width="31%" alt="Performans"> <img src="../docs/img/l10n/tr/history.jpg" width="31%" alt="Sistem geçmişi">
+<img src="../docs/img/l10n/tr/processes.jpg" width="31%" alt="İşlemler"> <img src="../docs/img/l10n/tr/memory.jpg" width="31%" alt="Performans"> <img src="../docs/img/l10n/tr/history.jpg" width="31%" alt="Sistem geçmişi"> <img src="../docs/img/l10n/tr/battery.jpg" width="31%" alt="Pil"> <img src="../docs/img/l10n/tr/games.jpg" width="31%" alt="Oyunlar"> <img src="../docs/img/l10n/tr/settings.jpg" width="31%" alt="Ayarlar">
 
 </div>
 

@@ -34,7 +34,7 @@
 
 **[APK 다운로드](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [웹사이트](https://kevxngg.github.io/monitor-root/?lang=ko) · [사용 안내](https://kevxngg.github.io/monitor-root/guide/ko/) · [GitHub에서 모든 버전 보기](https://github.com/kevxngg/monitor-root/releases) · [issue 열기](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/ko/processes.jpg" width="31%" alt="프로세스"> <img src="../docs/img/l10n/ko/memory.jpg" width="31%" alt="성능"> <img src="../docs/img/l10n/ko/history.jpg" width="31%" alt="시스템 기록">
+<img src="../docs/img/l10n/ko/processes.jpg" width="31%" alt="프로세스"> <img src="../docs/img/l10n/ko/memory.jpg" width="31%" alt="성능"> <img src="../docs/img/l10n/ko/history.jpg" width="31%" alt="시스템 기록"> <img src="../docs/img/l10n/ko/battery.jpg" width="31%" alt="배터리"> <img src="../docs/img/l10n/ko/games.jpg" width="31%" alt="게임"> <img src="../docs/img/l10n/ko/settings.jpg" width="31%" alt="설정">
 
 </div>
 

@@ -34,7 +34,7 @@
 
 **[Tải APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Trang web](https://kevxngg.github.io/monitor-root/?lang=vi) · [Hướng dẫn](https://kevxngg.github.io/monitor-root/guide/vi/) · [Mọi phiên bản trên GitHub](https://github.com/kevxngg/monitor-root/releases) · [Mở báo cáo](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/vi/processes.jpg" width="31%" alt="Tiến trình"> <img src="../docs/img/l10n/vi/memory.jpg" width="31%" alt="Hiệu suất"> <img src="../docs/img/l10n/vi/history.jpg" width="31%" alt="Lịch sử hệ thống">
+<img src="../docs/img/l10n/vi/processes.jpg" width="31%" alt="Tiến trình"> <img src="../docs/img/l10n/vi/memory.jpg" width="31%" alt="Hiệu suất"> <img src="../docs/img/l10n/vi/history.jpg" width="31%" alt="Lịch sử hệ thống"> <img src="../docs/img/l10n/vi/battery.jpg" width="31%" alt="Pin"> <img src="../docs/img/l10n/vi/games.jpg" width="31%" alt="Trò chơi"> <img src="../docs/img/l10n/vi/settings.jpg" width="31%" alt="Cài đặt">
 
 </div>
 

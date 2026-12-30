@@ -34,7 +34,7 @@
 
 **[Unduh APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Situs web](https://kevxngg.github.io/monitor-root/?lang=id) · [Panduan](https://kevxngg.github.io/monitor-root/guide/id/) · [Semua versi di GitHub](https://github.com/kevxngg/monitor-root/releases) · [Buka issue](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/id/processes.jpg" width="31%" alt="Proses"> <img src="../docs/img/l10n/id/memory.jpg" width="31%" alt="Performa"> <img src="../docs/img/l10n/id/history.jpg" width="31%" alt="Riwayat sistem">
+<img src="../docs/img/l10n/id/processes.jpg" width="31%" alt="Proses"> <img src="../docs/img/l10n/id/memory.jpg" width="31%" alt="Performa"> <img src="../docs/img/l10n/id/history.jpg" width="31%" alt="Riwayat sistem"> <img src="../docs/img/l10n/id/battery.jpg" width="31%" alt="Baterai"> <img src="../docs/img/l10n/id/games.jpg" width="31%" alt="Game"> <img src="../docs/img/l10n/id/settings.jpg" width="31%" alt="Setelan">
 
 </div>
 

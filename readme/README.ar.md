@@ -34,7 +34,7 @@
 
 **[تنزيل APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [الموقع](https://kevxngg.github.io/monitor-root/?lang=ar) · [الدليل](https://kevxngg.github.io/monitor-root/guide/ar/) · [كل الإصدارات على GitHub](https://github.com/kevxngg/monitor-root/releases) · [فتح بلاغ](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/ar/processes.jpg" width="31%" alt="العمليات"> <img src="../docs/img/l10n/ar/memory.jpg" width="31%" alt="الأداء"> <img src="../docs/img/l10n/ar/history.jpg" width="31%" alt="سجل النظام">
+<img src="../docs/img/l10n/ar/processes.jpg" width="31%" alt="العمليات"> <img src="../docs/img/l10n/ar/memory.jpg" width="31%" alt="الأداء"> <img src="../docs/img/l10n/ar/history.jpg" width="31%" alt="سجل النظام"> <img src="../docs/img/l10n/ar/battery.jpg" width="31%" alt="البطارية"> <img src="../docs/img/l10n/ar/games.jpg" width="31%" alt="الألعاب"> <img src="../docs/img/l10n/ar/settings.jpg" width="31%" alt="الإعدادات">
 
 </div>
 

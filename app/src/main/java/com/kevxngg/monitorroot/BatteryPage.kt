@@ -132,7 +132,7 @@ fun BatteryPage(s: Snapshot, query: String, onRun: () -> Unit) {
     }
 
     val cols = listOf(
-        Col("share", tr("Uso"), 64.dp),
+        Col("share", tr("Uso"), 88.dp),
         Col("mah", "mAh", 72.dp),
         Col("fg", tr("En pantalla"), 92.dp),
         Col("bg", tr("Segundo plano"), 104.dp),
@@ -269,7 +269,7 @@ private fun BatterySummary(b: BattInfo, u: BatteryStats.Usage?) {
             )
         }
     }.joinToString("  ·  ")
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = if (win.argus) 10.dp else 0.dp, bottom = 8.dp)) {
         if (first.isNotEmpty()) Text(first, fontSize = 12.sp, lineHeight = 17.sp, color = win.text)
         if (second.isNotEmpty()) Text(second, fontSize = 12.sp, lineHeight = 16.sp, color = win.sub)
     }

@@ -34,7 +34,7 @@
 
 **[下载 APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [网站](https://kevxngg.github.io/monitor-root/?lang=zh) · [使用指南](https://kevxngg.github.io/monitor-root/guide/zh/) · [在 GitHub 查看所有版本](https://github.com/kevxngg/monitor-root/releases) · [提交 issue](https://github.com/kevxngg/monitor-root/issues/new)
 
-<img src="../docs/img/l10n/zh/processes.jpg" width="31%" alt="进程"> <img src="../docs/img/l10n/zh/memory.jpg" width="31%" alt="性能"> <img src="../docs/img/l10n/zh/history.jpg" width="31%" alt="系统历史">
+<img src="../docs/img/l10n/zh/processes.jpg" width="31%" alt="进程"> <img src="../docs/img/l10n/zh/memory.jpg" width="31%" alt="性能"> <img src="../docs/img/l10n/zh/history.jpg" width="31%" alt="系统历史"> <img src="../docs/img/l10n/zh/battery.jpg" width="31%" alt="电池"> <img src="../docs/img/l10n/zh/games.jpg" width="31%" alt="游戏"> <img src="../docs/img/l10n/zh/settings.jpg" width="31%" alt="设置">
 
 </div>
 
