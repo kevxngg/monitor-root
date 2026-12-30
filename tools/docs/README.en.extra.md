@@ -3,7 +3,7 @@
 - **Settings** in sections, with a search that finds any option and lets you change it right there.
 - **Games** starts with your games. The profile is one tap away and every session shows its FPS chart.
 - **About** shows your phone's hardware, ready to copy, and thanks the people who report problems.
-- **Screen time** in Battery: since the last charge, even if it was days ago, and for each of the last seven days.
+- **Screen time** in Battery: since the last charge, even if it was days ago, and for each of the last seven days. Thanks to @user947551 for the idea!
 - **New icons** in the whole app: Fluent UI System Icons, by Microsoft (MIT license).
 
 ## What's new in 5.0.1

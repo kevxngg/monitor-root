@@ -3,7 +3,7 @@
 - In Settings, the search box at the top finds any option, with or without accents, and you can change it right there.
 - Games has a new design: your games come first, the performance profile is one tap away, and each session shows its FPS chart. Above the sessions you see how many there are, the time played and the average FPS.
 - About shows your phone's hardware, with its memory, storage, Wi-Fi and modem when the phone gives them, ready to copy when you report a problem.
-- Battery shows how long the screen has been on since the last charge, even if that was more than a day ago, and on each of the last seven days. Suggested by a user.
+- Battery shows how long the screen has been on since the last charge, even if that was more than a day ago, and on each of the last seven days. Thanks to @user947551 for the idea!
 - New icons in the whole app: Fluent UI System Icons, by Microsoft (MIT license). The open page is shown with a solid icon.
 
 ## Improvements
