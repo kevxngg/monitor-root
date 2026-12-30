@@ -1,3 +1,11 @@
+## What's new in 5.1
+
+- **Settings** in sections, with a search that finds any option and lets you change it right there.
+- **Games** starts with your games. The profile is one tap away and every session shows its FPS chart.
+- **About** shows your phone's hardware, ready to copy, and thanks the people who report problems.
+- **Screen time** in Battery: since the last charge, even if it was days ago, and for each of the last seven days.
+- **New icons** in the whole app: Fluent UI System Icons, by Microsoft (MIT license).
+
 ## What's new in 5.0.1
 
 - **Battery:** Monitor no longer lifts its own battery restrictions. It is now a switch in Settings, off unless you turn it on. Thanks to @axonasif for the report!

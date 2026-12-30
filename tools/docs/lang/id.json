@@ -108,7 +108,7 @@
  "acc2": "Semua proses beserta pemakaian prosesor dan memorinya",
  "acc3": "Menutup aplikasi",
  "acc4": "Setelan prosesor dan grafis, prioritas, aturan, dan berkas terbuka",
- "lic": "Lisensi GNU AGPL v3. Gaya Argus berasal dari [Argus](https://github.com/Ray-lea/Argus), oleh Ray-lea dan para kontributornya, dengan lisensi yang sama.",
+ "lic": "Lisensi GNU AGPL v3. Gaya Argus berasal dari [Argus](https://github.com/Ray-lea/Argus), oleh Ray-lea dan para kontributornya, dengan lisensi yang sama. Setiap salinan atau versi modifikasi harus menyebutkan bahwa ia berbasis Monitor Root karya kevxngg, dan tidak mengaku sebagai versi resmi. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)",
  "fix_tr": "Menemukan kesalahan pada terjemahan ini? Koreksi sangat diterima.",
  "g_intro": "Cara memakai Monitor Root, bagian demi bagian.",
  "g_access": "Saat pertama kali dibuka, Monitor menanyakan cara terhubung. Setelah itu bisa diubah di **{Configuración} → {Conexión}**.",

@@ -108,7 +108,7 @@
  "acc2": "सभी प्रोसेस, उनके प्रोसेसर और मेमोरी उपयोग के साथ",
  "acc3": "ऐप्स बंद करना",
  "acc4": "प्रोसेसर और ग्राफ़िक्स सेटिंग, प्राथमिकता, नियम और खुली फ़ाइलें",
- "lic": "GNU AGPL v3 लाइसेंस। Argus शैली Ray-lea और योगदानकर्ताओं के [Argus](https://github.com/Ray-lea/Argus) से ली गई है, उसी लाइसेंस के तहत।",
+ "lic": "GNU AGPL v3 लाइसेंस। Argus शैली Ray-lea और योगदानकर्ताओं के [Argus](https://github.com/Ray-lea/Argus) से ली गई है, उसी लाइसेंस के तहत। हर कॉपी या संशोधित संस्करण में लिखा होना चाहिए कि वह kevxngg के Monitor Root पर आधारित है, और उसे आधिकारिक नहीं बताया जाना चाहिए। [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)",
  "fix_tr": "इस अनुवाद में गलती दिखी? सुधार का स्वागत है।",
  "g_intro": "Monitor Root का उपयोग, एक-एक हिस्से के अनुसार।",
  "g_access": "पहली बार Monitor पूछता है कि कैसे कनेक्ट करना है। बाद में इसे **{Configuración} → {Conexión}** में बदल सकते हैं।",

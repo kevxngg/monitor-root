@@ -104,7 +104,7 @@ GitHub पर issue खोलें। ऐप में सेटिंग्स
 
 ---
 
-GNU AGPL v3 लाइसेंस। Argus शैली Ray-lea और योगदानकर्ताओं के [Argus](https://github.com/Ray-lea/Argus) से ली गई है, उसी लाइसेंस के तहत।
+GNU AGPL v3 लाइसेंस। Argus शैली Ray-lea और योगदानकर्ताओं के [Argus](https://github.com/Ray-lea/Argus) से ली गई है, उसी लाइसेंस के तहत। हर कॉपी या संशोधित संस्करण में लिखा होना चाहिए कि वह kevxngg के Monitor Root पर आधारित है, और उसे आधिकारिक नहीं बताया जाना चाहिए। [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root, kevxngg का प्रोजेक्ट है। Microsoft या Apple से संबद्ध नहीं।
 

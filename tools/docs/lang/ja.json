@@ -108,7 +108,7 @@
  "acc2": "すべてのプロセスと CPU・メモリ使用量",
  "acc3": "アプリの終了",
  "acc4": "CPU・GPU の設定、優先度、ルール、開いているファイル",
- "lic": "ライセンスは GNU AGPL v3。Argus スタイルは、Ray-lea とコントリビューターによる [Argus](https://github.com/Ray-lea/Argus)（同じライセンス）に基づいています。",
+ "lic": "ライセンスは GNU AGPL v3。Argus スタイルは、Ray-lea とコントリビューターによる [Argus](https://github.com/Ray-lea/Argus)（同じライセンス）に基づいています。コピーや改変版は、kevxngg の Monitor Root に基づくことを明記し、公式版を名乗ってはいけません。 [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)",
  "fix_tr": "翻訳の誤りを見つけたら、ぜひお知らせください。",
  "g_intro": "Monitor Root の使い方を項目ごとに説明します。",
  "g_access": "初回起動時に接続方法を選びます。後から **{Configuración} → {Conexión}** で変更できます。",

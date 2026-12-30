@@ -104,7 +104,7 @@ Apri una issue su GitHub. Nell’app, Impostazioni → Info copia i dati del dis
 
 ---
 
-Licenza GNU AGPL v3. Lo stile Argus viene da [Argus](https://github.com/Ray-lea/Argus), di Ray-lea e collaboratori, con la stessa licenza.
+Licenza GNU AGPL v3. Lo stile Argus viene da [Argus](https://github.com/Ray-lea/Argus), di Ray-lea e collaboratori, con la stessa licenza. Ogni copia o versione modificata deve dichiarare di essere basata su Monitor Root, di kevxngg, e non presentarsi come quella ufficiale. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root è un progetto di kevxngg. Non affiliato a Microsoft o Apple.
 

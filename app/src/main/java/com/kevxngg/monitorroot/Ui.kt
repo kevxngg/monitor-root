@@ -13,9 +13,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.*
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.lifecycle.repeatOnLifecycle
@@ -182,7 +179,7 @@ fun WinMenu(expanded: Boolean, onDismiss: () -> Unit, entries: List<MenuEntry>) 
             val lead: (@Composable () -> Unit)? = when {
                 chk != null -> {
                     {
-                        if (chk) Icon(Icons.Outlined.Check, null, tint = win.accent, modifier = Modifier.size(18.dp))
+                        if (chk) Icon(Ico.Check, null, tint = win.accent, modifier = Modifier.size(18.dp))
                         else Spacer(Modifier.size(18.dp))
                     }
                 }
@@ -210,11 +207,11 @@ fun CmdMore(entries: List<MenuEntry>) {
     var open by remember { mutableStateOf(false) }
     val table = LocalTable.current
     val withColumns = if (table.isNotEmpty() && TableLayouts.known.containsKey(table)) {
-        entries + MenuEntry(tr("Columnas…"), Icons.Outlined.ViewColumn) { TableLayouts.chooser = table }
+        entries + MenuEntry(tr("Columnas…"), Ico.ViewColumn) { TableLayouts.chooser = table }
     } else entries
     Box {
         Box(Modifier.clip(corner(4)).then(if (win.argus) Modifier.background(win.control).border(1.dp, win.divider, corner(4)) else Modifier).clickable { open = true }.padding(11.dp)) {
-            Icon(Icons.Outlined.MoreHoriz, tr("Más"), tint = win.text, modifier = Modifier.size(18.dp))
+            Icon(Ico.MoreHoriz, tr("Más"), tint = win.text, modifier = Modifier.size(18.dp))
         }
         WinMenu(open, { open = false }, withColumns)
     }
@@ -361,7 +358,7 @@ private fun HeaderCell(title: String, top: String?, active: Boolean, asc: Boolea
         Box(Modifier.fillMaxWidth().height(12.dp), contentAlignment = Alignment.Center) {
             if (active) {
                 Icon(
-                    if (asc) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                    if (asc) Ico.KeyboardArrowUp else Ico.KeyboardArrowDown,
                     null, tint = win.sub, modifier = Modifier.size(14.dp),
                 )
             }
@@ -476,7 +473,7 @@ fun Chevron(expanded: Boolean, visible: Boolean, onClick: () -> Unit) {
     ) {
         if (visible) {
             Icon(
-                if (expanded) Icons.Outlined.KeyboardArrowDown else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                if (expanded) Ico.KeyboardArrowDown else Ico.KeyboardArrowRight,
                 null, tint = if (rowText == Color.White) Color.White else win.sub, modifier = Modifier.size(16.dp),
             )
         }
@@ -654,7 +651,7 @@ fun BasicNotice(page: Page) {
             .background(win.card).border(1.dp, win.border, corner(8)).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Info, null, tint = win.accent, modifier = Modifier.size(18.dp))
+        Icon(Ico.Info, null, tint = win.accent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Text(text, fontSize = 12.sp, lineHeight = 16.sp, color = win.sub, modifier = Modifier.weight(1f))
     }
@@ -676,7 +673,7 @@ fun RootOnlyCard(title: String) {
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(androidx.compose.material.icons.Icons.Outlined.Lock, null, tint = win.warn, modifier = Modifier.size(22.dp))
+        Icon(Ico.Lock, null, tint = win.warn, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = win.text)

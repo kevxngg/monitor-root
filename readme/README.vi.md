@@ -104,7 +104,7 @@ Mở một báo cáo trên GitHub. Trong ứng dụng, Cài đặt → Giới th
 
 ---
 
-Giấy phép GNU AGPL v3. Kiểu Argus lấy từ [Argus](https://github.com/Ray-lea/Argus) của Ray-lea và những người đóng góp, theo cùng giấy phép.
+Giấy phép GNU AGPL v3. Kiểu Argus lấy từ [Argus](https://github.com/Ray-lea/Argus) của Ray-lea và những người đóng góp, theo cùng giấy phép. Mọi bản sao hoặc bản sửa đổi phải ghi rõ dựa trên Monitor Root của kevxngg và không được tự nhận là bản chính thức. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root là một dự án của kevxngg. Không liên kết với Microsoft hay Apple.
 

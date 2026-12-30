@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.AbsoluteAlignment
@@ -97,11 +95,11 @@ fun TimelinePage(query: String, onRun: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("Historial del sistema")) {
-            CmdButton(Icons.Outlined.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
+            CmdButton(Ico.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
             CmdMore(
                 listOf(
                     MenuEntry(tr("Grabar historial"), checked = Prefs.timeline) { Prefs.timeline = !Prefs.timeline; Prefs.save() },
-                    MenuEntry(tr("Borrar historial"), Icons.Outlined.Delete, enabled = frames.isNotEmpty()) { confirm = true },
+                    MenuEntry(tr("Borrar historial"), Ico.Delete, enabled = frames.isNotEmpty()) { confirm = true },
                 ),
             )
         }

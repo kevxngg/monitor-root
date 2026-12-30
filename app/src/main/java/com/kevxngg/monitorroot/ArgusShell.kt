@@ -15,8 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
@@ -87,10 +85,10 @@ fun ArgusShell(
             chrome, collapsible = short, resetKey = page,
             top = {
                 Column(Modifier.fillMaxWidth().background(win.mica)) {
-                    if (!short) ArgusTitleBar(query, onQuery)
+                    if (!short) ArgusTitleBar(page, query, onQuery)
                     Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f)) { ArgusTabs(page, onPage) }
-                        if (short) ArgusSearch(query, onQuery, Modifier.padding(horizontal = 8.dp).width(170.dp))
+                        if (short) ArgusSearch(page, query, onQuery, Modifier.padding(horizontal = 8.dp).width(170.dp))
                         if (!compact) PageBarActions(bar, page)
                     }
                     if (compact && bar.actions != null) {
@@ -120,7 +118,7 @@ private fun PageBarActions(bar: PageBar, page: Page) {
 }
 
 @Composable
-private fun ArgusTitleBar(query: String, onQuery: (String) -> Unit) {
+private fun ArgusTitleBar(page: Page, query: String, onQuery: (String) -> Unit) {
     val win = LocalWin.current
     val compact = LocalCompact.current
     Row(
@@ -130,22 +128,22 @@ private fun ArgusTitleBar(query: String, onQuery: (String) -> Unit) {
         AppLogo(26)
         Spacer(Modifier.width(12.dp))
         if (!compact) Text("Monitor", fontSize = 15.sp, color = win.text, modifier = Modifier.weight(1f))
-        ArgusSearch(query, onQuery, if (compact) Modifier.weight(1f) else Modifier.width(480.dp))
+        ArgusSearch(page, query, onQuery, if (compact) Modifier.weight(1f) else Modifier.width(480.dp))
         if (!compact) Spacer(Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun ArgusSearch(query: String, onQuery: (String) -> Unit, modifier: Modifier) {
+private fun ArgusSearch(page: Page, query: String, onQuery: (String) -> Unit, modifier: Modifier) {
     val win = LocalWin.current
     Row(
         modifier.heightIn(min = 40.dp).clip(corner(5)).background(win.control).border(1.dp, win.border, corner(5)).padding(start = 12.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.Search, null, tint = win.sub, modifier = Modifier.size(18.dp))
+        Icon(Ico.Search, null, tint = win.sub, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f)) {
-            if (query.isEmpty()) Text(tr("Busca un nombre, paquete o PID…"), fontSize = 14.sp, color = win.sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (query.isEmpty()) Text(searchHint(page), fontSize = 14.sp, color = win.sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
             BasicTextField(
                 value = query, onValueChange = onQuery, singleLine = true,
                 textStyle = TextStyle(fontSize = 14.sp, color = win.text), cursorBrush = SolidColor(win.accent), modifier = Modifier.fillMaxWidth(),
@@ -153,7 +151,7 @@ private fun ArgusSearch(query: String, onQuery: (String) -> Unit, modifier: Modi
         }
         if (query.isNotEmpty()) {
             Icon(
-                Icons.Outlined.Close, tr("Borrar"), tint = win.sub,
+                Ico.Close, tr("Borrar"), tint = win.sub,
                 modifier = Modifier.size(36.dp).clip(CircleShape).clickable { onQuery("") }.padding(10.dp),
             )
         }
@@ -263,14 +261,14 @@ private fun ArgusStatusBar(s: Snapshot) {
             )
         }
         Icon(
-            if (paused) Icons.Outlined.PlayArrow else Icons.Outlined.Pause, if (paused) tr("Reanudar") else tr("Pausar"), tint = win.sub,
+            if (paused) Ico.PlayArrow else Ico.Pause, if (paused) tr("Reanudar") else tr("Pausar"), tint = win.sub,
             modifier = Modifier.size(40.dp).clip(CircleShape).clickable { set(if (paused) before else 3) }.padding(12.dp),
         )
         Row(
             Modifier.border(1.dp, win.divider, CircleShape).padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.Shield, null, tint = win.sub, modifier = Modifier.size(13.dp))
+            Icon(Ico.Shield, null, tint = win.sub, modifier = Modifier.size(13.dp))
             Spacer(Modifier.width(5.dp))
             Text(if (RootShell.basic) tr("Básico") else if (RootShell.viaShizuku) tr("Shizuku") else tr("Root"), fontSize = 12.sp, color = win.text, maxLines = 1)
         }

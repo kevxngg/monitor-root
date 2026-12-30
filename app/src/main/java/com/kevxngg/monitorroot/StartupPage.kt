@@ -10,8 +10,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -176,7 +174,7 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
 
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("Aplicaciones de arranque")) {
-            CmdButton(Icons.Outlined.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
+            CmdButton(Ico.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
             CmdMore(
                 listOf(
                     MenuEntry(tr("Mostrar apps del sistema"), checked = showSystem) { showSystem = !showSystem },
@@ -185,7 +183,7 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
                         StartupGuard.setEnabled(ctx, guardOn)
                         if (guardOn) reload++
                     },
-                    MenuEntry(tr("Actualizar"), Icons.Outlined.Refresh) { reload++ },
+                    MenuEntry(tr("Actualizar"), Ico.Refresh) { reload++ },
                 )
             )
         }
@@ -253,7 +251,7 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
                                 WinSwitch(r.enabled, if (canChange) ({ on -> setEnabled(r, on) }) else null)
                             }
                             IconButton(onClick = { menuPkg = r.pkg }) {
-                                Icon(Icons.Outlined.MoreVert, tr("Más"), tint = win.sub, modifier = Modifier.size(20.dp))
+                                Icon(Ico.MoreVert, tr("Más"), tint = win.sub, modifier = Modifier.size(20.dp))
                             }
                         }
                         WinMenu(
@@ -262,17 +260,17 @@ fun StartupPage(s: Snapshot, query: String, onRun: () -> Unit) {
                                 MenuEntry(
                                     (if (r.enabled) tr("Deshabilitar") else tr("Habilitar")) +
                                         (if (rootOnly && !own) " (${tr("solo con root")})" else ""),
-                                    if (r.enabled) Icons.Outlined.DoNotDisturbOn else Icons.Outlined.CheckCircle,
+                                    if (r.enabled) Ico.DoNotDisturbOn else Ico.CheckCircle,
                                     enabled = canChange,
                                 ) { setEnabled(r, !r.enabled) },
                                 // Hibernating Monitor itself would stop its own background checks
                                 if (own) null else MenuEntry(
                                     (if (isHib) tr("Despertar") else tr("Hibernar")) + (if (rootOnly) " (${tr("solo con root")})" else ""),
-                                    Icons.Outlined.Bedtime,
+                                    Ico.Bedtime,
                                     enabled = !rootOnly && r.pkg !in busy,
                                 ) { setHibernated(r, !isHib) },
-                                MenuEntry(tr("Información de la app"), Icons.Outlined.Info) { openAppInfo(ctx, r.pkg) },
-                                MenuEntry(tr("Buscar en línea"), Icons.Outlined.Search) { searchOnline(ctx, r.label) },
+                                MenuEntry(tr("Información de la app"), Ico.Info) { openAppInfo(ctx, r.pkg) },
+                                MenuEntry(tr("Buscar en línea"), Ico.Search) { searchOnline(ctx, r.label) },
                             ),
                         )
                     }

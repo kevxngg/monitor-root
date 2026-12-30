@@ -104,7 +104,7 @@
 
 ---
 
-Ліцензія GNU AGPL v3. Стиль Argus узято з [Argus](https://github.com/Ray-lea/Argus) (Ray-lea та учасники проєкту) за тією самою ліцензією.
+Ліцензія GNU AGPL v3. Стиль Argus узято з [Argus](https://github.com/Ray-lea/Argus) (Ray-lea та учасники проєкту) за тією самою ліцензією. Кожна копія чи змінена версія має зазначати, що основана на Monitor Root від kevxngg, і не видавати себе за офіційну. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root — проєкт kevxngg. Не пов’язаний з Microsoft чи Apple.
 

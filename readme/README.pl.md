@@ -104,7 +104,7 @@ Otwórz zgłoszenie na GitHubie. W aplikacji Ustawienia → Informacje kopiuje i
 
 ---
 
-Licencja GNU AGPL v3. Styl Argus pochodzi z projektu [Argus](https://github.com/Ray-lea/Argus) autorstwa Ray-lea i współtwórców, na tej samej licencji.
+Licencja GNU AGPL v3. Styl Argus pochodzi z projektu [Argus](https://github.com/Ray-lea/Argus) autorstwa Ray-lea i współtwórców, na tej samej licencji. Każda kopia lub zmieniona wersja musi podawać, że opiera się na Monitor Root autorstwa kevxngg, i nie może udawać oficjalnej. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root to projekt kevxngg. Niezwiązany z firmami Microsoft ani Apple.
 

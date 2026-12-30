@@ -104,7 +104,7 @@ Buka issue di GitHub. Di aplikasi, Setelan → Tentang menyalin info perangkatmu
 
 ---
 
-Lisensi GNU AGPL v3. Gaya Argus berasal dari [Argus](https://github.com/Ray-lea/Argus), oleh Ray-lea dan para kontributornya, dengan lisensi yang sama.
+Lisensi GNU AGPL v3. Gaya Argus berasal dari [Argus](https://github.com/Ray-lea/Argus), oleh Ray-lea dan para kontributornya, dengan lisensi yang sama. Setiap salinan atau versi modifikasi harus menyebutkan bahwa ia berbasis Monitor Root karya kevxngg, dan tidak mengaku sebagai versi resmi. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root adalah proyek kevxngg. Tidak berafiliasi dengan Microsoft atau Apple.
 

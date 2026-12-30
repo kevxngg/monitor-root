@@ -106,7 +106,7 @@
 
 ---
 
-رخصة GNU AGPL v3. نمط Argus مأخوذ من [Argus](https://github.com/Ray-lea/Argus) لصاحبه Ray-lea والمساهمين فيه، بالرخصة نفسها.
+رخصة GNU AGPL v3. نمط Argus مأخوذ من [Argus](https://github.com/Ray-lea/Argus) لصاحبه Ray-lea والمساهمين فيه، بالرخصة نفسها. يجب أن تذكر كل نسخة أو إصدار معدّل أنه مبني على Monitor Root من kevxngg، وألا يُقدَّم على أنه الرسمي. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root مشروع من kevxngg. لا علاقة له بـ Microsoft أو Apple.
 

@@ -5,8 +5,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -165,11 +163,11 @@ fun ServicesPage(s: Snapshot, query: String, onRun: () -> Unit, onGoDetails: (In
     fun allowed(native: Boolean) = !RootShell.basic && !(native && RootShell.noRoot)
 
     fun menuFor(sv: Service) = listOfNotNull(
-        if (sv.native) MenuEntry(label(tr("Iniciar"), true), Icons.Outlined.PlayArrow, enabled = !sv.running && allowed(true)) { act(sv, "start") } else null,
-        MenuEntry(label(tr("Detener"), sv.native), Icons.Outlined.Stop, enabled = sv.running && allowed(sv.native)) { act(sv, "stop") },
-        if (sv.native) MenuEntry(label(tr("Reiniciar"), true), Icons.Outlined.RestartAlt, enabled = sv.running && allowed(true)) { act(sv, "restart") } else null,
-        sv.pid?.let { p -> MenuEntry(tr("Ir a detalles"), Icons.Outlined.FormatListBulleted) { onGoDetails(p) } },
-        MenuEntry(tr("Buscar en línea"), Icons.Outlined.Search) { searchOnline(ctx, "Android ${sv.name}") },
+        if (sv.native) MenuEntry(label(tr("Iniciar"), true), Ico.PlayArrow, enabled = !sv.running && allowed(true)) { act(sv, "start") } else null,
+        MenuEntry(label(tr("Detener"), sv.native), Ico.Stop, enabled = sv.running && allowed(sv.native)) { act(sv, "stop") },
+        if (sv.native) MenuEntry(label(tr("Reiniciar"), true), Ico.RestartAlt, enabled = sv.running && allowed(true)) { act(sv, "restart") } else null,
+        sv.pid?.let { p -> MenuEntry(tr("Ir a detalles"), Ico.FormatListBulleted) { onGoDetails(p) } },
+        MenuEntry(tr("Buscar en línea"), Ico.Search) { searchOnline(ctx, "Android ${sv.name}") },
     )
 
     val cols = listOf(
@@ -181,18 +179,18 @@ fun ServicesPage(s: Snapshot, query: String, onRun: () -> Unit, onGoDetails: (In
 
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("Servicios")) {
-            CmdButton(Icons.Outlined.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
-            CmdButton(Icons.Outlined.PlayArrow, tr("Iniciar"), enabled = selected != null && selected.native && !selected.running && allowed(true)) {
+            CmdButton(Ico.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
+            CmdButton(Ico.PlayArrow, tr("Iniciar"), enabled = selected != null && selected.native && !selected.running && allowed(true)) {
                 selected?.let { act(it, "start") }
             }
-            CmdButton(Icons.Outlined.Stop, tr("Detener"), enabled = selected?.running == true && allowed(selected.native)) { selected?.let { act(it, "stop") } }
-            CmdButton(Icons.Outlined.RestartAlt, tr("Reiniciar"), enabled = selected != null && selected.native && selected.running && allowed(true)) {
+            CmdButton(Ico.Stop, tr("Detener"), enabled = selected?.running == true && allowed(selected.native)) { selected?.let { act(it, "stop") } }
+            CmdButton(Ico.RestartAlt, tr("Reiniciar"), enabled = selected != null && selected.native && selected.running && allowed(true)) {
                 selected?.let { act(it, "restart") }
             }
             CmdMore(
                 listOf(
                     MenuEntry(tr("Mostrar solo en ejecución"), checked = onlyRunning) { onlyRunning = !onlyRunning },
-                    MenuEntry(tr("Actualizar"), Icons.Outlined.Refresh) { reload++ },
+                    MenuEntry(tr("Actualizar"), Ico.Refresh) { reload++ },
                 )
             )
         }
@@ -229,7 +227,7 @@ fun ServicesPage(s: Snapshot, query: String, onRun: () -> Unit, onGoDetails: (In
                                 row = i,
                             ) {
                                 Icon(
-                                    if (sv.native) Icons.Outlined.Settings else Icons.Outlined.Extension,
+                                    if (sv.native) Ico.Settings else Ico.Extension,
                                     null, tint = win.sub, modifier = Modifier.size(16.dp),
                                 )
                                 Spacer(Modifier.width(8.dp))

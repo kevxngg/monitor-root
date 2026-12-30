@@ -108,7 +108,7 @@
  "acc2": "كل العمليات مع استخدامها للمعالج والذاكرة",
  "acc3": "إغلاق التطبيقات",
  "acc4": "إعدادات المعالج والرسوميات والأولويات والقواعد والملفات المفتوحة",
- "lic": "رخصة GNU AGPL v3. نمط Argus مأخوذ من [Argus](https://github.com/Ray-lea/Argus) لصاحبه Ray-lea والمساهمين فيه، بالرخصة نفسها.",
+ "lic": "رخصة GNU AGPL v3. نمط Argus مأخوذ من [Argus](https://github.com/Ray-lea/Argus) لصاحبه Ray-lea والمساهمين فيه، بالرخصة نفسها. يجب أن تذكر كل نسخة أو إصدار معدّل أنه مبني على Monitor Root من kevxngg، وألا يُقدَّم على أنه الرسمي. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)",
  "fix_tr": "هل وجدت خطأ في هذه الترجمة؟ نرحب بالتصحيحات.",
  "g_intro": "كيفية استخدام Monitor Root، قسمًا بعد قسم.",
  "g_access": "يسألك Monitor عن طريقة الاتصال في المرة الأولى، ويمكنك تغييرها لاحقًا من **{Configuración} ← {Conexión}**.",

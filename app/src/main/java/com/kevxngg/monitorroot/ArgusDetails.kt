@@ -6,8 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -81,12 +79,12 @@ private fun ProcessPane(
                     Text(r.name, fontSize = 18.sp, color = win.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(pkg ?: p.name, fontSize = 13.sp, color = win.sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                PaneIcon(Icons.Outlined.ContentCopy, tr("Copiar")) {
+                PaneIcon(Ico.ContentCopy, tr("Copiar")) {
                     clipboard.setText(AnnotatedString("${r.name}\n${pkg ?: p.name}\nPID ${pids.joinToString(", ")}"))
                     Feedback.show(tr("Copiado"))
                 }
-                if (pkg != null) PaneIcon(Icons.Outlined.Info, tr("Información de la app")) { openAppInfo(ctx, pkg) }
-                if (onClose != null) PaneIcon(Icons.Outlined.Close, tr("Cerrar"), onClose)
+                if (pkg != null) PaneIcon(Ico.Info, tr("Información de la app")) { openAppInfo(ctx, pkg) }
+                if (onClose != null) PaneIcon(Ico.Close, tr("Cerrar"), onClose)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 val cpu = ProcTrend.sum(pids, mem = false)
@@ -133,7 +131,7 @@ private fun PhonePane(s: Snapshot, modifier: Modifier) {
     val hw = rememberDeviceInfo(s)
     Column(modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.PhoneAndroid, null, tint = win.text, modifier = Modifier.size(36.dp))
+            Icon(Ico.PhoneAndroid, null, tint = win.text, modifier = Modifier.size(36.dp))
             Spacer(Modifier.width(14.dp))
             Column {
                 Text(tr("Este teléfono"), fontSize = 18.sp, color = win.text)
@@ -141,12 +139,12 @@ private fun PhonePane(s: Snapshot, modifier: Modifier) {
             }
         }
         val max = s.cores.maxOfOrNull { it.maxMhz }?.takeIf { it > 0 }
-        PhonePart(Icons.Outlined.Memory, Res.CPU, tr("Procesador"), socName(), listOfNotNull(tr("%d núcleos", s.cores.size.takeIf { it > 0 } ?: Runtime.getRuntime().availableProcessors()), hw?.coreTypes, max?.let(::formatGhz)))
-        PhonePart(Icons.Outlined.ViewModule, Res.MEM, tr("Memoria"), formatGb(s.mem.totalKb), listOfNotNull(hw?.memoryType, if (s.mem.swapTotalKb > 0) "${tr("Swap / ZRAM")} ${formatGb(s.mem.swapTotalKb)}" else null))
-        s.disk?.let { PhonePart(Icons.Outlined.Storage, Res.DISK, tr("Almacenamiento"), formatBytes(it.totalBytes), listOfNotNull(hw?.storageType ?: it.type.takeIf { t -> t != "—" }, it.fsType, tr("%s libres", formatBytes(it.freeBytes)))) }
-        PhonePart(Icons.Outlined.Wifi, Res.WIFI, tr("Red"), s.wifi.ssid ?: s.operator ?: "Wi‑Fi", listOfNotNull(wifiStandardLabel(s.wifi.standard, s.wifi.freqMhz), s.wifi.freqMhz?.let(::band), hw?.wifiChip, s.netType))
-        PhonePart(Icons.Outlined.DeveloperBoard, Res.GPU, "GPU", s.gpu.model ?: tr(s.gpu.source), listOfNotNull(s.gpu.maxMhz?.takeIf { it > 0 }?.let { "$it MHz" }))
-        PhonePart(Icons.Outlined.BatteryFull, Res.TEMP, tr("Batería"), s.batt.level?.let { "$it %" } ?: "—", listOfNotNull(s.batt.status?.let { tr(it) }, s.batt.tempC?.let { "%.1f °C".format(it) }, s.batt.fullMah?.let { "$it mAh" }))
+        PhonePart(Ico.Memory, Res.CPU, tr("Procesador"), socName(), listOfNotNull(tr("%d núcleos", s.cores.size.takeIf { it > 0 } ?: Runtime.getRuntime().availableProcessors()), hw?.coreTypes, max?.let(::formatGhz)))
+        PhonePart(Ico.Ram, Res.MEM, tr("Memoria"), formatGb(s.mem.totalKb), listOfNotNull(hw?.memoryType, if (s.mem.swapTotalKb > 0) "${tr("Swap / ZRAM")} ${formatGb(s.mem.swapTotalKb)}" else null))
+        s.disk?.let { PhonePart(Ico.Storage, Res.DISK, tr("Almacenamiento"), formatBytes(it.totalBytes), listOfNotNull(hw?.storageType ?: it.type.takeIf { t -> t != "—" }, it.fsType, tr("%s libres", formatBytes(it.freeBytes)))) }
+        PhonePart(Ico.Wifi, Res.WIFI, tr("Red"), s.wifi.ssid ?: s.operator ?: "Wi‑Fi", listOfNotNull(wifiStandardLabel(s.wifi.standard, s.wifi.freqMhz), s.wifi.freqMhz?.let(::band), hw?.wifiChip, s.netType))
+        PhonePart(Ico.DeveloperBoard, Res.GPU, "GPU", s.gpu.model ?: tr(s.gpu.source), listOfNotNull(s.gpu.maxMhz?.takeIf { it > 0 }?.let { "$it MHz" }))
+        PhonePart(Ico.BatteryFull, Res.TEMP, tr("Batería"), s.batt.level?.let { "$it %" } ?: "—", listOfNotNull(s.batt.status?.let { tr(it) }, s.batt.tempC?.let { "%.1f °C".format(it) }, s.batt.fullMah?.let { "$it mAh" }))
     }
 }
 

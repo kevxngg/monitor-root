@@ -108,7 +108,7 @@
  "acc2": "Mọi tiến trình cùng mức dùng bộ xử lý và bộ nhớ",
  "acc3": "Đóng ứng dụng",
  "acc4": "Cài đặt bộ xử lý và đồ họa, ưu tiên, quy tắc và tệp đang mở",
- "lic": "Giấy phép GNU AGPL v3. Kiểu Argus lấy từ [Argus](https://github.com/Ray-lea/Argus) của Ray-lea và những người đóng góp, theo cùng giấy phép.",
+ "lic": "Giấy phép GNU AGPL v3. Kiểu Argus lấy từ [Argus](https://github.com/Ray-lea/Argus) của Ray-lea và những người đóng góp, theo cùng giấy phép. Mọi bản sao hoặc bản sửa đổi phải ghi rõ dựa trên Monitor Root của kevxngg và không được tự nhận là bản chính thức. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)",
  "fix_tr": "Thấy lỗi trong bản dịch này? Rất mong bạn góp ý sửa.",
  "g_intro": "Cách dùng Monitor Root, theo từng mục.",
  "g_access": "Lần đầu mở, Monitor hỏi cách kết nối. Sau đó bạn có thể đổi trong **{Configuración} → {Conexión}**.",

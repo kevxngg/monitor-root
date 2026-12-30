@@ -108,7 +108,7 @@
  "acc2": "İşlemci ve bellek kullanımlarıyla tüm işlemler",
  "acc3": "Uygulamaları kapatma",
  "acc4": "İşlemci ve grafik ayarları, öncelikler, kurallar ve açık dosyalar",
- "lic": "GNU AGPL v3 lisansı. Argus stili, Ray-lea ve katkıda bulunanların aynı lisanslı [Argus](https://github.com/Ray-lea/Argus) projesinden gelir.",
+ "lic": "GNU AGPL v3 lisansı. Argus stili, Ray-lea ve katkıda bulunanların aynı lisanslı [Argus](https://github.com/Ray-lea/Argus) projesinden gelir. Her kopya veya değiştirilmiş sürüm, kevxngg'in Monitor Root uygulamasına dayandığını belirtmeli ve kendini resmî sürüm gibi göstermemelidir. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)",
  "fix_tr": "Bu çeviride bir hata mı gördünüz? Düzeltmeleri bekleriz.",
  "g_intro": "Monitor Root’un bölüm bölüm kullanımı.",
  "g_access": "Monitor ilk açılışta nasıl bağlanacağını sorar. Daha sonra **{Configuración} → {Conexión}** bölümünden değiştirebilirsiniz.",

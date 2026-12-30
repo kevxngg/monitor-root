@@ -108,7 +108,7 @@
  "acc2": "Tous les processus, avec leur usage du processeur et de la mémoire",
  "acc3": "Fermer des applis",
  "acc4": "Réglages du processeur et du GPU, priorités, règles et fichiers ouverts",
- "lic": "Licence GNU AGPL v3. Le style Argus vient d’[Argus](https://github.com/Ray-lea/Argus), de Ray-lea et ses contributeurs, sous la même licence.",
+ "lic": "Licence GNU AGPL v3. Le style Argus vient d’[Argus](https://github.com/Ray-lea/Argus), de Ray-lea et ses contributeurs, sous la même licence. Toute copie ou version modifiée doit dire qu’elle est basée sur Monitor Root, de kevxngg, sans se présenter comme l’officielle. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)",
  "fix_tr": "Une erreur dans cette traduction ? Les corrections sont les bienvenues.",
  "g_intro": "Comment utiliser Monitor Root, section par section.",
  "g_access": "Monitor demande comment se connecter la première fois. Vous pouvez changer ensuite dans **{Configuración} → {Conexión}**.",

@@ -104,7 +104,7 @@ GitHub에 issue를 열어 주세요. 앱의 설정 → 정보에서 기기 정�
 
 ---
 
-GNU AGPL v3 라이선스. Argus 스타일은 Ray-lea와 기여자들의 [Argus](https://github.com/Ray-lea/Argus)에서 왔으며 같은 라이선스를 따릅니다.
+GNU AGPL v3 라이선스. Argus 스타일은 Ray-lea와 기여자들의 [Argus](https://github.com/Ray-lea/Argus)에서 왔으며 같은 라이선스를 따릅니다. 모든 사본이나 수정 버전은 kevxngg의 Monitor Root를 기반으로 한다고 밝혀야 하며 공식 버전인 것처럼 내세우면 안 됩니다. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root는 kevxngg의 프로젝트입니다. Microsoft 및 Apple과 관련이 없습니다.
 

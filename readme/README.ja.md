@@ -104,7 +104,7 @@ GitHub で issue を作成してください。アプリの「設定 → 情報�
 
 ---
 
-ライセンスは GNU AGPL v3。Argus スタイルは、Ray-lea とコントリビューターによる [Argus](https://github.com/Ray-lea/Argus)（同じライセンス）に基づいています。
+ライセンスは GNU AGPL v3。Argus スタイルは、Ray-lea とコントリビューターによる [Argus](https://github.com/Ray-lea/Argus)（同じライセンス）に基づいています。コピーや改変版は、kevxngg の Monitor Root に基づくことを明記し、公式版を名乗ってはいけません。 [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root は kevxngg によるプロジェクトです。Microsoft および Apple とは関係ありません。
 

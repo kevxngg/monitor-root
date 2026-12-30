@@ -104,7 +104,7 @@
 
 ---
 
-GNU AGPL v3 许可证。Argus 风格来自 Ray-lea 及其贡献者的 [Argus](https://github.com/Ray-lea/Argus)，采用相同许可证。
+GNU AGPL v3 许可证。Argus 风格来自 Ray-lea 及其贡献者的 [Argus](https://github.com/Ray-lea/Argus)，采用相同许可证。任何副本或修改版都必须注明基于 kevxngg 的 Monitor Root，且不得冒充官方版本。 [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root 是 kevxngg 的项目，与 Microsoft 和 Apple 无关。
 

@@ -104,7 +104,7 @@ GitHub’da bir kayıt açın. Uygulamada Ayarlar → Hakkında, bildirim için 
 
 ---
 
-GNU AGPL v3 lisansı. Argus stili, Ray-lea ve katkıda bulunanların aynı lisanslı [Argus](https://github.com/Ray-lea/Argus) projesinden gelir.
+GNU AGPL v3 lisansı. Argus stili, Ray-lea ve katkıda bulunanların aynı lisanslı [Argus](https://github.com/Ray-lea/Argus) projesinden gelir. Her kopya veya değiştirilmiş sürüm, kevxngg'in Monitor Root uygulamasına dayandığını belirtmeli ve kendini resmî sürüm gibi göstermemelidir. [NOTICE](https://github.com/kevxngg/monitor-root/blob/main/NOTICE)
 
 Monitor Root, kevxngg’nin bir projesidir. Microsoft veya Apple ile bağlantısı yoktur.
 

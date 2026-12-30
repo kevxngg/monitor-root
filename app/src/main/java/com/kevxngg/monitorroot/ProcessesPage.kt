@@ -8,8 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -86,8 +84,8 @@ fun sortRows(rows: List<TaskRow>, id: String, asc: Boolean): List<TaskRow> = Liv
 
 /** Ways to see the processes, in the order of [Prefs.procView]. */
 val PROC_VIEWS = listOf(
-    "Apps" to Icons.Outlined.GridView, "Árbol" to Icons.Outlined.AccountTree,
-    "Lista" to Icons.Outlined.FormatListBulleted, "Distribución" to Icons.Outlined.Dashboard,
+    "Apps" to Ico.GridView, "Árbol" to Ico.AccountTree,
+    "Lista" to Ico.FormatListBulleted, "Distribución" to Ico.Dashboard,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -187,17 +185,17 @@ fun ProcessesPage(
         }
         // With Shizuku only apps can be closed (native processes need root)
         val canEnd = RootShell.canEnd(r.pkg)
-        add(MenuEntry(if (canEnd) tr("Finalizar tarea") else tr("Finalizar tarea") + " (${tr("solo con root")})", Icons.Outlined.Block, enabled = canEnd) { requestEnd(r) })
+        add(MenuEntry(if (canEnd) tr("Finalizar tarea") else tr("Finalizar tarea") + " (${tr("solo con root")})", Ico.Block, enabled = canEnd) { requestEnd(r) })
         if (r.pkg != null) {
             val on = r.pkg in Prefs.efficiency
-            add(MenuEntry(if (on) tr("Desactivar modo de eficiencia") else tr("Modo de eficiencia"), Icons.Outlined.Eco, enabled = !RootShell.basic) { toggleEfficiency(r) })
-            add(MenuEntry(if (RootShell.noRoot) tr("Regla") + " (${tr("solo con root")})" else tr("Regla"), Icons.Outlined.Tune, enabled = !RootShell.noRoot) { rule = r })
-            add(MenuEntry(tr("Información de la app"), Icons.Outlined.Info) { openAppInfo(ctx, r.pkg) })
+            add(MenuEntry(if (on) tr("Desactivar modo de eficiencia") else tr("Modo de eficiencia"), Ico.Eco, enabled = !RootShell.basic) { toggleEfficiency(r) })
+            add(MenuEntry(if (RootShell.noRoot) tr("Regla") + " (${tr("solo con root")})" else tr("Regla"), Ico.Tune, enabled = !RootShell.noRoot) { rule = r })
+            add(MenuEntry(tr("Información de la app"), Ico.Info) { openAppInfo(ctx, r.pkg) })
         }
-        r.procs.firstOrNull()?.let { p -> add(MenuEntry(tr("Ir a detalles"), Icons.Outlined.FormatListBulleted) { onGoDetails(p.pid) }) }
-        add(MenuEntry(tr("Archivos abiertos") + if (RootShell.noRoot) " (${tr("solo con root")})" else "", Icons.Outlined.FolderOpen, enabled = !RootShell.noRoot) { files = r })
-        add(MenuEntry(tr("Buscar en línea"), Icons.Outlined.Search) { searchOnline(ctx, r.pkg ?: r.name) })
-        r.procs.firstOrNull()?.let { p -> add(MenuEntry(tr("Propiedades"), Icons.Outlined.Description) { props = p }) }
+        r.procs.firstOrNull()?.let { p -> add(MenuEntry(tr("Ir a detalles"), Ico.FormatListBulleted) { onGoDetails(p.pid) }) }
+        add(MenuEntry(tr("Archivos abiertos") + if (RootShell.noRoot) " (${tr("solo con root")})" else "", Ico.FolderOpen, enabled = !RootShell.noRoot) { files = r })
+        add(MenuEntry(tr("Buscar en línea"), Ico.Search) { searchOnline(ctx, r.pkg ?: r.name) })
+        r.procs.firstOrNull()?.let { p -> add(MenuEntry(tr("Propiedades"), Ico.Description) { props = p }) }
     }
 
     fun sort(id: String) {
@@ -228,8 +226,8 @@ fun ProcessesPage(
             "state" -> {
                 val eco = r.pkg != null && r.pkg in Prefs.efficiency
                 when {
-                    r.suspended -> Cell(if (compact) "" else tr("Suspendido"), icon = Icons.Outlined.PauseCircle, iconTint = win.warn)
-                    eco -> Cell(if (compact) "" else tr("Eficiencia"), icon = Icons.Outlined.Eco, iconTint = win.eco)
+                    r.suspended -> Cell(if (compact) "" else tr("Suspendido"), icon = Ico.PauseCircle, iconTint = win.warn)
+                    eco -> Cell(if (compact) "" else tr("Eficiencia"), icon = Ico.Eco, iconTint = win.eco)
                     else -> Cell("")
                 }
             }
@@ -257,13 +255,13 @@ fun ProcessesPage(
         PageHeader(tr("Procesos")) {
             if (win.argus) Box(Modifier.tourTarget("proc:view")) { Segmented(PROC_VIEWS.map { tr(it.first) to it.second }, view) { Prefs.procView = it; Prefs.save() } }
             else ViewButton(view)
-            CmdButton(Icons.Outlined.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
+            CmdButton(Ico.AddBox, tr("Ejecutar nueva tarea"), onClick = onRun)
             CmdButton(
-                Icons.Outlined.Block, tr("Finalizar tarea"), enabled = selected != null && RootShell.canEnd(selected.pkg),
+                Ico.Block, tr("Finalizar tarea"), enabled = selected != null && RootShell.canEnd(selected.pkg),
                 disabledHint = if (selected != null) endHint() else null,
             ) { selected?.let(::requestEnd) }
             // On a phone it stays in the menu of each app: the bar has room for four buttons
-            if (!compact) CmdButton(Icons.Outlined.Eco, tr("Modo de eficiencia"), enabled = selected?.pkg != null && !RootShell.basic) { selected?.let(::toggleEfficiency) }
+            if (!compact) CmdButton(Ico.Eco, tr("Modo de eficiencia"), enabled = selected?.pkg != null && !RootShell.basic) { selected?.let(::toggleEfficiency) }
             CmdMore(
                 listOf(
                     MenuEntry(tr("Agrupar por tipo"), checked = Prefs.groupByType) {
@@ -272,15 +270,15 @@ fun ProcessesPage(
                     MenuEntry(tr("Mostrar nombres de paquete"), checked = Prefs.showPackageNames) {
                         Prefs.showPackageNames = !Prefs.showPackageNames; Prefs.save()
                     },
-                    MenuEntry(tr("Expandir todo"), Icons.Outlined.UnfoldMore) {
+                    MenuEntry(tr("Expandir todo"), Ico.UnfoldMore) {
                         expanded = all.filter { it.procs.size > 1 }.map { it.key }.toSet()
                         closed = emptySet(); folded = emptySet()
                     },
-                    MenuEntry(tr("Contraer todo"), Icons.Outlined.UnfoldLess) {
+                    MenuEntry(tr("Contraer todo"), Ico.UnfoldLess) {
                         expanded = emptySet()
                         closed = s.processes.map { it.ppid }.toSet()
                     },
-                    MenuEntry(tr("Este teléfono"), Icons.Outlined.PhoneAndroid) { selKey = null; phone = true },
+                    MenuEntry(tr("Este teléfono"), Ico.PhoneAndroid) { selKey = null; phone = true },
                 )
             )
         }
