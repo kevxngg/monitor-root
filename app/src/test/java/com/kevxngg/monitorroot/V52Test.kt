@@ -52,6 +52,10 @@ class V52Test {
         assertEquals("1440x3200" to "1080x2400", ScreenFormat.parse(listOf("Physical size: 1440x3200", "Override size: 1080x2400")))
     }
 
+    @Test fun readsHowLongAGameHasBeenOpen() {
+        assertEquals(listOf(5, 65, 7265, 93665, null, null), listOf("00:05", " 01:05", "02:01:05", "1-02:01:05", "", null).map(GameModeService::elapsed))
+    }
+
     // ---- Diablo Mode ----
     @Test fun onlyTheEmergencyShutdownIsLeftOn() {
         assertTrue(DiabloMode.canLift(listOf("passive", "passive")))

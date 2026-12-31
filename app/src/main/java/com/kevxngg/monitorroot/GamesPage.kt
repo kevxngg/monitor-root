@@ -142,7 +142,7 @@ fun GamesPage(onRun: () -> Unit) {
                 val label = Apps.meta(pkg)?.label ?: pkg
                 scope.launch {
                 // Its resolution has to be set before it opens
-                withContext(Dispatchers.IO) { GameMode.start(app); GameScaling.sync(app, except = GameModeState.playing) }
+                withContext(Dispatchers.IO) { GameMode.start(app); GameScaling.sync(app, except = GameModeState.playing); if (GameModeState.playing != pkg) ScreenFormat.prepare(app, Prefs.profile(pkg).format) }
                 val launch = ctx.packageManager.getLaunchIntentForPackage(pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 val opened = launch != null && try { ctx.startActivity(launch); true } catch (_: Exception) { false }
                 if (opened) Feedback.show(tr("Abriendo %s con el modo juego", label))

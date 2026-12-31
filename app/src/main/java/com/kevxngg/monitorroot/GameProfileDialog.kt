@@ -89,7 +89,7 @@ fun GameProfileDialog(app: AppMeta, onRemove: () -> Unit, onDismiss: () -> Unit)
                     val all = listOf("") + formats
                     WinDropdown(all.map { it.ifEmpty { tr("Pantalla completa") } }, all.indexOf(p.format).coerceAtLeast(0)) { i -> p = p.copy(format = all[i]) }
                 }
-                Note(tr("La resolución y el límite de FPS se notan al volver a abrir el juego. Algunos juegos con protección contra trampas podrían no permitir cambios: úsalo bajo tu responsabilidad."))
+                Note(tr("La resolución, el formato y el límite de FPS se ven bien al volver a abrir el juego. Algunos juegos con protección contra trampas podrían no permitir cambios: úsalo bajo tu responsabilidad."))
                 TextButton(onClick = { onDismiss(); onRemove() }, contentPadding = PaddingValues(0.dp)) { Text(tr("Quitar de mis juegos"), color = win.warn) }
             }
         },

@@ -2,7 +2,6 @@ package com.kevxngg.monitorroot
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -38,11 +37,11 @@ object GamePanel {
     private const val RED = 0xFFFF7A7A.toInt()
     private const val SUB = 0xFFB8B8C0.toInt()
 
-    /** Only while one of the user's games is being played; false if it cannot be shown. */
-    fun show(ctx: Context): Boolean {
+    /** Only while one of the user's games is being played; false if it cannot be shown. [expand] shows the full floating monitor. */
+    fun show(ctx: Context, expand: (() -> Unit)? = null): Boolean {
         val pkg = GameModeState.playing ?: return false
         if (Build.VERSION.SDK_INT < 26 || !Settings.canDrawOverlays(ctx)) return false
-        main.post { if (view == null) { asking = false; restart = false; build(ctx.applicationContext, pkg) } }
+        main.post { if (view == null) { asking = false; restart = false; onExpand = expand; build(ctx.applicationContext, pkg) } }
         return true
     }
 
@@ -57,6 +56,7 @@ object GamePanel {
         content = null
     }
 
+    private var onExpand: (() -> Unit)? = null
     private var content: LinearLayout? = null
     private var ctx: Context? = null
     private var game = ""
@@ -133,7 +133,7 @@ object GamePanel {
 
     private fun change(p: GameProfile) {
         val old = Prefs.profile(game)
-        if (p.scale != old.scale || p.fps != old.fps) restart = true
+        if (p.scale != old.scale || p.fps != old.fps || p.format != old.format) restart = true
         Prefs.setProfile(game, p)
         fill()
     }
@@ -173,24 +173,10 @@ object GamePanel {
             choices(tr("Límite de FPS"), fps.map { if (it == 0) tr("Sin límite") else "$it FPS" }, fps.indexOf(p.fps).coerceAtLeast(0)) { change(p.copy(fps = fps[it])) }
         }
         if (restart) {
-            box.put(text(tr("La resolución y el límite de FPS se notan al volver a abrir el juego. Si estás en una partida, termínala antes."), 12f, SUB), 12)
-            box.put(button(tr("Cerrar y volver a abrir el juego"), true) { reopen() }, 8)
+            box.put(text(tr("La resolución, el formato y el límite de FPS se ven bien al volver a abrir el juego. Si estás en una partida, termínala antes."), 12f, SUB), 12)
+            box.put(button(tr("Cerrar y volver a abrir el juego"), true) { remove(); GameModeState.reopen = true }, 8)
         }
-    }
-
-    private fun reopen() {
-        val c = ctx ?: return
-        val pkg = game
-        remove()
-        Thread {
-            RootShell.run("am force-stop ${Actions.q(pkg)}")
-            GameScaling.sync(c)
-            try {
-                c.packageManager.getLaunchIntentForPackage(pkg)?.let { c.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            } catch (e: Exception) {
-                Diag.log("overlay", "game not opened again: ${e.message}")
-            }
-        }.start()
+        onExpand?.let { open -> box.put(button(tr("Mostrar monitor"), false) { remove(); open() }, 12) }
     }
 
     // ---- Risks of Diablo Mode, the same as on the Games page ----

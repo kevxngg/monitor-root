@@ -645,7 +645,7 @@ class OverlayService : Service() {
                         params.y = params.y.coerceIn(0, m.heightPixels - view.height)
                         try { manager.updateViewLayout(view, params) } catch (_: Exception) {}
                         prefs().edit().putInt("bubbleX", params.x).putInt("bubbleY", params.y).apply()
-                    } else expand()
+                    } else if (!GamePanel.show(applicationContext) { expand() }) expand()   // while playing, the game's settings
                     true
                 }
                 else -> false

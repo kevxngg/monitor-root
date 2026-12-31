@@ -202,6 +202,23 @@ object ScreenFormat {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("game", Context.MODE_PRIVATE)
 
+    /**
+     * Games lay out their screens when they start, so the format has to be there before they open.
+     * Until when (elapsedRealtime) the screen waits with a format for a game that is being opened.
+     */
+    @Volatile private var waitingUntil = 0L
+    val opening get() = android.os.SystemClock.elapsedRealtime() < waitingUntil
+
+    fun prepare(ctx: Context, format: String) {
+        if (format.isEmpty()) return
+        waitingUntil = android.os.SystemClock.elapsedRealtime() + 20_000
+        apply(ctx, format)
+    }
+
+    fun opened() { waitingUntil = 0L }
+
+    fun isOn(ctx: Context) = prefs(ctx).contains(KEY)
+
     /** Returns true if the screen now has that format. */
     @Synchronized
     fun apply(ctx: Context, format: String): Boolean {
@@ -230,7 +247,7 @@ object ScreenFormat {
 
     /** The app died in the middle of a game: the screen goes back to its size. */
     fun recover(ctx: Context) {
-        if (GameModeState.playing == null && prefs(ctx).contains(KEY)) restore(ctx)
+        if (GameModeState.playing == null && !opening && isOn(ctx)) restore(ctx)
     }
 
     fun screen(ctx: Context): Pair<Int, Int> = try {

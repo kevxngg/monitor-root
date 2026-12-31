@@ -170,6 +170,8 @@ object GameModeState {
     @Volatile var throttling = false
     /** Session to open on the Games page (from the summary notification), 0 = none. */
     @Volatile var openSession = 0L
+    /** Asked from the in-game panel: close the game and open it again with its new settings. */
+    @Volatile var reopen = false
 
     fun reset() {
         playing = null; sessionStart = 0L; profile = -1; hz = 0; format = ""; dnd = false; appsClosed = 0; overlay = false
@@ -324,7 +326,7 @@ class GameModeService : Service() {
                 }
                 // Short naps so that turning game mode off is noticed quickly
                 val until = SystemClock.elapsedRealtime() + if (screenActive()) 2000 else 5000
-                while (alive && !pendingEnd && !pendingOverlay && SystemClock.elapsedRealtime() < until) SystemClock.sleep(250)
+                while (alive && !pendingEnd && !pendingOverlay && !GameModeState.reopen && SystemClock.elapsedRealtime() < until) SystemClock.sleep(250)
             }
             // The service was stopped: undo everything here, on the thread that applied it
             try {
@@ -405,6 +407,16 @@ class GameModeService : Service() {
             pendingOverlay = false
             toggleOverlay()
         }
+        if (GameModeState.reopen) {
+            GameModeState.reopen = false
+            current?.let {
+                GameScaling.sync(applicationContext)
+                applyFormat(Prefs.profile(it).format)
+                reopen(it)
+            }
+        }
+        // The game that was going to open did not: the screen goes back to its size
+        if (current == null) ScreenFormat.recover(applicationContext)
         val cur = current
         var fg = foreground()
         // Usage events miss some changes (for example closing a floating window, or returning to a game
@@ -548,7 +560,14 @@ class GameModeService : Service() {
         applyProfile()
         applyHz()
         formatTried = null
-        Prefs.profile(pkg).format.takeIf { it.isNotEmpty() }?.let { applyFormat(it) }
+        Prefs.profile(pkg).format.takeIf { it.isNotEmpty() }?.let {
+            val ready = ScreenFormat.isOn(applicationContext)
+            applyFormat(it)
+            // Opened from outside Monitor: it started with the whole screen in mind and would look cut
+            // off. If it has just been opened it is started again; later there could be a match going on
+            if (!ready && GameModeState.format.isNotEmpty() && (ageSeconds(pkg) ?: 99) < 20) reopen(pkg)
+        }
+        ScreenFormat.opened()
         // Close the installed apps and keep them closed until the game ends
         if (Prefs.gameKill && !RootShell.noRoot) {
             GameApps.hold(applicationContext, pkg)
@@ -685,6 +704,20 @@ class GameModeService : Service() {
             RootShell.run("settings put $ns $key $value")
         }
         GameModeState.hz = hz
+    }
+
+    /** Closes the game and opens it again. On this thread, so the session does not end in between. */
+    private fun reopen(pkg: String) {
+        val screen = packageManager.getLaunchIntentForPackage(pkg)?.component?.flattenToShortString() ?: return
+        GameLog.add(applicationContext, "$pkg opened again to take its resolution or format")
+        RootShell.run("am force-stop ${Actions.q(pkg)}; am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${Actions.q(screen)}; sleep 1")
+        lastFg = pkg
+    }
+
+    /** How long ago the game was started, in seconds. */
+    private fun ageSeconds(pkg: String): Int? {
+        val pid = RootShell.run("pidof ${Actions.q(pkg)}").firstOrNull()?.trim()?.split(' ')?.firstOrNull() ?: return null
+        return elapsed(RootShell.run("ps -o ETIME= -p $pid").firstOrNull())
     }
 
     private fun applyFormat(format: String) {
@@ -930,6 +963,13 @@ class GameModeService : Service() {
     }
 
     companion object {
+        /** "01:05", "2:01:05" or "1-02:01:05" (days) from ps, in seconds. */
+        fun elapsed(s: String?): Int? {
+            val t = s?.trim().orEmpty()
+            val parts = t.substringAfter('-').split(':').map { it.toIntOrNull() ?: return null }
+            return parts.fold(0) { a, b -> a * 60 + b } + (if ('-' in t) t.substringBefore('-').toIntOrNull() ?: 0 else 0) * 86_400
+        }
+
         private const val CHANNEL = "game_mode"
         private const val SUMMARY_CHANNEL = "game_summary"
         private const val NOTIF_ID = 3001
