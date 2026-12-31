@@ -212,8 +212,9 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
         run: |
           version=$(tr -d '[:space:]' < VERSION)
-          python3 tools/telegram/caption.py "$version" RELEASE_NOTES.md \
-            "https://github.com/$GITHUB_REPOSITORY/releases/tag/build-$GITHUB_RUN_NUMBER" > caption.txt
+          python3 tools/telegram/caption.py "$version" "$GITHUB_REF_NAME" "$GITHUB_SHA" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/tag/build-$GITHUB_RUN_NUMBER" \
+            "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > caption.txt
           failed=0
           for chat in $CHATS; do
             rm -f answer.json
