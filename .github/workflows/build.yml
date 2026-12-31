@@ -171,12 +171,14 @@ jobs:
 
   # Announces the release in the Telegram channel, with the APK. A separate job: it has no signing
   # keys and no write permission, and if Telegram fails the release is already published.
+  # On develop it only checks that the bot can post; nothing is sent.
   telegram:
     needs: sign
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      CHANNEL: '@filessgg'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -186,19 +188,27 @@ jobs:
         with:
           name: MonitorRoot
 
-      - name: Post to the channel
+      # The address carries the token: it goes in through standard input, never as an argument
+      - name: Check that the bot can post
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          CHANNEL: '@filessgg'
         run: |
-          if [ -z "$TELEGRAM_TOKEN" ]; then
-            echo "::warning::The TELEGRAM_TOKEN secret is not set: nothing was posted to Telegram"
-            exit 0
-          fi
+          [ -n "$TELEGRAM_TOKEN" ] || { echo "::error::The TELEGRAM_TOKEN secret is not set"; exit 1; }
+          printf 'url = "https://api.telegram.org/bot%s/getChatMember"\n' "$TELEGRAM_TOKEN" |
+            curl -sS --max-time 30 --config - -o member.json \
+              --form-string "chat_id=$CHANNEL" --form-string "user_id=${TELEGRAM_TOKEN%%:*}"
+          jq -e '.ok' member.json > /dev/null || { echo "::error::Telegram: $(jq -r '.description // "no answer"' member.json)"; exit 1; }
+          jq -e '.result.can_post_messages' member.json > /dev/null || { echo "::error::The bot cannot post in $CHANNEL"; exit 1; }
+          echo "@$(jq -r '.result.user.username' member.json) can post in $CHANNEL"
+
+      - name: Post to the channel
+        if: github.ref == 'refs/heads/main'
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: |
           version=$(tr -d '[:space:]' < VERSION)
           python3 tools/telegram/caption.py "$version" RELEASE_NOTES.md \
             "https://github.com/$GITHUB_REPOSITORY/releases/tag/build-$GITHUB_RUN_NUMBER" > caption.txt
-          # The address carries the token: it goes in through standard input, never as an argument
           printf 'url = "https://api.telegram.org/bot%s/sendDocument"\n' "$TELEGRAM_TOKEN" |
             curl -sS --max-time 120 --config - -o answer.json \
               --form-string "chat_id=$CHANNEL" --form-string parse_mode=HTML -F "caption=<caption.txt" \
