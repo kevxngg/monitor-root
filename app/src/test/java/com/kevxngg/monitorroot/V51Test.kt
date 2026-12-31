@@ -103,4 +103,12 @@ class V51Test {
         assertTrue("Based on Monitor Root, by kevxngg" in File("../NOTICE").readText())
         assertTrue("Copyright (c) 2020 Microsoft Corporation" in File("../THIRD_PARTY.md").readText())
     }
+
+    /** Android 10 draws relative steps in the wrong place (#24): the icons only have absolute ones. */
+    @Test fun iconsHaveOnlyAbsoluteSteps() {
+        val source = File("src/main/java/com/kevxngg/monitorroot/Ico.kt").readText()
+        val paths = Regex("by icon\\(\\d+, \"([^\"]+)\"").findAll(source).map { it.groupValues[1] }.toList()
+        assertTrue("${paths.size} icons", paths.size > 100)
+        assertEquals(emptyList<String>(), paths.filter { p -> p.any { it.isLowerCase() } })
+    }
 }

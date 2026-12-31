@@ -102,6 +102,10 @@ No. Everything stays on your phone. The only connection is to GitHub, to check f
 **How do I report a problem?**<br>
 Open an issue on GitHub. In the app, Settings → About copies your device information for the report. [Open an issue](https://github.com/kevxngg/monitor-root/issues/new)
 
+## What's new in 5.1.1
+
+- **Icons fixed on Android 10:** many of them had wrong shapes there. Thanks to @itsvoidrunner for the report!
+
 ## What's new in 5.1
 
 - **Settings** in sections, with a search that finds any option and lets you change it right there.
