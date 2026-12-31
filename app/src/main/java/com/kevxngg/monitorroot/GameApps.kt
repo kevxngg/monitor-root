@@ -13,7 +13,8 @@ import android.os.SystemClock
  * notifications keep working.
  *
  * Never touched: system apps, the game, Monitor, the keyboard, the launcher, the phone and SMS apps,
- * apps with an active VPN or accessibility service, apps playing media, and the root and Shizuku managers.
+ * apps with an active VPN or accessibility service, apps playing media, the root and Shizuku managers, and
+ * the ones chosen by the user ([Prefs.gameKeep]).
  */
 object GameApps {
     private const val KEY = "held"
@@ -49,6 +50,7 @@ object GameApps {
     /** Packages that must keep running right now (besides the system and [game]). */
     private fun protectedNow(ctx: Context, game: String): Set<String> {
         val keep = HashSet(ALWAYS_KEEP)
+        keep += Prefs.gameKeep   // the ones the user chose never to close
         keep += ctx.packageName
         keep += game
         fun pkgOf(component: String?) = component?.trim()?.substringBefore('/')?.takeIf { it.isNotEmpty() && it != "null" }

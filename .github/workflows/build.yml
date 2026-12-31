@@ -146,10 +146,15 @@ jobs:
           json.dump(data, open("update.json", "w", encoding="utf-8"), ensure_ascii=False)
           PY
 
+      # The file people download carries the version. MonitorRoot.apk stays too: the installed apps
+      # and the fixed "latest" links look for that name
+      - name: File name with the version
+        run: cp MonitorRoot.apk "Monitor-Root-$APP_VERSION.apk"
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: MonitorRoot
-          path: MonitorRoot.apk
+          path: Monitor-Root-${{ env.APP_VERSION }}.apk
 
       - name: Publish to Releases
         if: github.ref == 'refs/heads/main'
@@ -158,6 +163,7 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: Monitor ${{ env.APP_VERSION }}
           files: |
+            Monitor-Root-${{ env.APP_VERSION }}.apk
             MonitorRoot.apk
             update.json
           body_path: RELEASE_NOTES.md

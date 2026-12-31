@@ -359,6 +359,7 @@ fun Shell() {
             if (Prefs.gameMode) GameMode.start(context.applicationContext)
             // If the app was killed abruptly with Diablo Mode active, thermal control is restored
             DiabloMode.recoverIfNeeded(context.applicationContext)
+            if (!Prefs.gameMode) ScreenFormat.recover(context.applicationContext)
         }
         (context as LifecycleOwner).repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
