@@ -10,6 +10,7 @@ on:
       - 'README.md'
       - 'readme/**'
       - 'tools/docs/**'
+      - 'tools/telegram/**'
       - '.github/**'
   workflow_dispatch:
 
@@ -167,3 +168,41 @@ jobs:
             MonitorRoot.apk
             update.json
           body_path: RELEASE_NOTES.md
+
+  # Announces the release in the Telegram channel, with the APK. A separate job: it has no signing
+  # keys and no write permission, and if Telegram fails the release is already published.
+  telegram:
+    needs: sign
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: MonitorRoot
+
+      - name: Post to the channel
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHANNEL: '@filessgg'
+        run: |
+          if [ -z "$TELEGRAM_TOKEN" ]; then
+            echo "::warning::The TELEGRAM_TOKEN secret is not set: nothing was posted to Telegram"
+            exit 0
+          fi
+          version=$(tr -d '[:space:]' < VERSION)
+          python3 tools/telegram/caption.py "$version" RELEASE_NOTES.md \
+            "https://github.com/$GITHUB_REPOSITORY/releases/tag/build-$GITHUB_RUN_NUMBER" > caption.txt
+          # The address carries the token: it goes in through standard input, never as an argument
+          printf 'url = "https://api.telegram.org/bot%s/sendDocument"\n' "$TELEGRAM_TOKEN" |
+            curl -sS --max-time 120 --config - -o answer.json \
+              --form-string "chat_id=$CHANNEL" --form-string parse_mode=HTML -F "caption=<caption.txt" \
+              -F "document=@Monitor-Root-$version.apk;type=application/vnd.android.package-archive" \
+              -F "thumbnail=@tools/telegram/icon.jpg;type=image/jpeg"
+          jq -e '.ok' answer.json > /dev/null || { echo "::error::Telegram: $(jq -r '.description // "no answer"' answer.json)"; exit 1; }
+          echo "Posted to $CHANNEL"
