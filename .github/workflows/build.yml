@@ -215,20 +215,22 @@ jobs:
           python3 tools/telegram/caption.py "$version" "$GITHUB_REF_NAME" "$GITHUB_SHA" \
             "https://github.com/$GITHUB_REPOSITORY/releases/tag/build-$GITHUB_RUN_NUMBER" \
             "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > caption.txt
+          # send <method> <chat> <fields...>: the answer goes to answer.json. The address carries the token, so it goes in through standard input
+          send() {
+            rm -f answer.json
+            printf 'url = "https://api.telegram.org/bot%s/%s"\n' "$TELEGRAM_TOKEN" "$1" |
+              curl -sS --max-time 120 --config - -o answer.json --form-string "chat_id=$2" "${@:3}" || true
+            jq -e '.ok' answer.json > /dev/null 2>&1 ||
+              { echo "::error::Telegram, $1 in $2: $(jq -r '.description // "no answer"' answer.json 2>/dev/null || echo "no answer")"; return 1; }
+          }
+          # Telegram drops the thumbnail of .apk files, so the logo goes in a picture with the text and the APK right below.
+          # If one message fails, the others are still sent
           failed=0
           for chat in $CHATS; do
-            rm -f answer.json
-            printf 'url = "https://api.telegram.org/bot%s/sendDocument"\n' "$TELEGRAM_TOKEN" |
-              curl -sS --max-time 120 --config - -o answer.json \
-                --form-string "chat_id=$chat" --form-string parse_mode=HTML -F "caption=<caption.txt" \
-                -F "document=@Monitor-Root-$version.apk;type=application/vnd.android.package-archive" \
-                -F "thumbnail=@tools/telegram/icon.jpg;type=image/jpeg" || true
-            # If one chat fails, the other still gets its post
-            if jq -e '.ok' answer.json > /dev/null 2>&1; then
-              echo "Posted to $chat"
-            else
-              echo "::error::Telegram, $chat: $(jq -r '.description // "no answer"' answer.json 2>/dev/null || echo "no answer")"
-              failed=1
-            fi
+            send sendPhoto "$chat" -F "photo=@tools/telegram/banner.jpg;type=image/jpeg" \
+              --form-string parse_mode=HTML -F "caption=<caption.txt" || failed=1
+            send sendDocument "$chat" --form-string disable_notification=true \
+              -F "document=@Monitor-Root-$version.apk;type=application/vnd.android.package-archive" || failed=1
           done
-          exit $failed
+          [ "$failed" = 0 ] && echo "Posted to $CHATS"
+          exit "$failed"
