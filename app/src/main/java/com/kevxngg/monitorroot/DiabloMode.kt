@@ -17,7 +17,8 @@ import android.os.BatteryManager
  *    phone if it reaches a dangerous temperature.
  *  - Automatic cutoff if the battery reaches [BATT_LIMIT] or the CPU reaches [CPU_LIMIT].
  *  - It also works while charging (the temperature cutoff is what protects the battery).
- *  - If the app is killed abruptly, the services are re-enabled when it is reopened
+ *  - If the app is killed abruptly, a small watcher outside it ([startWatch]) gives thermal control back
+ *    within seconds, and the rest is restored when the app is reopened
  *    (and always on phone reboot, since none of this is permanent).
  */
 object DiabloMode {
@@ -80,12 +81,14 @@ object DiabloMode {
         // 2) Stop the vendor thermal services (remember which ones, to restart them)
         stopped = thermalServices()
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean("active", true).putString("services", stopped.joinToString(",")).apply()
+            .putBoolean("active", true).putString("services", stopped.joinToString(","))
+            .putString("cpu", CpuPower.encode(before)).commit()
         stopped.forEach { RootShell.run("stop ${Actions.q(it)}") }
         pauseJoyose()
         val (zones, limits) = liftPassiveLimits()
         val mtk = limits + reserveBigCores(before.clusters)
         zonesOff = zones; mtkBefore = mtk
+        startWatch(ctx, before.clusters)
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("zones", zones.joinToString(","))
             .putString("mtk", mtk.joinToString(";") { "${it.first}=${it.second}" })
@@ -204,6 +207,44 @@ object DiabloMode {
         return zones to mtk
     }
 
+    private const val WATCH = "/data/local/tmp/.monitor_diablo"
+
+    /**
+     * Without Monitor nobody checks the temperature. Android usually starts it again, but it can take a
+     * while: this loop, which does not depend on the app, notices that it is gone and gives back the
+     * thermal control and the lowest frequencies. It ends on its own when Diablo Mode is turned off.
+     */
+    private fun startWatch(ctx: Context, clusters: List<CpuPower.Cluster>) {
+        val token = System.currentTimeMillis().toString()
+        val undo = watchUndo(zonesOff, stopped, clusters)
+        RootShell.run(
+            "cat > $WATCH.sh <<'MONITOR_END'\n" + watchScript(ctx.packageName, token, undo) + "\nMONITOR_END\n" +
+                "echo $token > $WATCH; (setsid sh $WATCH.sh >/dev/null 2>&1 </dev/null &)"
+        )
+    }
+
+    fun watchUndo(zones: List<String>, services: List<String>, clusters: List<CpuPower.Cluster>): List<String> =
+        zones.map { "echo enabled > ${Actions.q("$it/mode")}" } + services.map { "start ${Actions.q(it)}" } +
+            clusters.flatMap { c ->
+                listOfNotNull(
+                    c.governor?.let { "echo ${Actions.q(it)} > ${c.path}/scaling_governor" },
+                    c.hwMinKhz?.let { "echo $it > ${c.path}/scaling_min_freq" },
+                )
+            }
+
+    fun watchScript(pkg: String, token: String, undo: List<String>): String = """
+        miss=0
+        while [ "§(cat $WATCH 2>/dev/null)" = "$token" ]; do
+          if pidof $pkg >/dev/null; then miss=0; else miss=§((miss+1)); fi
+          if [ §miss -ge 3 ]; then
+        @UNDO@
+            rm -f $WATCH; break
+          fi
+          sleep 2
+        done
+        rm -f $WATCH.sh
+    """.trimIndent().replace("§", "$").replace("@UNDO@", undo.joinToString("\n"))
+
     private fun restorePassiveLimits(zones: List<String>, mtk: List<Pair<String, String>>) {
         zones.forEach { RootShell.run("echo enabled > ${Actions.q("$it/mode")}") }
         mtk.forEach { (file, value) -> RootShell.run("echo ${Actions.q(value)} > ${Actions.q(file)}") }
@@ -261,6 +302,7 @@ object DiabloMode {
         val root = RootShell.open()
         if (root) {
             if (ocTried > 0) GpuOverclock.clear(ctx)
+            RootShell.run("rm -f $WATCH")   // the watcher ends
             restorePassiveLimits(zonesOff, mtkBefore)
             stopped.forEach { RootShell.run("start ${Actions.q(it)}") }
             cpuBefore?.let { CpuPower.restore(it) }
@@ -276,7 +318,7 @@ object DiabloMode {
         // Without root nothing could be restored: the saved state is kept so recoverIfNeeded() does it later
         if (!root) return
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean("active", false).remove("services").remove("zones").remove("mtk").apply()
+            .putBoolean("active", false).remove("services").remove("zones").remove("mtk").remove("cpu").apply()
     }
 
     /**
@@ -293,11 +335,12 @@ object DiabloMode {
         val zones = sp.getString("zones", "").orEmpty().split(',').filter { it.isNotBlank() }
         val mtk = sp.getString("mtk", "").orEmpty().split(';').filter { it.contains('=') }
             .map { it.substringBefore('=') to it.substringAfter('=') }
+        RootShell.run("rm -f $WATCH")
         restorePassiveLimits(zones, mtk)
         sp.getString("services", "").orEmpty().split(',').filter { it.isNotBlank() }
             .forEach { RootShell.run("start ${Actions.q(it)}") }
-        CpuPower.apply(CpuPower.Mode.BALANCED, CpuPower.read())
+        CpuPower.recover(sp.getString("cpu", null))
         GpuControl.read()?.let { GpuControl.reset(it) }
-        sp.edit().putBoolean("active", false).remove("services").remove("zones").remove("mtk").apply()
+        sp.edit().putBoolean("active", false).remove("services").remove("zones").remove("mtk").remove("cpu").apply()
     }
 }

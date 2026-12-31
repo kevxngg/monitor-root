@@ -8,3 +8,7 @@
 - Diablo Mode shows the risks with a countdown every time you turn it on.
 - Diablo Mode also removes the thermal caps of Adreno GPUs and uses the CPU's turbo steps where they are off.
 - The APK file carries the version in its name.
+
+## Fixes
+- The screen refresh rate while playing also works on systems that do not come with that setting created.
+- If Monitor is closed by force in the middle of a game, thermal control comes back within seconds and the CPU returns to the governor it had.

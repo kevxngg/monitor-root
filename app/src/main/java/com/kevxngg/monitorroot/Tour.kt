@@ -180,6 +180,11 @@ object Tour {
             "Ahora está ordenada por secciones. El buscador de arriba encuentra cualquier ajuste y lo cambias ahí mismo.",
             go = Page.SETTINGS,
         ),
+        Step(
+            "5.2-games", "nav:GAMES", "Juegos",
+            "Nuevo: mantén pulsado un juego para darle su propia resolución, formato, frecuencia y rendimiento. Mientras juegas, toca el monitor flotante para cambiarlos.",
+            go = Page.GAMES,
+        ),
     )
 
     class Target(val bounds: Rect, val requester: BringIntoViewRequester)

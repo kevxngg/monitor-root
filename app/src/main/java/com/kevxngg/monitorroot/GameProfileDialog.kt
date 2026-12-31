@@ -51,6 +51,8 @@ fun GameProfileDialog(app: AppMeta, onRemove: () -> Unit, onDismiss: () -> Unit)
             }
         },
         text = {
+            // Size of the picture with the chosen format, which is what the resolution is a part of
+            val (pw, ph) = ScreenFormat.size(sw, sh, p.format) ?: (sw to sh)
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 val powers = listOf(-1, 0, 3, 2, 1, 4)
                 Option(tr("Rendimiento"), if (RootShell.noRoot) tr("Solo con root") else null) {
@@ -68,7 +70,7 @@ fun GameProfileDialog(app: AppMeta, onRemove: () -> Unit, onDismiss: () -> Unit)
                     Row {
                         Text(tr("Resolución"), fontSize = 14.sp, color = win.text, modifier = Modifier.weight(1f))
                         Text(
-                            if (p.scale >= 100) tr("Sin cambios") else "${p.scale} % · ${maxOf(sw, sh) * p.scale / 100}×${minOf(sw, sh) * p.scale / 100}",
+                            if (p.scale >= 100) tr("Sin cambios") else "${p.scale} % · ${maxOf(pw, ph) * p.scale / 100}×${minOf(pw, ph) * p.scale / 100}",
                             fontSize = 14.sp, color = win.accent,
                         )
                     }
@@ -81,7 +83,11 @@ fun GameProfileDialog(app: AppMeta, onRemove: () -> Unit, onDismiss: () -> Unit)
                     )
                     Note(if (GameScaling.supported) tr("Menos resolución da más FPS y menos calor, pero se ve menos nítido.") else tr("Necesita Android %d o superior.", 12))
                 }
-                Option(tr("Límite de FPS"), if (GameScaling.fpsSupported) tr("Un límite que el teléfono aguante evita tirones y calor.") else tr("Necesita Android %d o superior.", 13)) {
+                Option(tr("Límite de FPS"), when {
+                    GameScaling.fpsSupported -> tr("Un límite que el teléfono aguante evita tirones y calor.")
+                    GameScaling.fpsBlocked -> tr("El sistema de este teléfono no permite limitar los FPS de cada juego.")
+                    else -> tr("Necesita Android %d o superior.", 13)
+                }) {
                     val fps = listOf(0) + GameProfile.FPS.filter { it <= (rates.firstOrNull() ?: 60) }
                     WinDropdown(fps.map { if (it == 0) tr("Sin límite") else "$it FPS" }, fps.indexOf(p.fps).coerceAtLeast(0), enabled = GameScaling.fpsSupported) { i -> p = p.copy(fps = fps[i]) }
                 }

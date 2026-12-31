@@ -561,11 +561,7 @@ class GameModeService : Service() {
         applyHz()
         formatTried = null
         Prefs.profile(pkg).format.takeIf { it.isNotEmpty() }?.let {
-            val ready = ScreenFormat.isOn(applicationContext)
             applyFormat(it)
-            // Opened from outside Monitor: it started with the whole screen in mind and would look cut
-            // off. If it has just been opened it is started again; later there could be a match going on
-            if (!ready && GameModeState.format.isNotEmpty() && (ageSeconds(pkg) ?: 99) < 20) reopen(pkg)
         }
         ScreenFormat.opened()
         // Close the installed apps and keep them closed until the game ends
@@ -644,7 +640,7 @@ class GameModeService : Service() {
             if (CpuPower.isAvailable(mode, before.clusters)) {
                 savedCpu = before
                 // Remembered on disk: if Android kills the app mid-game, the CPU is reset on the next start
-                gamePrefs().edit().putBoolean("cpuApplied", true).apply()
+                gamePrefs().edit().putBoolean("cpuApplied", true).putString("cpu", CpuPower.encode(before)).apply()
                 CpuPower.apply(mode, before.clusters)
             } else {
                 GameModeState.profile = 0
@@ -691,6 +687,9 @@ class GameModeService : Service() {
             val v = RootShell.run("settings get $ns $key").firstOrNull()?.trim()
             if (v.isNullOrEmpty() || v == "null") null else "$k=$v"
         }
+            // Android 10+ obeys its own two settings even where nobody has created them yet; an empty
+            // original value means "delete it afterwards"
+            .ifEmpty { if (Build.VERSION.SDK_INT >= 29) HZ_KEYS.take(2).map { "$it=" } else emptyList() }
         if (saved.isEmpty()) {
             Diag.log("game", "refresh rate: none of the known settings exists on this phone")
             return
@@ -714,12 +713,6 @@ class GameModeService : Service() {
         lastFg = pkg
     }
 
-    /** How long ago the game was started, in seconds. */
-    private fun ageSeconds(pkg: String): Int? {
-        val pid = RootShell.run("pidof ${Actions.q(pkg)}").firstOrNull()?.trim()?.split(' ')?.firstOrNull() ?: return null
-        return elapsed(RootShell.run("ps -o ETIME= -p $pid").firstOrNull())
-    }
-
     private fun applyFormat(format: String) {
         formatTried = format
         if (format.isEmpty()) {
@@ -739,18 +732,18 @@ class GameModeService : Service() {
         saved.split(';').filter { it.contains('=') }.forEach { e ->
             val k = e.substringBefore('=')
             val ns = k.substringBefore(':'); val key = k.substringAfter(':')
-            RootShell.run("settings put $ns $key ${Actions.q(e.substringAfter('='))}")
+            val before = e.substringAfter('=')
+            RootShell.run(if (before.isEmpty()) "settings delete $ns $key" else "settings put $ns $key ${Actions.q(before)}")
         }
         sp.edit().remove("hz").apply()
     }
 
-    /** If the app was killed while a game had a power mode applied, the CPU goes back to balanced. */
+    /** If the app was killed while a game had a power mode applied, the CPU goes back to how it was. */
     private fun recoverCpuIfNeeded() {
         val sp = gamePrefs()
         if (!sp.getBoolean("cpuApplied", false) || !RootShell.open()) return
-        val clusters = CpuPower.read()
-        if (CpuPower.isAvailable(CpuPower.Mode.BALANCED, clusters)) CpuPower.apply(CpuPower.Mode.BALANCED, clusters)
-        sp.edit().putBoolean("cpuApplied", false).apply()
+        CpuPower.recover(sp.getString("cpu", null))
+        sp.edit().putBoolean("cpuApplied", false).remove("cpu").apply()
     }
 
     /** Undoes what [applyProfile] changed (Diablo Mode and the CPU power mode). */
@@ -963,13 +956,6 @@ class GameModeService : Service() {
     }
 
     companion object {
-        /** "01:05", "2:01:05" or "1-02:01:05" (days) from ps, in seconds. */
-        fun elapsed(s: String?): Int? {
-            val t = s?.trim().orEmpty()
-            val parts = t.substringAfter('-').split(':').map { it.toIntOrNull() ?: return null }
-            return parts.fold(0) { a, b -> a * 60 + b } + (if ('-' in t) t.substringBefore('-').toIntOrNull() ?: 0 else 0) * 86_400
-        }
-
         private const val CHANNEL = "game_mode"
         private const val SUMMARY_CHANNEL = "game_summary"
         private const val NOTIF_ID = 3001

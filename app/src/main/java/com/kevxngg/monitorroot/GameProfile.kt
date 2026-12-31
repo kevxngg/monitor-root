@@ -63,7 +63,16 @@ data class GameProfile(
 object GameScaling {
     private const val KEY = "scaled"
     val supported get() = Build.VERSION.SDK_INT >= 31
-    val fpsSupported get() = Build.VERSION.SDK_INT >= 33
+    /** Some phones take the FPS limit and never apply it: their screen service has per-app rates turned off. */
+    val fpsBlocked by lazy {
+        try {
+            Runtime.getRuntime().exec(arrayOf("getprop", "ro.surface_flinger.enable_frame_rate_override"))
+                .inputStream.bufferedReader().readText().trim().lowercase() in setOf("false", "0")
+        } catch (_: Exception) {
+            false
+        }
+    }
+    val fpsSupported get() = Build.VERSION.SDK_INT >= 33 && !fpsBlocked
 
     /** What was set for a game: [how] = "game", or the compatibility settings it had before. */
     class Applied(val pkg: String, val scale: Int, val fps: Int, val how: String) {

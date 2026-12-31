@@ -57,6 +57,30 @@ object CpuPower {
     /** What was set before a temporary change (e.g. game mode). */
     class Snapshot(val clusters: List<Cluster>, val customLimits: Boolean = Prefs.cpuCustomLimits)
 
+    /** A snapshot as text, to put the CPU back even if the app is killed in between. */
+    fun encode(s: Snapshot): String = (listOf(if (s.customLimits) "1" else "0") +
+        s.clusters.map { c -> listOf(c.path, c.governor.orEmpty(), c.minKhz ?: "", c.maxKhz ?: "", c.setspeedKhz ?: "").joinToString(",") }).joinToString("|")
+
+    /** The state written by [encode], over the clusters the phone has [now]; null if it does not fit them. */
+    fun decode(text: String?, now: List<Cluster>): Snapshot? {
+        val parts = text.orEmpty().split('|')
+        val saved = parts.drop(1).map { it.split(',') }.filter { it.size == 5 }.associateBy { it[0] }
+        val clusters = now.mapNotNull { c ->
+            val f = saved[c.path] ?: return@mapNotNull null
+            if (f[1] !in c.governors) return@mapNotNull null
+            Cluster(c.path, c.cpus, f[1], c.governors, f[2].toLongOrNull(), f[3].toLongOrNull(), c.hwMinKhz, c.hwMaxKhz, f[4].toLongOrNull(), c.freqsKhz, c.curKhz)
+        }
+        return if (now.isEmpty() || clusters.size != now.size) null else Snapshot(clusters, parts[0] == "1")
+    }
+
+    /** After the app was killed: the CPU exactly as it was, or balanced if that is not known. */
+    fun recover(saved: String?) {
+        val now = read()
+        val before = decode(saved, now)
+        if (before != null) restore(before)
+        else if (isAvailable(Mode.BALANCED, now)) apply(Mode.BALANCED, now)
+    }
+
     private val SAVER_GOVS = listOf("powersave", "conservative")
     private val DYNAMIC_PREFERRED = listOf("walt", "sched_pixel", "schedutil", "interactive", "ondemand")
 
@@ -172,7 +196,8 @@ object CpuPower {
 
     /** The first time, the factory dynamic governor is saved (balanced mode). */
     private fun rememberFactoryGovernor(clusters: List<Cluster>) {
-        if (Prefs.defaultGovernor.isNotEmpty()) return
+        // (again if the remembered one no longer exists: another kernel or system was installed)
+        if (clusters.isEmpty() || (Prefs.defaultGovernor.isNotEmpty() && clusters.any { it.governors.isEmpty() || Prefs.defaultGovernor in it.governors })) return
         val factory = clusters.firstNotNullOfOrNull { c ->
             c.governor?.takeIf { kindOf(it) == Kind.DYNAMIC && it != "conservative" }
         } ?: return

@@ -52,16 +52,31 @@ class V52Test {
         assertEquals("1440x3200" to "1080x2400", ScreenFormat.parse(listOf("Physical size: 1440x3200", "Override size: 1080x2400")))
     }
 
-    @Test fun readsHowLongAGameHasBeenOpen() {
-        assertEquals(listOf(5, 65, 7265, 93665, null, null), listOf("00:05", " 01:05", "02:01:05", "1-02:01:05", "", null).map(GameModeService::elapsed))
-    }
-
     // ---- Diablo Mode ----
     @Test fun onlyTheEmergencyShutdownIsLeftOn() {
         assertTrue(DiabloMode.canLift(listOf("passive", "passive")))
         assertFalse(DiabloMode.canLift(listOf("passive", "critical")))
         assertFalse(DiabloMode.canLift(listOf("hot")))
         assertFalse(DiabloMode.canLift(emptyList()))
+    }
+
+    private fun cluster(gov: String, min: Long, max: Long) =
+        CpuPower.Cluster("/p0", "0-3", gov, listOf("schedutil", "performance"), min, max, 300, 2000, null, listOf(300, 2000))
+
+    @Test fun theCpuGoesBackToItsOwnGovernor() {
+        val text = CpuPower.encode(CpuPower.Snapshot(listOf(cluster("schedutil", 300, 1500)), true))
+        val back = CpuPower.decode(text, listOf(cluster("performance", 2000, 2000)))!!
+        assertTrue(back.customLimits)
+        assertEquals(listOf("schedutil", 300L, 1500L), back.clusters[0].let { listOf(it.governor, it.minKhz, it.maxKhz) })
+        // Another kernel without that governor, or nothing saved: not used
+        assertNull(CpuPower.decode(text.replace("schedutil", "walt"), listOf(cluster("performance", 2000, 2000))))
+        assertNull(CpuPower.decode(null, listOf(cluster("performance", 2000, 2000))))
+    }
+
+    @Test fun theWatcherGivesThermalControlBack() {
+        val s = DiabloMode.watchScript("a.b", "123", DiabloMode.watchUndo(listOf("/z1"), listOf("mi_thermald"), listOf(cluster("schedutil", 300, 2000))))
+        for (line in listOf("echo enabled > '/z1/mode'", "start 'mi_thermald'", "echo 'schedutil' > /p0/scaling_governor", "pidof a.b", "= \"123\"")) assertTrue(line, line in s)
+        assertFalse("@UNDO@" in s || "§" in s)
     }
 
     // ---- GPU overclock ----
