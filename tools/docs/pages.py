@@ -82,7 +82,7 @@ def pages(code, t, a, up):
          h("steps", t["nav_install"]) + get + steps +
          h("updates", a("Actualizaciones")) + p(t["f12p"], t["d_upd_p"]) +
          h("checksum", t["d_sum"]) + p(t["d_sum_p"]) + f'<p class="sum" data-sum data-fail="{html.escape(t["d_fail"])}"><code dir="ltr">…</code></p>' +
-         code_("sha256sum MonitorRoot.apk") +
+         code_("sha256sum Monitor-Root-*.apk") +
          h("uninstall", t["d_un"]) + p(t["d_un_p"])),
         ("access", "key", t["chip_access"], t["g_access"],
          h("table", t["r_access"]) + table(access_rows(t), ("", "Root", "Shizuku", basic), "tbl--marks") +
@@ -176,11 +176,17 @@ def pages(code, t, a, up):
          h("tile", a("Botón de ajustes rápidos")) + p(a("Enciende o apaga el monitor flotante desde el panel de notificaciones."), a("Edita el panel de ajustes rápidos y arrastra el botón Monitor.")) +
          h("widget", a("Widget")) + p(a("CPU, RAM, temperatura y batería en la pantalla de inicio. También puedes añadirlo desde los widgets de tu teléfono."))),
         ("games", "game", t["f4"], t["f4p"],
-         shot("games", a("Juegos")) + p(t["g_game"], a("Toca un juego para abrirlo con el modo juego. Mantén pulsado para quitarlo.")) +
+         shot("games", a("Juegos")) + p(t["g_game"], a("Toca un juego para abrirlo con el modo juego. Mantén pulsado para darle sus propios ajustes o quitarlo.")) +
          h("profiles", a("Perfil de rendimiento")) + p(a("Se aplica al abrir uno de tus juegos y se deshace al cerrarlo.")) +
          opts(*((a(x), a(y)) for x, y in (
              ("Sin cambios", "El teléfono decide"), ("Eficiencia", "Menos calor y batería"), ("Equilibrado", "Como viene de fábrica"), ("Rendimiento", "CPU al máximo"),
-             ("Modo Diablo", "CPU y GPU fijas en su frecuencia máxima y sin control térmico del fabricante mientras juegas.")))) +
+             ("Modo Diablo", "Todo el chip al máximo: CPU y GPU fijas arriba y sin límites de calor, de batería ni del fabricante.")))) +
+         h("per-game", a("Ajustes del juego")) + p(a("Nuevo: mantén pulsado un juego para darle su propia resolución, formato, frecuencia y rendimiento. Mientras juegas, toca el monitor flotante para cambiarlos.")) +
+         opts(*((a(x), a(y)) for x, y in (
+             ("Resolución", "Menos resolución da más FPS y menos calor, pero se ve menos nítido."),
+             ("Límite de FPS", "Un límite que el teléfono aguante evita tirones y calor."),
+             ("Formato de pantalla", "La imagen toma esa forma mientras juegas, con franjas negras alrededor.")))) +
+         p(a("La resolución, el formato y el límite de FPS se ven bien al volver a abrir el juego. Algunos juegos con protección contra trampas podrían no permitir cambios: úsalo bajo tu responsabilidad.")) +
          h("during", a("Durante la partida")) +
          opts(*((a(x), a(y)) for x, y in (
              ("Mostrar el monitor flotante", "Se oculta al salir del juego."),
@@ -191,7 +197,9 @@ def pages(code, t, a, up):
          h("diablo", a("Modo Diablo")) + warn(t["g_diablo"]) +
          p(a("El teléfono se calentará mucho más de lo normal. El calor sostenido degrada la batería, puede hacer que se hinche y, en casos extremos, dañar componentes."),
            re.sub("%d", lambda m, n=iter(("46", "95")): next(n), a("Monitor lo desactiva solo si la batería llega a %d °C o la CPU a %d °C, o al salir del juego. La protección crítica del sistema no se toca.")),
-           a("Úsalo con un cooler para teléfono y sin funda. Si juegas cargando, usa el cargador original.")) +
+           a("Úsalo con un cooler para teléfono y sin funda. Si juegas cargando, usa el cargador original."),
+           a("El creador de Monitor no se hace responsable de los daños que pueda sufrir el teléfono.")) +
+         opts((a("Overclock de la GPU (experimental)"), "MediaTek. " + a("Sube de 50 en 50 y prueba cada paso: si es demasiado, el juego se cierra o el teléfono se reinicia. Si se reinicia, el overclock se desactiva solo."))) +
          h("access", t["r_access"]) + p(a("Sin root ni Shizuku el modo juego solo guarda el resumen: no cambia el perfil ni las demás opciones."))),
         ("power", "speed", a("Modo de energía"), a("Cambia cómo la CPU equilibra rendimiento y batería."),
          opts(*((a(x), a(y)) for x, y in (

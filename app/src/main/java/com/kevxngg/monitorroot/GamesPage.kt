@@ -44,6 +44,8 @@ fun GamesPage(onRun: () -> Unit) {
     var picking by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<GameSession?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<AppMeta?>(null) }
+    var keeping by remember { mutableStateOf(false) }
     var confirmDiablo by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf(GameModeState.playing) }
     var charging by remember { mutableStateOf(DiabloMode.isCharging(ctx)) }
@@ -137,16 +139,16 @@ fun GamesPage(onRun: () -> Unit) {
                     Prefs.save()
                 }
                 val app = ctx.applicationContext
-                scope.launch(Dispatchers.IO) { GameMode.start(app) }
                 val label = Apps.meta(pkg)?.label ?: pkg
+                scope.launch {
+                // Its resolution has to be set before it opens
+                withContext(Dispatchers.IO) { GameMode.start(app); GameScaling.sync(app, except = GameModeState.playing); if (GameModeState.playing != pkg) ScreenFormat.prepare(app, Prefs.profile(pkg).format) }
                 val launch = ctx.packageManager.getLaunchIntentForPackage(pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 val opened = launch != null && try { ctx.startActivity(launch); true } catch (_: Exception) { false }
                 if (opened) Feedback.show(tr("Abriendo %s con el modo juego", label))
                 else Feedback.show(tr("No se puede abrir %s", label), ok = false)
-            }) { pkg ->
-                Prefs.games = Prefs.games - pkg
-                Prefs.save()
-            }
+                }
+            }) { editing = it }
 
             // ---- Performance profile (Diablo Mode is just one of them) ----
             Spacer(Modifier.height(8.dp))
@@ -154,12 +156,13 @@ fun GamesPage(onRun: () -> Unit) {
             ProfilePicker(Prefs.gamePower) { chosen ->
                 when {
                     chosen == Prefs.gamePower -> Unit                             // already selected: nothing to do
-                    chosen == 4 && !Prefs.diabloAccepted -> confirmDiablo = true  // the warning is only shown the first time
+                    chosen == 4 -> confirmDiablo = true                           // the risks are shown every time it is turned on
                     else -> { Prefs.gamePower = chosen; Prefs.save() }
                 }
             }
             if (Prefs.gamePower == 4) {
                 DiabloWarning(compact = true)
+                OverclockRow()
                 if (charging) Text(
                     tr("Estás cargando: usa el cargador original para que el teléfono reciba toda la potencia. Jugar cargando calienta más la batería."),
                     fontSize = 12.sp, color = win.warn, lineHeight = 16.sp, modifier = Modifier.padding(start = 4.dp),
@@ -197,6 +200,17 @@ fun GamesPage(onRun: () -> Unit) {
                 RefreshRateRow()
                 ToggleDivider()
                 GameToggle(Ico.CleaningServices, tr("Cerrar apps en segundo plano"), tr("Cierra tus apps y no las deja abrirse hasta que salgas del juego. Sus notificaciones pueden llegar con retraso."), Prefs.gameKill) { Prefs.gameKill = it; Prefs.save() }
+                if (Prefs.gameKill) Row(
+                    Modifier.fillMaxWidth().clickable { keeping = true }.padding(start = 50.dp, end = 14.dp, top = 10.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(tr("Apps que no se cierran"), fontSize = 14.sp, color = win.text, lineHeight = 19.sp)
+                        Text(if (Prefs.gameKeep.isEmpty()) tr("Ninguna elegida") else Prefs.gameKeep.map { Apps.meta(it)?.label ?: it }.sorted().joinToString(", "),
+                            fontSize = 12.sp, color = win.sub, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    Icon(Ico.KeyboardArrowRight, null, tint = win.sub, modifier = Modifier.size(20.dp))
+                }
                 ToggleDivider()
                 GameToggle(Ico.DoNotDisturbOn, tr("No molestar"), tr("Silencia las notificaciones mientras juegas."), Prefs.gameDnd) { Prefs.gameDnd = it; Prefs.save() }
                 ToggleDivider()
@@ -211,6 +225,15 @@ fun GamesPage(onRun: () -> Unit) {
         onConfirm = { Prefs.diabloAccepted = true; Prefs.gamePower = 4; Prefs.save(); confirmDiablo = false },
         onDismiss = { confirmDiablo = false },
     )
+    editing?.let { a ->
+        GameProfileDialog(a, onRemove = {
+            Prefs.games = Prefs.games - a.pkg
+            Prefs.setProfile(a.pkg, GameProfile())
+            val app = ctx.applicationContext
+            scope.launch(Dispatchers.IO) { GameScaling.sync(app) }
+        }) { editing = null }
+    }
+    if (keeping) KeepAppsDialog { keeping = false }
     if (picking) GamePickerDialog { picking = false }
     if (diagOpen) DiagDialog { diagOpen = false }
     deleting?.let { s ->
@@ -506,6 +529,7 @@ private fun DiabloWarning(compact: Boolean) {
             Text(tr("Puede sobrecalentar y dañar el teléfono"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DiabloRed)
             if (!compact) {
                 Text(tr("El teléfono se calentará mucho más de lo normal. El calor sostenido degrada la batería, puede hacer que se hinche y, en casos extremos, dañar componentes."), fontSize = 12.sp, color = win.text, lineHeight = 16.sp)
+                Text(tr("El creador de Monitor no se hace responsable de los daños que pueda sufrir el teléfono."), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = win.text, lineHeight = 16.sp)
                 Text(tr("Úsalo con un cooler para teléfono y sin funda. Si juegas cargando, usa el cargador original."), fontSize = 12.sp, color = win.text, lineHeight = 16.sp)
             }
             Text(
@@ -517,16 +541,20 @@ private fun DiabloWarning(compact: Boolean) {
     }
 }
 
+/** Risks of Diablo Mode, every time it is turned on. The button waits a few seconds so that they are read. */
 @Composable
-private fun DiabloDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+fun DiabloDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     var accepted by remember { mutableStateOf(false) }
+    var wait by remember { mutableIntStateOf(if (Prefs.diabloAccepted) 5 else 10) }
+    LaunchedEffect(Unit) { while (wait > 0) { delay(1000); wait-- } }
+    val ready = accepted && wait == 0
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Ico.LocalFireDepartment, null, tint = DiabloRed) },
         title = { Text(tr("Activar Modo Diablo"), fontSize = 18.sp) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(tr("Mientras juegas, la CPU y la GPU quedarán fijas en su frecuencia máxima y se quitarán los límites que bajan la velocidad con el calor: los servicios del fabricante y los límites pasivos del kernel."), fontSize = 13.sp)
+                Text(tr("Mientras juegas, la CPU y la GPU quedarán fijas en su frecuencia máxima y se quitarán los límites que bajan la velocidad con el calor: los del fabricante, los del kernel y los de corriente de la batería."), fontSize = 13.sp)
                 DiabloWarning(compact = false)
                 Row(
                     Modifier.fillMaxWidth().clickable { accepted = !accepted },
@@ -538,8 +566,8 @@ private fun DiabloDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, enabled = accepted) {
-                Text(tr("Activar"), color = if (accepted) DiabloRed else LocalWin.current.sub)
+            TextButton(onClick = onConfirm, enabled = ready) {
+                Text(tr("Activar") + if (wait > 0) " ($wait)" else "", color = if (ready) DiabloRed else LocalWin.current.sub)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Cancelar")) } },
@@ -554,7 +582,8 @@ private fun DiabloDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 private fun GameStatusCard(playing: String?, tick: Int, onEnd: () -> Unit, onToggle: (Boolean) -> Unit) {
     val win = LocalWin.current
     val on = Prefs.gameMode
-    val diablo = Prefs.gamePower == 4
+    val power = playing?.let { Prefs.powerFor(it) } ?: Prefs.gamePower
+    val diablo = power == 4
     val accent = if (diablo && on) DiabloRed else win.accent
     val label = playing?.let { Apps.meta(it)?.label ?: it }
     Row(
@@ -593,7 +622,7 @@ private fun GameStatusCard(playing: String?, tick: Int, onEnd: () -> Unit, onTog
                 fontSize = 13.sp, color = if (on && label != null) accent else win.sub,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            if (on) Text(tr("Perfil: %s", profileName(Prefs.gamePower)), fontSize = 12.sp, color = win.sub, lineHeight = 16.sp)
+            if (on) Text(tr("Perfil: %s", profileName(power)), fontSize = 12.sp, color = win.sub, lineHeight = 16.sp)
         }
         WinSwitch(on, onToggle)
     }
@@ -614,6 +643,8 @@ private fun GameStatusCard(playing: String?, tick: Int, onEnd: () -> Unit, onTog
                 st.battTemp?.let { Chip(tr("batería %d °C", it.toInt())) }
                 if (st.profile > 0) Chip(profileName(st.profile))
                 if (st.hz > 0) Chip("${st.hz} Hz")
+                if (Prefs.profile(playing).scale < 100) Chip("${Prefs.profile(playing).scale} %")
+                if (st.format.isNotEmpty()) Chip(st.format)
                 if (st.dnd) Chip(tr("No molestar"))
                 if (st.appsClosed > 0) Chip(tr("%d apps cerradas", st.appsClosed))
                 if (st.overlay) Chip(tr("Monitor flotante"))
@@ -621,7 +652,7 @@ private fun GameStatusCard(playing: String?, tick: Int, onEnd: () -> Unit, onTog
             if (st.diabloFailed) Text(tr("El Modo Diablo no se pudo activar en este teléfono: se usa Rendimiento."), fontSize = 12.sp, color = win.warn, lineHeight = 16.sp)
             if (st.diabloCut) Text(tr("El Modo Diablo se desactivó para proteger el teléfono: sigues jugando con el perfil de fábrica."), fontSize = 12.sp, color = win.warn, lineHeight = 16.sp)
             if (st.throttling) Text(tr("El teléfono está caliente y el sistema está bajando la velocidad."), fontSize = 12.sp, color = win.warn, lineHeight = 16.sp)
-            if (Prefs.gamePower != 0 && st.profile == 0 && !st.diabloCut) Text(tr("El perfil elegido no se puede aplicar en este teléfono."), fontSize = 12.sp, color = win.warn, lineHeight = 16.sp)
+            if (power != 0 && st.profile == 0 && !st.diabloCut) Text(tr("El perfil elegido no se puede aplicar en este teléfono."), fontSize = 12.sp, color = win.warn, lineHeight = 16.sp)
             TextButton(onClick = onEnd, contentPadding = PaddingValues(horizontal = 4.dp)) { Text(tr("Terminar partida")) }
         }
         }
@@ -644,7 +675,7 @@ private fun SetupWarning(text: String, action: String? = null, onAction: () -> U
     }
 }
 
-private fun profileName(i: Int) = when (i) {
+fun profileName(i: Int) = when (i) {
     0 -> tr("Sin cambios")
     1 -> tr("Rendimiento")
     2 -> tr("Equilibrado")
@@ -665,7 +696,7 @@ private fun ProfilePicker(selected: Int, onPick: (Int) -> Unit) {
         Profile(3, Ico.EnergySavingsLeaf, tr("Menos calor y batería")),
         Profile(2, Ico.Balance, tr("Como viene de fábrica")),
         Profile(1, Ico.Bolt, tr("CPU al máximo")),
-        Profile(4, Ico.LocalFireDepartment, tr("CPU y GPU fijas en su frecuencia máxima y sin control térmico del fabricante mientras juegas.")),
+        Profile(4, Ico.LocalFireDepartment, tr("Todo el chip al máximo: CPU y GPU fijas arriba y sin límites de calor, de batería ni del fabricante.")),
     )
     GameCard {
         FlowRow(
@@ -781,9 +812,8 @@ private fun ToggleDivider() {
 /** Your games in a 4-column grid, with an add button. Long-press a game to remove it. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GameGrid(games: List<AppMeta>, onAdd: () -> Unit, onLaunch: (String) -> Unit, onRemove: (String) -> Unit) {
+private fun GameGrid(games: List<AppMeta>, onAdd: () -> Unit, onLaunch: (String) -> Unit, onEdit: (AppMeta) -> Unit) {
     val win = LocalWin.current
-    var removing by remember { mutableStateOf<AppMeta?>(null) }
     val cells: List<AppMeta?> = games + listOf(null)   // null = add button
     GameCard {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -796,7 +826,7 @@ private fun GameGrid(games: List<AppMeta>, onAdd: () -> Unit, onLaunch: (String)
                                 .clip(corner(8))
                                 .combinedClickable(
                                     onClick = { if (a == null) onAdd() else onLaunch(a.pkg) },
-                                    onLongClick = { if (a != null) removing = a },
+                                    onLongClick = { if (a != null) onEdit(a) },
                                 )
                                 .padding(vertical = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -816,16 +846,19 @@ private fun GameGrid(games: List<AppMeta>, onAdd: () -> Unit, onLaunch: (String)
                                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.padding(horizontal = 4.dp),
                             )
+                            val own = a?.let { Prefs.profile(it.pkg) }
+                            if (own != null && !own.isDefault) Text(
+                                own.short().ifEmpty { profileName(own.power.coerceAtLeast(0)) }, fontSize = 10.sp, color = win.accent, lineHeight = 13.sp,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 4.dp),
+                            )
                         }
                     }
                     repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
             if (games.isEmpty()) Text(tr("Todavía no elegiste juegos."), fontSize = 12.sp, color = win.sub, lineHeight = 16.sp, modifier = Modifier.padding(4.dp))
-            else Text(tr("Toca un juego para abrirlo con el modo juego. Mantén pulsado para quitarlo."), fontSize = 11.sp, color = win.sub, lineHeight = 16.sp, modifier = Modifier.padding(horizontal = 4.dp))
+            else Text(tr("Toca un juego para abrirlo con el modo juego. Mantén pulsado para darle sus propios ajustes o quitarlo."), fontSize = 11.sp, color = win.sub, lineHeight = 16.sp, modifier = Modifier.padding(horizontal = 4.dp))
         }
-    }
-    removing?.let { a ->
-        ConfirmDialog(a.label, tr("¿Quitar este juego de la lista?"), tr("Quitar"), onConfirm = { onRemove(a.pkg) }, onDismiss = { removing = null })
     }
 }

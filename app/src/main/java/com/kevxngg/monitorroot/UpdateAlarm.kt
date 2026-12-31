@@ -33,6 +33,7 @@ class UpdateAlarm : BroadcastReceiver() {
                 }
                 Prefs.init(app)
                 if (Prefs.gameMode) Thread { GameMode.start(app) }.start()
+                else Thread { runCatching { ScreenFormat.recover(app) } }.start()
                 // Start-up apps that turned themselves back on are turned off again
                 if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
                     val pending: BroadcastReceiver.PendingResult? = receiver.goAsync()

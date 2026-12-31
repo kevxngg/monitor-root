@@ -158,6 +158,9 @@ object Prefs {
     var gameRecord by mutableStateOf(true)
     var fontSize by mutableIntStateOf(0)        // text size level (FontScale.LEVELS)
     var gameHz by mutableIntStateOf(0)          // screen refresh rate while playing (0 = no change)
+    var gameProfiles by mutableStateOf(mapOf<String, GameProfile>())  // settings of each game over the general ones
+    var gameKeep by mutableStateOf(setOf<String>())  // apps never closed in the background
+    var gameOc by mutableIntStateOf(0)          // extra GPU MHz in Diablo Mode (MediaTek, 0 = none)
     var gameDiablo by mutableStateOf(false)
     var diabloAccepted by mutableStateOf(false) // the Diablo Mode warning was already accepted once
 
@@ -218,6 +221,9 @@ object Prefs {
         gameDnd = p.getBoolean("gmDnd", false)
         gameRecord = p.getBoolean("gmRecord", true)
         gameHz = p.getInt("gmHz", 0)
+        gameProfiles = GameProfile.fromJson(p.getString("gmProfiles", null))
+        gameKeep = p.getStringSet("gmKeep", emptySet())?.toSet() ?: emptySet()
+        gameOc = p.getInt("gmOc", 0)
         fontSize = p.getInt(FontScale.KEY, 0)
         gameDiablo = false
         if (p.getBoolean("gmDiablo", false)) gamePower = 4
@@ -270,6 +276,9 @@ object Prefs {
             ?.putBoolean("gmDnd", gameDnd)
             ?.putBoolean("gmRecord", gameRecord)
             ?.putInt("gmHz", gameHz)
+            ?.putString("gmProfiles", GameProfile.toJson(gameProfiles))
+            ?.putStringSet("gmKeep", gameKeep)
+            ?.putInt("gmOc", gameOc)
             ?.putInt(FontScale.KEY, fontSize)
             ?.putBoolean("gmDiablo", false)
             ?.putBoolean("gmDiabloOk", diabloAccepted)
@@ -284,6 +293,17 @@ object Prefs {
             ?.putInt("skipped", skippedBuild)
             ?.apply()
     }
+
+    fun profile(pkg: String): GameProfile = gameProfiles[pkg] ?: GameProfile()
+
+    fun setProfile(pkg: String, p: GameProfile) {
+        gameProfiles = if (p.isDefault) gameProfiles - pkg else gameProfiles + (pkg to p)
+        save()
+    }
+
+    /** Performance profile and refresh rate a game really gets. */
+    fun powerFor(pkg: String) = profile(pkg).power.takeIf { it >= 0 } ?: gamePower
+    fun hzFor(pkg: String) = profile(pkg).hz.takeIf { it >= 0 } ?: gameHz
 
     val TEMP_LIMITS = listOf(45, 50, 55, 60)
     val CPU_LIMITS = listOf(25, 50, 75)

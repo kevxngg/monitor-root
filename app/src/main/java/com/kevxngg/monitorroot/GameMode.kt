@@ -154,6 +154,8 @@ object GameModeState {
     /** What was actually applied to this game (the profile may not be available on every phone). */
     @Volatile var profile = -1
     @Volatile var hz = 0
+    /** Format the screen has right now ("" = whole screen). */
+    @Volatile var format = ""
     @Volatile var dnd = false
     @Volatile var appsClosed = 0
     @Volatile var overlay = false
@@ -168,9 +170,11 @@ object GameModeState {
     @Volatile var throttling = false
     /** Session to open on the Games page (from the summary notification), 0 = none. */
     @Volatile var openSession = 0L
+    /** Asked from the in-game panel: close the game and open it again with its new settings. */
+    @Volatile var reopen = false
 
     fun reset() {
-        playing = null; sessionStart = 0L; profile = -1; hz = 0; dnd = false; appsClosed = 0; overlay = false
+        playing = null; sessionStart = 0L; profile = -1; hz = 0; format = ""; dnd = false; appsClosed = 0; overlay = false
         diabloFailed = false; diabloCut = false; fps = null; cpuTemp = null; battTemp = null; throttling = false
     }
 }
@@ -252,6 +256,8 @@ class GameModeService : Service() {
     private var changedDnd = false
     private var appliedKill = false
     private var lastFg: String? = null
+    private var appliedKeep: Set<String> = emptySet()
+    private var formatTried: String? = null  // format already asked for (not repeated if the phone refuses it)
     private var appliedPower = -1   // profile applied to the current game (-1 = none)
     private var awaySince = 0L      // since when the game is open but not on screen (0 = it is on screen)
     private var offSince = 0L       // since when the screen is off or locked during a game (0 = it is on)
@@ -275,6 +281,11 @@ class GameModeService : Service() {
             // Handled by the worker thread, which owns the game state
             ACTION_END -> pendingEnd = true
             ACTION_OVERLAY -> pendingOverlay = true
+            ACTION_PANEL -> {
+                if (!GamePanel.show(applicationContext)) OverlayControl.openPermissionSettings(this)
+                // The notification shade is in front of it
+                Thread { if (RootShell.open()) RootShell.run("cmd statusbar collapse") }.start()
+            }
         }
         return START_STICKY
     }
@@ -297,8 +308,15 @@ class GameModeService : Service() {
             recoverCpuIfNeeded()
             if (RootShell.open()) {   // the app was killed in the middle of a game
                 restoreHz()
+                ScreenFormat.recover(applicationContext)
                 GameApps.release(applicationContext)
                 restoreDnd()
+            }
+            // Resolution and FPS limit of each game, ready before they are opened
+            try {
+                GameScaling.sync(applicationContext)
+            } catch (e: Exception) {
+                Diag.log("game", "resolution: ${e.javaClass.simpleName}: ${e.message}")
             }
             while (alive) {
                 try {
@@ -308,11 +326,12 @@ class GameModeService : Service() {
                 }
                 // Short naps so that turning game mode off is noticed quickly
                 val until = SystemClock.elapsedRealtime() + if (screenActive()) 2000 else 5000
-                while (alive && !pendingEnd && !pendingOverlay && SystemClock.elapsedRealtime() < until) SystemClock.sleep(250)
+                while (alive && !pendingEnd && !pendingOverlay && !GameModeState.reopen && SystemClock.elapsedRealtime() < until) SystemClock.sleep(250)
             }
             // The service was stopped: undo everything here, on the thread that applied it
             try {
                 current?.let { exitGame(it, notify = false, reason = "game mode turned off", code = "off") }
+                GameScaling.sync(applicationContext)   // turned off by the user: every game goes back to its own resolution
             } catch (_: Exception) {
             }
             GameModeState.reset()
@@ -388,6 +407,16 @@ class GameModeService : Service() {
             pendingOverlay = false
             toggleOverlay()
         }
+        if (GameModeState.reopen) {
+            GameModeState.reopen = false
+            current?.let {
+                GameScaling.sync(applicationContext)
+                applyFormat(Prefs.profile(it).format)
+                reopen(it)
+            }
+        }
+        // The game that was going to open did not: the screen goes back to its size
+        if (current == null) ScreenFormat.recover(applicationContext)
         val cur = current
         var fg = foreground()
         // Usage events miss some changes (for example closing a floating window, or returning to a game
@@ -437,20 +466,28 @@ class GameModeService : Service() {
         }
         // Options changed on the Games page while playing: applied (or undone) right away
         current?.let { pkg ->
-            if (appliedPower != Prefs.gamePower && RootShell.open()) {
+            if (appliedPower != Prefs.powerFor(pkg) && RootShell.open()) {
                 revertProfile()
                 applyProfile()
                 updateNotification(pkg)
             }
-            if (appliedHz != Prefs.gameHz && RootShell.open()) {
+            if (appliedHz != Prefs.hzFor(pkg) && RootShell.open()) {
                 restoreHz()
                 applyHz()
             }
+            // Format: only while the game is on screen, so other apps are seen whole
+            val format = if (fg == pkg || fg == packageName) Prefs.profile(pkg).format else ""
+            if (format != GameModeState.format && format != formatTried && RootShell.open()) applyFormat(format)
             // Background apps: closed when the option is turned on mid-game, closed again if something
             // started them, let go if the option is turned off
             if (Prefs.gameKill && RootShell.open() && !RootShell.noRoot) {
+                if (appliedKill && appliedKeep != Prefs.gameKeep) {   // the list of apps to keep changed
+                    GameApps.release(applicationContext)
+                    appliedKill = false
+                }
                 if (!appliedKill) {
                     GameApps.hold(applicationContext, pkg)
+                    appliedKeep = Prefs.gameKeep
                     appliedKill = true
                 } else {
                     GameApps.keepClosed(fg)
@@ -475,7 +512,7 @@ class GameModeService : Service() {
         }
         if (current != null) record(inGame = fg == current)
         // Keep Diablo Mode: if something changed the frequencies or re-enabled thermal control, it is corrected
-        if (DiabloMode.active) DiabloMode.enforce()
+        if (DiabloMode.active) DiabloMode.enforce(applicationContext)
     }
 
     /** true if the game process is still alive; null if it cannot be checked (no root or Shizuku). */
@@ -494,7 +531,7 @@ class GameModeService : Service() {
     private fun pluggedIn(): Boolean = (batteryIntent()?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
 
     private fun enterGame(pkg: String) {
-        GameLog.add(applicationContext, "start $pkg (profile ${Prefs.gamePower}, ${Prefs.gameHz} Hz)")
+        GameLog.add(applicationContext, "start $pkg (profile ${Prefs.powerFor(pkg)}, ${Prefs.hzFor(pkg)} Hz, ${Prefs.profile(pkg).scale} %, ${Prefs.profile(pkg).fps} FPS, format ${Prefs.profile(pkg).format.ifEmpty { "-" }})")
         current = pkg
         GameModeState.reset()
         GameModeState.playing = pkg
@@ -522,9 +559,15 @@ class GameModeService : Service() {
         }
         applyProfile()
         applyHz()
+        formatTried = null
+        Prefs.profile(pkg).format.takeIf { it.isNotEmpty() }?.let {
+            applyFormat(it)
+        }
+        ScreenFormat.opened()
         // Close the installed apps and keep them closed until the game ends
         if (Prefs.gameKill && !RootShell.noRoot) {
             GameApps.hold(applicationContext, pkg)
+            appliedKeep = Prefs.gameKeep
             appliedKill = true
         }
         if (Prefs.gameDnd) applyDnd()
@@ -572,7 +615,7 @@ class GameModeService : Service() {
 
     /** Applies the chosen performance profile to the game that is open. */
     private fun applyProfile() {
-        val power = Prefs.gamePower
+        val power = current?.let { Prefs.powerFor(it) } ?: Prefs.gamePower
         appliedPower = power
         GameModeState.profile = 0
         // With Shizuku the CPU cannot be changed (the profile selector is disabled): nothing to apply
@@ -597,7 +640,7 @@ class GameModeService : Service() {
             if (CpuPower.isAvailable(mode, before.clusters)) {
                 savedCpu = before
                 // Remembered on disk: if Android kills the app mid-game, the CPU is reset on the next start
-                gamePrefs().edit().putBoolean("cpuApplied", true).apply()
+                gamePrefs().edit().putBoolean("cpuApplied", true).putString("cpu", CpuPower.encode(before)).apply()
                 CpuPower.apply(mode, before.clusters)
             } else {
                 GameModeState.profile = 0
@@ -635,15 +678,19 @@ class GameModeService : Service() {
         // so the game's rate is never saved as the "original"
         if (gamePrefs().contains("hz")) restoreHz()
         if (gamePrefs().contains("hz")) return
-        val hz = Prefs.gameHz
+        val hz = current?.let { Prefs.hzFor(it) } ?: Prefs.gameHz
         appliedHz = hz
         GameModeState.hz = 0
         if (hz <= 0) return
         val saved = HZ_KEYS.mapNotNull { k ->
             val ns = k.substringBefore(':'); val key = k.substringAfter(':')
             val v = RootShell.run("settings get $ns $key").firstOrNull()?.trim()
-            if (v.isNullOrEmpty() || v == "null") null else "$k=$v"
+            // Only a plain number: other apps can write these settings, and this goes back into a root command
+            if (v == null || !HZ_VALUE.matches(v)) null else "$k=$v"
         }
+            // Android 10+ obeys its own two settings even where nobody has created them yet; an empty
+            // original value means "delete it afterwards"
+            .ifEmpty { if (Build.VERSION.SDK_INT >= 29) HZ_KEYS.take(2).map { "$it=" } else emptyList() }
         if (saved.isEmpty()) {
             Diag.log("game", "refresh rate: none of the known settings exists on this phone")
             return
@@ -659,27 +706,45 @@ class GameModeService : Service() {
         GameModeState.hz = hz
     }
 
+    /** Closes the game and opens it again. On this thread, so the session does not end in between. */
+    private fun reopen(pkg: String) {
+        val screen = packageManager.getLaunchIntentForPackage(pkg)?.component?.flattenToShortString() ?: return
+        GameLog.add(applicationContext, "$pkg opened again to take its resolution or format")
+        RootShell.run("am force-stop ${Actions.q(pkg)}; am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${Actions.q(screen)}; sleep 1")
+        lastFg = pkg
+    }
+
+    private fun applyFormat(format: String) {
+        formatTried = format
+        if (format.isEmpty()) {
+            ScreenFormat.restore(applicationContext)
+            GameModeState.format = ""
+        } else {
+            GameModeState.format = if (ScreenFormat.apply(applicationContext, format)) format else ""
+        }
+    }
+
     private fun restoreHz() {
         val sp = gamePrefs()
         val saved = sp.getString("hz", null)
         appliedHz = 0
         GameModeState.hz = 0
         if (saved.isNullOrEmpty()) return
-        saved.split(';').filter { it.contains('=') }.forEach { e ->
+        hzEntries(saved, HZ_KEYS).forEach { e ->
             val k = e.substringBefore('=')
             val ns = k.substringBefore(':'); val key = k.substringAfter(':')
-            RootShell.run("settings put $ns $key ${Actions.q(e.substringAfter('='))}")
+            val before = e.substringAfter('=')
+            RootShell.run(if (before.isEmpty()) "settings delete $ns $key" else "settings put $ns $key ${Actions.q(before)}")
         }
         sp.edit().remove("hz").apply()
     }
 
-    /** If the app was killed while a game had a power mode applied, the CPU goes back to balanced. */
+    /** If the app was killed while a game had a power mode applied, the CPU goes back to how it was. */
     private fun recoverCpuIfNeeded() {
         val sp = gamePrefs()
         if (!sp.getBoolean("cpuApplied", false) || !RootShell.open()) return
-        val clusters = CpuPower.read()
-        if (CpuPower.isAvailable(CpuPower.Mode.BALANCED, clusters)) CpuPower.apply(CpuPower.Mode.BALANCED, clusters)
-        sp.edit().putBoolean("cpuApplied", false).apply()
+        CpuPower.recover(sp.getString("cpu", null))
+        sp.edit().putBoolean("cpuApplied", false).remove("cpu").apply()
     }
 
     /** Undoes what [applyProfile] changed (Diablo Mode and the CPU power mode). */
@@ -696,13 +761,16 @@ class GameModeService : Service() {
     private fun exitGame(pkg: String, notify: Boolean = true, reason: String = "", code: String = "") {
         GameLog.add(applicationContext, "end $pkg: $reason")
         current = null
+        GamePanel.hide()
         val profile = GameModeState.profile
         val hz = GameModeState.hz
         GameModeState.reset()
         revertProfile()
         if (RootShell.open()) {
             restoreHz()
+            ScreenFormat.restore(applicationContext)
             GameApps.release(applicationContext)
+            GameScaling.sync(applicationContext)   // a resolution changed while playing: for the next time
         }
         appliedKill = false
         if (changedDnd && RootShell.open()) {
@@ -860,7 +928,7 @@ class GameModeService : Service() {
             .setContentText(text)
             .addAction(0, tr("Terminar partida"), action(32, ACTION_END))
             .addAction(0, if (OverlayState.running) tr("Ocultar monitor") else tr("Mostrar monitor"), action(33, ACTION_OVERLAY))
-            .addAction(0, tr("Desactivar"), action(31, ACTION_STOP))
+            .addAction(0, tr("Ajustes del juego"), action(34, ACTION_PANEL))
             .build()
     }
 
@@ -889,6 +957,13 @@ class GameModeService : Service() {
     }
 
     companion object {
+        val HZ_VALUE = Regex("""\d+(\.\d+)?""")
+
+        /** Saved refresh rate settings that may be written back: known keys with a number (or empty: it did not exist). */
+        fun hzEntries(saved: String, keys: List<String>): List<String> = saved.split(';').filter { e ->
+            '=' in e && e.substringBefore('=') in keys && e.substringAfter('=').let { it.isEmpty() || HZ_VALUE.matches(it) }
+        }
+
         private const val CHANNEL = "game_mode"
         private const val SUMMARY_CHANNEL = "game_summary"
         private const val NOTIF_ID = 3001
@@ -900,6 +975,7 @@ class GameModeService : Service() {
         private const val HOT_CPU = 90f
         const val ACTION_STOP = "com.kevxngg.monitorroot.STOP_GAME_MODE"
         const val ACTION_END = "com.kevxngg.monitorroot.END_GAME_SESSION"
+        const val ACTION_PANEL = "com.kevxngg.monitorroot.GAME_PANEL"
         const val ACTION_OVERLAY = "com.kevxngg.monitorroot.TOGGLE_GAME_OVERLAY"
     }
 }

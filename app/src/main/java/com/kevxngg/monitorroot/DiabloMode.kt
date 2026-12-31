@@ -8,7 +8,7 @@ import android.os.BatteryManager
 /**
  * Diablo Mode (root only, during game mode):
  *  - CPU: all clusters pinned at their maximum frequency.
- *  - GPU: pinned at its maximum frequency.
+ *  - GPU: pinned at its maximum frequency, or above it where the driver allows it ([GpuOverclock]).
  *  - Stops the vendor thermal services (thermal-engine, mi_thermald…),
  *    which are the ones that lower the frequency when hot.
  *
@@ -17,7 +17,8 @@ import android.os.BatteryManager
  *    phone if it reaches a dangerous temperature.
  *  - Automatic cutoff if the battery reaches [BATT_LIMIT] or the CPU reaches [CPU_LIMIT].
  *  - It also works while charging (the temperature cutoff is what protects the battery).
- *  - If the app is killed abruptly, the services are re-enabled when it is reopened
+ *  - If the app is killed abruptly, a small watcher outside it ([startWatch]) gives thermal control back
+ *    within seconds, and the rest is restored when the app is reopened
  *    (and always on phone reboot, since none of this is permanent).
  */
 object DiabloMode {
@@ -33,6 +34,7 @@ object DiabloMode {
     // Xiaomi/HyperOS service that adjusts game frequency on its own
     private const val JOYOSE = "com.xiaomi.joyose"
     private var lastEnforce = 0L
+    private var ocTried = 0   // overclock asked for (the Games page can change it while playing)
 
     // Passive kernel limits that were removed (to restore them on exit)
     private var zonesOff: List<String> = emptyList()          // thermal zones set to "disabled"
@@ -79,12 +81,14 @@ object DiabloMode {
         // 2) Stop the vendor thermal services (remember which ones, to restart them)
         stopped = thermalServices()
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean("active", true).putString("services", stopped.joinToString(",")).apply()
+            .putBoolean("active", true).putString("services", stopped.joinToString(","))
+            .putString("cpu", CpuPower.encode(before)).commit()
         stopped.forEach { RootShell.run("stop ${Actions.q(it)}") }
         pauseJoyose()
         val (zones, limits) = liftPassiveLimits()
         val mtk = limits + reserveBigCores(before.clusters)
         zonesOff = zones; mtkBefore = mtk
+        startWatch(ctx, before.clusters)
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("zones", zones.joinToString(","))
             .putString("mtk", mtk.joinToString(";") { "${it.first}=${it.second}" })
@@ -93,6 +97,9 @@ object DiabloMode {
         liftVendorCpuCap(before.clusters)
         CpuPower.lockMax(before.clusters)
         gpuBefore?.let { pinGpu(it) }
+        GpuOverclock.newSession()
+        ocTried = Prefs.gameOc
+        if (ocTried > 0 && !GpuOverclock.apply(ctx, ocTried)) gpuBefore?.let { pinGpu(it) }
         active = true
         return true
     }
@@ -150,6 +157,12 @@ object DiabloMode {
     }
 
     /**
+     * true if Diablo Mode turns off a zone with these trip points: every one that only slows the phone
+     * down, including those of the battery current and the power supply (Performance is the mode with limits).
+     */
+    fun canLift(trips: List<String>): Boolean = trips.isNotEmpty() && trips.none { it == "critical" || it == "hot" }
+
+    /**
      * Removes the kernel's PASSIVE thermal limits (the ones that lower frequency at low heat).
      * Only zones that have NO "critical" or "hot" trip point are disabled: the ones that really protect
      * the hardware (emergency shutdown) stay active.
@@ -166,7 +179,7 @@ object DiabloMode {
             if (p.size < 3) return@mapNotNull null
             val types = p[2].trim().split(Regex("\\s+")).filter { it.isNotBlank() }.map { it.lowercase() }
             // Only enabled zones, with some trip point, and without critical protection
-            if (p[1].trim() == "enabled" && types.isNotEmpty() && types.none { it == "critical" || it == "hot" }) p[0] else null
+            if (p[1].trim() == "enabled" && canLift(types)) p[0] else null
         }
         zones.forEach { RootShell.run("echo disabled > ${Actions.q("$it/mode")}") }
 
@@ -178,6 +191,11 @@ object DiabloMode {
             RootShell.run("echo $value > ${Actions.q(file)}")
         }
         setIfExists("/sys/kernel/eara_thermal/enable", "0")
+        // Adreno: no thermal cap on its power levels (0 is the fastest)
+        setIfExists("/sys/class/kgsl/kgsl-3d0/thermal_pwrlevel", "0")
+        setIfExists("/sys/class/kgsl/kgsl-3d0/max_pwrlevel", "0")
+        // Turbo steps of the CPU, where the kernel has them turned off
+        setIfExists("/sys/devices/system/cpu/cpufreq/boost", "1")
         // PPM: disable only the thermal policy (the others are left alone)
         val ppm = RootShell.run("cat /proc/ppm/policy_status 2>/dev/null")
         ppm.firstOrNull { it.contains("THERMAL", ignoreCase = true) && it.contains("enabled", ignoreCase = true) }
@@ -188,6 +206,45 @@ object DiabloMode {
             }
         return zones to mtk
     }
+
+    /** Mark that keeps the watcher running. In Monitor's private folder: no other app nor adb can change it. */
+    private fun watchMark(ctx: Context) = java.io.File(ctx.filesDir, "diablo_watch").absolutePath
+
+    /**
+     * Without Monitor nobody checks the temperature. Android usually starts it again, but it can take a
+     * while: this loop, which does not depend on the app, notices that it is gone and gives back the
+     * thermal control and the lowest frequencies. It ends on its own when Diablo Mode is turned off.
+     */
+    private fun startWatch(ctx: Context, clusters: List<CpuPower.Cluster>) {
+        val token = System.currentTimeMillis().toString()
+        val undo = watchUndo(zonesOff, stopped, clusters)
+        val mark = watchMark(ctx)
+        // The script is passed as an argument: as a file, something else could change it before root runs it
+        RootShell.run(
+            "echo $token > ${Actions.q(mark)}; (setsid sh -c ${Actions.q(watchScript(ctx.packageName, mark, token, undo))} >/dev/null 2>&1 </dev/null &)"
+        )
+    }
+
+    fun watchUndo(zones: List<String>, services: List<String>, clusters: List<CpuPower.Cluster>): List<String> =
+        zones.map { "echo enabled > ${Actions.q("$it/mode")}" } + services.map { "start ${Actions.q(it)}" } +
+            clusters.flatMap { c ->
+                listOfNotNull(
+                    c.governor?.let { "echo ${Actions.q(it)} > ${c.path}/scaling_governor" },
+                    c.hwMinKhz?.let { "echo $it > ${c.path}/scaling_min_freq" },
+                )
+            }
+
+    fun watchScript(pkg: String, mark: String, token: String, undo: List<String>): String = """
+        miss=0
+        while [ "§(cat '$mark' 2>/dev/null)" = "$token" ]; do
+          if pidof $pkg >/dev/null; then miss=0; else miss=§((miss+1)); fi
+          if [ §miss -ge 3 ]; then
+        @UNDO@
+            rm -f '$mark'; break
+          fi
+          sleep 2
+        done
+    """.trimIndent().replace("§", "$").replace("@UNDO@", undo.joinToString("\n"))
 
     private fun restorePassiveLimits(zones: List<String>, mtk: List<Pair<String, String>>) {
         zones.forEach { RootShell.run("echo enabled > ${Actions.q("$it/mode")}") }
@@ -204,7 +261,7 @@ object DiabloMode {
      * system changed the frequencies or re-enabled a thermal service or Joyose, it is corrected.
      */
     @Synchronized
-    fun enforce() {
+    fun enforce(ctx: Context) {
         if (!active) return
         val now = android.os.SystemClock.elapsedRealtime()
         if (now - lastEnforce < 4000) return
@@ -220,7 +277,13 @@ object DiabloMode {
             CpuPower.lockMax(clusters)
         }
         // The GPU too: the vendor's power service can undo the pinned frequency
-        GpuControl.read()?.let { pinGpu(it) }
+        if (ocTried != Prefs.gameOc) {   // changed while playing
+            ocTried = Prefs.gameOc
+            GpuOverclock.newSession()
+            if (ocTried > 0) GpuOverclock.apply(ctx, ocTried) else GpuOverclock.clear(ctx)
+        }
+        GpuOverclock.enforce(ctx)
+        if (GpuOverclock.active == 0) GpuControl.read()?.let { pinGpu(it) }
         thermalServices().filter { it in stopped }.forEach { RootShell.run("stop ${Actions.q(it)}") }
         pauseJoyose()
         zonesOff.forEach { RootShell.run("echo disabled > ${Actions.q("$it/mode")}") }
@@ -239,6 +302,8 @@ object DiabloMode {
         active = false
         val root = RootShell.open()
         if (root) {
+            if (ocTried > 0) GpuOverclock.clear(ctx)
+            RootShell.run("rm -f ${Actions.q(watchMark(ctx))}")   // the watcher ends
             restorePassiveLimits(zonesOff, mtkBefore)
             stopped.forEach { RootShell.run("start ${Actions.q(it)}") }
             cpuBefore?.let { CpuPower.restore(it) }
@@ -254,7 +319,7 @@ object DiabloMode {
         // Without root nothing could be restored: the saved state is kept so recoverIfNeeded() does it later
         if (!root) return
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean("active", false).remove("services").remove("zones").remove("mtk").apply()
+            .putBoolean("active", false).remove("services").remove("zones").remove("mtk").remove("cpu").apply()
     }
 
     /**
@@ -267,14 +332,16 @@ object DiabloMode {
         val sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (!sp.getBoolean("active", false)) return
         if (!RootShell.open()) return
+        GpuOverclock.checkAfterRestart(ctx)
         val zones = sp.getString("zones", "").orEmpty().split(',').filter { it.isNotBlank() }
         val mtk = sp.getString("mtk", "").orEmpty().split(';').filter { it.contains('=') }
             .map { it.substringBefore('=') to it.substringAfter('=') }
+        RootShell.run("rm -f ${Actions.q(watchMark(ctx))}")
         restorePassiveLimits(zones, mtk)
         sp.getString("services", "").orEmpty().split(',').filter { it.isNotBlank() }
             .forEach { RootShell.run("start ${Actions.q(it)}") }
-        CpuPower.apply(CpuPower.Mode.BALANCED, CpuPower.read())
+        CpuPower.recover(sp.getString("cpu", null))
         GpuControl.read()?.let { GpuControl.reset(it) }
-        sp.edit().putBoolean("active", false).remove("services").remove("zones").remove("mtk").apply()
+        sp.edit().putBoolean("active", false).remove("services").remove("zones").remove("mtk").remove("cpu").apply()
     }
 }

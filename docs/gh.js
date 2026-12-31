@@ -2,12 +2,13 @@
    only when a page needs it. Every function returns a promise; it fails if GitHub does not answer. */
 window.GH = (function () {
   var API = "https://api.github.com/repos/kevxngg/monitor-root";
+  var asked = {};
   function cached(key, load) {
     try {
       var hit = JSON.parse(sessionStorage.getItem("gh-" + key));
       if (hit && Date.now() - hit.at < 36e5) return Promise.resolve(hit.data);
     } catch (e) {}
-    return load().then(function (data) {
+    return asked[key] = asked[key] || load().then(function (data) {
       try { sessionStorage.setItem("gh-" + key, JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
       return data;
     });
@@ -19,10 +20,13 @@ window.GH = (function () {
     });
   }
   function trim(r) {
-    var apk = r.assets.filter(function (a) { return /\.apk$/.test(a.name); })[0] || {};
+    // Each release has the same APK twice: with the version in its name, and with the fixed name older apps ask for
+    var apks = r.assets.filter(function (a) { return /\.apk$/.test(a.name); });
+    var apk = apks.filter(function (a) { return /^Monitor-Root-/.test(a.name); })[0] || apks[0] || {};
     var m = /([\d.]+)\s*$/.exec(r.name || "");
     return { v: m ? m[1] : r.tag_name, date: r.published_at, body: r.body || "", url: r.html_url, size: apk.size || 0,
-      sha: (apk.digest || "").replace("sha256:", ""), n: r.assets.reduce(function (s, a) { return s + (/\.apk$/.test(a.name) ? a.download_count : 0); }, 0) };
+      file: apk.name || "", get: apk.browser_download_url || "",
+      sha: (apk.digest || "").replace("sha256:", ""), n: apks.reduce(function (s, a) { return s + a.download_count; }, 0) };
   }
   function releases() {
     return cached("releases", function () {
@@ -71,5 +75,14 @@ window.GH = (function () {
     return out + (open ? "</ul>" : "");
   }
   function day(iso, lang) { return new Date(iso).toLocaleDateString(lang, { year: "numeric", month: "short", day: "numeric" }); }
+  /* The download buttons carry a fixed link, which always works. Once the release is known they give the file named with its version. */
+  function links() {
+    var all = document.querySelectorAll('a[href$="/releases/latest/download/MonitorRoot.apk"]');
+    if (all.length) releases().then(function (list) {
+      var url = list[0] && list[0].get;
+      if (url && url.indexOf("https://github.com/kevxngg/monitor-root/releases/download/") === 0) all.forEach(function (a) { a.href = url; });
+    }).catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", links); else links();
   return { releases: releases, repo: repo, commits: commits, notes: notes, day: day };
 })();

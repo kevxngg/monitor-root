@@ -67,7 +67,7 @@
   var sum = document.querySelector("[data-sum]"), log = document.querySelector("[data-log]");
   if (sum) GH.releases().then(function (r) {
     if (!r[0] || !r[0].sha) throw 0;
-    sum.querySelector("code").textContent = r[0].sha + "  MonitorRoot.apk  (" + r[0].v + ")";
+    sum.querySelector("code").textContent = r[0].sha + "  " + (r[0].file || "MonitorRoot.apk") + "  (" + r[0].v + ")";
   }).catch(function () { failed(sum); });
   if (log) GH.releases().then(function (list) {
     log.innerHTML = list.map(function (r, i) {

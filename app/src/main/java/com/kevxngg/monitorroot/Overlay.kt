@@ -531,6 +531,8 @@ class OverlayService : Service() {
         var dragging = false; var resizing = false; var startScale = 1f
         var lastTap = 0L
         val doubleTap = ViewConfiguration.getDoubleTapTimeout().toLong()
+        // One tap while playing: the game's settings (once it is clear that there is no second tap)
+        val gameSettings = Runnable { GamePanel.show(applicationContext) }
         v.setOnTouchListener { view, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> {
@@ -578,9 +580,11 @@ class OverlayService : Service() {
                             else e.x < 120 * dens && e.y < 40 * dens
                         if (styleArea) { nextStyle(); lastTap = 0L }
                         else {
-                            // Double tap anywhere else = open Monitor
+                            // Double tap anywhere else = open Monitor; a single one while playing = game settings
                             val now = SystemClock.uptimeMillis()
-                            if (now - lastTap <= doubleTap) { lastTap = 0L; openApp() } else lastTap = now
+                            main.removeCallbacks(gameSettings)
+                            if (now - lastTap <= doubleTap) { lastTap = 0L; openApp() }
+                            else { lastTap = now; main.postDelayed(gameSettings, doubleTap + 20) }
                         }
                     }
                     resizing = false
@@ -641,7 +645,7 @@ class OverlayService : Service() {
                         params.y = params.y.coerceIn(0, m.heightPixels - view.height)
                         try { manager.updateViewLayout(view, params) } catch (_: Exception) {}
                         prefs().edit().putInt("bubbleX", params.x).putInt("bubbleY", params.y).apply()
-                    } else expand()
+                    } else if (!GamePanel.show(applicationContext) { expand() }) expand()   // while playing, the game's settings
                     true
                 }
                 else -> false
