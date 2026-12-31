@@ -207,7 +207,8 @@ object DiabloMode {
         return zones to mtk
     }
 
-    private const val WATCH = "/data/local/tmp/.monitor_diablo"
+    /** Mark that keeps the watcher running. In Monitor's private folder: no other app nor adb can change it. */
+    private fun watchMark(ctx: Context) = java.io.File(ctx.filesDir, "diablo_watch").absolutePath
 
     /**
      * Without Monitor nobody checks the temperature. Android usually starts it again, but it can take a
@@ -217,9 +218,10 @@ object DiabloMode {
     private fun startWatch(ctx: Context, clusters: List<CpuPower.Cluster>) {
         val token = System.currentTimeMillis().toString()
         val undo = watchUndo(zonesOff, stopped, clusters)
+        val mark = watchMark(ctx)
+        // The script is passed as an argument: as a file, something else could change it before root runs it
         RootShell.run(
-            "cat > $WATCH.sh <<'MONITOR_END'\n" + watchScript(ctx.packageName, token, undo) + "\nMONITOR_END\n" +
-                "echo $token > $WATCH; (setsid sh $WATCH.sh >/dev/null 2>&1 </dev/null &)"
+            "echo $token > ${Actions.q(mark)}; (setsid sh -c ${Actions.q(watchScript(ctx.packageName, mark, token, undo))} >/dev/null 2>&1 </dev/null &)"
         )
     }
 
@@ -232,17 +234,16 @@ object DiabloMode {
                 )
             }
 
-    fun watchScript(pkg: String, token: String, undo: List<String>): String = """
+    fun watchScript(pkg: String, mark: String, token: String, undo: List<String>): String = """
         miss=0
-        while [ "§(cat $WATCH 2>/dev/null)" = "$token" ]; do
+        while [ "§(cat '$mark' 2>/dev/null)" = "$token" ]; do
           if pidof $pkg >/dev/null; then miss=0; else miss=§((miss+1)); fi
           if [ §miss -ge 3 ]; then
         @UNDO@
-            rm -f $WATCH; break
+            rm -f '$mark'; break
           fi
           sleep 2
         done
-        rm -f $WATCH.sh
     """.trimIndent().replace("§", "$").replace("@UNDO@", undo.joinToString("\n"))
 
     private fun restorePassiveLimits(zones: List<String>, mtk: List<Pair<String, String>>) {
@@ -302,7 +303,7 @@ object DiabloMode {
         val root = RootShell.open()
         if (root) {
             if (ocTried > 0) GpuOverclock.clear(ctx)
-            RootShell.run("rm -f $WATCH")   // the watcher ends
+            RootShell.run("rm -f ${Actions.q(watchMark(ctx))}")   // the watcher ends
             restorePassiveLimits(zonesOff, mtkBefore)
             stopped.forEach { RootShell.run("start ${Actions.q(it)}") }
             cpuBefore?.let { CpuPower.restore(it) }
@@ -335,7 +336,7 @@ object DiabloMode {
         val zones = sp.getString("zones", "").orEmpty().split(',').filter { it.isNotBlank() }
         val mtk = sp.getString("mtk", "").orEmpty().split(';').filter { it.contains('=') }
             .map { it.substringBefore('=') to it.substringAfter('=') }
-        RootShell.run("rm -f $WATCH")
+        RootShell.run("rm -f ${Actions.q(watchMark(ctx))}")
         restorePassiveLimits(zones, mtk)
         sp.getString("services", "").orEmpty().split(',').filter { it.isNotBlank() }
             .forEach { RootShell.run("start ${Actions.q(it)}") }

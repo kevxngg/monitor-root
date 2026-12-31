@@ -685,7 +685,8 @@ class GameModeService : Service() {
         val saved = HZ_KEYS.mapNotNull { k ->
             val ns = k.substringBefore(':'); val key = k.substringAfter(':')
             val v = RootShell.run("settings get $ns $key").firstOrNull()?.trim()
-            if (v.isNullOrEmpty() || v == "null") null else "$k=$v"
+            // Only a plain number: other apps can write these settings, and this goes back into a root command
+            if (v == null || !HZ_VALUE.matches(v)) null else "$k=$v"
         }
             // Android 10+ obeys its own two settings even where nobody has created them yet; an empty
             // original value means "delete it afterwards"
@@ -729,7 +730,7 @@ class GameModeService : Service() {
         appliedHz = 0
         GameModeState.hz = 0
         if (saved.isNullOrEmpty()) return
-        saved.split(';').filter { it.contains('=') }.forEach { e ->
+        hzEntries(saved, HZ_KEYS).forEach { e ->
             val k = e.substringBefore('=')
             val ns = k.substringBefore(':'); val key = k.substringAfter(':')
             val before = e.substringAfter('=')
@@ -956,6 +957,13 @@ class GameModeService : Service() {
     }
 
     companion object {
+        val HZ_VALUE = Regex("""\d+(\.\d+)?""")
+
+        /** Saved refresh rate settings that may be written back: known keys with a number (or empty: it did not exist). */
+        fun hzEntries(saved: String, keys: List<String>): List<String> = saved.split(';').filter { e ->
+            '=' in e && e.substringBefore('=') in keys && e.substringAfter('=').let { it.isEmpty() || HZ_VALUE.matches(it) }
+        }
+
         private const val CHANNEL = "game_mode"
         private const val SUMMARY_CHANNEL = "game_summary"
         private const val NOTIF_ID = 3001

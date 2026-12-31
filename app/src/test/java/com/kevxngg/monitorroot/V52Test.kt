@@ -52,6 +52,12 @@ class V52Test {
         assertEquals("1440x3200" to "1080x2400", ScreenFormat.parse(listOf("Physical size: 1440x3200", "Override size: 1080x2400")))
     }
 
+    @Test fun onlyKnownRefreshRateSettingsAreWrittenBack() {
+        val keys = listOf("system:min_refresh_rate", "system:peak_refresh_rate")
+        assertEquals(listOf("system:min_refresh_rate=60.0", "system:peak_refresh_rate="),
+            GameModeService.hzEntries("system:min_refresh_rate=60.0;system:peak_refresh_rate=;system:x reboot=1;system:min_refresh_rate=1 reboot", keys))
+    }
+
     // ---- Diablo Mode ----
     @Test fun onlyTheEmergencyShutdownIsLeftOn() {
         assertTrue(DiabloMode.canLift(listOf("passive", "passive")))
@@ -74,7 +80,7 @@ class V52Test {
     }
 
     @Test fun theWatcherGivesThermalControlBack() {
-        val s = DiabloMode.watchScript("a.b", "123", DiabloMode.watchUndo(listOf("/z1"), listOf("mi_thermald"), listOf(cluster("schedutil", 300, 2000))))
+        val s = DiabloMode.watchScript("a.b", "/m", "123", DiabloMode.watchUndo(listOf("/z1"), listOf("mi_thermald"), listOf(cluster("schedutil", 300, 2000))))
         for (line in listOf("echo enabled > '/z1/mode'", "start 'mi_thermald'", "echo 'schedutil' > /p0/scaling_governor", "pidof a.b", "= \"123\"")) assertTrue(line, line in s)
         assertFalse("@UNDO@" in s || "§" in s)
     }
