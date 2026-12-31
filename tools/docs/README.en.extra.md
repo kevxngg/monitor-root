@@ -1,3 +1,7 @@
+## What's new in 5.1.1
+
+- **Icons fixed on Android 10:** many of them had wrong shapes there. Thanks to @itsvoidrunner for the report!
+
 ## What's new in 5.1
 
 - **Settings** in sections, with a search that finds any option and lets you change it right there.

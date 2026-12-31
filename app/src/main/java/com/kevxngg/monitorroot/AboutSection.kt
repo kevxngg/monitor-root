@@ -40,7 +40,7 @@ private const val DEV = "kevxngg"
 private const val WEB = "https://kevxngg.github.io/monitor-root/"
 
 /** People whose reports and ideas ended up in a version, newest first. */
-private val THANKS = listOf("axonasif", "Ozz_Val", "PsykoRider", "drawinggh", "user947551", "wmyers198627-ops")
+private val THANKS = listOf("axonasif", "Ozz_Val", "PsykoRider", "drawinggh", "itsvoidrunner", "user947551", "wmyers198627-ops")
 
 /** Social network: name, username, link (null = the username is copied) and icon. */
 private class Social(val name: String, val user: String, val url: String?, val icon: ImageVector)
