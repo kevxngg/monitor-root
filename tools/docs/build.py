@@ -48,7 +48,7 @@ APP = {
 THEMES = ["Medianoche", "Nord", "Drácula", "Bosque", "Café", "Gruvbox", "Solarized oscuro", "Alto contraste", "Solarized claro", "Papel", "Lavanda", "Menta"]
 ACCENTS = ["Azul", "Turquesa", "Verde", "Lima", "Ámbar", "Naranja", "Rojo", "Rosa", "Morado", "Gris"]
 APP |= {f"a_t{i}": n for i, n in enumerate(THEMES)} | {f"a_c{i}": n for i, n in enumerate(ACCENTS)}
-VERSION = "?v=10"
+VERSION = "?v=11"
 
 
 def load():

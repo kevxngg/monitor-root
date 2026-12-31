@@ -229,7 +229,10 @@ Open an issue on GitHub. In the app, Settings → About copies your device infor
 ### Games
 - **Game mode:** when one of your games opens, it applies the performance profile you choose, shows the floating monitor, can close background apps and turn on Do not disturb. Everything goes back when you leave.
 - **Performance profiles:** no change, efficiency, balanced, performance or Diablo Mode. Changing the profile while a game is open applies right away.
-- **Diablo Mode** (root only): locks the CPU and GPU at their maximum frequency and removes the limits that slow them down with heat while the game is open. It warns you first, never touches the kernel's critical thermal protection, and turns itself off if the battery reaches 46 °C, the CPU reaches 95 °C or you leave the game. It also works while charging; use the original charger so the phone gets all the power it needs.
+- **Settings for each game:** its own profile, refresh rate, resolution (down to 30 %, Android 12+), FPS limit (Android 13+, on phones whose system applies it) and screen format (21:9, 16:9, 4:3 and more).
+- **Settings over the game:** tap the floating monitor while you play to change them without leaving.
+- **Apps that stay open:** choose which apps are never closed in the background while you play.
+- **Diablo Mode** (root only): locks the CPU and GPU at their maximum frequency and removes the heat, battery current and manufacturer limits that slow them down while the game is open. On MediaTek phones whose driver accepts it, it can also overclock the GPU (experimental). It shows the risks with a countdown first, never touches the kernel's critical thermal protection, and turns itself off if the battery reaches 46 °C, the CPU reaches 95 °C or you leave the game. It also works while charging; use the original charger so the phone gets all the power it needs.
 - **Session summary:** average and low FPS, max temperature and battery used for each session, with an FPS graph you can share.
 
 ### Alerts

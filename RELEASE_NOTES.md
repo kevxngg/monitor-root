@@ -12,3 +12,4 @@
 ## Fixes
 - The screen refresh rate while playing also works on systems that do not come with that setting created.
 - If Monitor is closed by force in the middle of a game, thermal control comes back within seconds and the CPU returns to the governor it had.
+- Security: the saved refresh rate settings are checked before being written back with root.
