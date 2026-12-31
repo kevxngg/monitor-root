@@ -169,8 +169,9 @@ jobs:
             update.json
           body_path: RELEASE_NOTES.md
 
-  # Announces the release in the Telegram channel, with the APK. A separate job: it has no signing
-  # keys and no write permission, and if Telegram fails the release is already published.
+  # Announces the release in the Telegram channel and in the Monitor Root group, with the APK.
+  # A separate job: it has no signing keys and no write permission, and if Telegram fails the
+  # release is already published.
   # On develop it only checks that the bot can post; nothing is sent.
   telegram:
     needs: sign
@@ -178,7 +179,7 @@ jobs:
     permissions:
       contents: read
     env:
-      CHANNEL: '@kevin_lab'
+      CHATS: '@kevin_lab @monitorroot'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -194,14 +195,18 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
         run: |
           [ -n "$TELEGRAM_TOKEN" ] || { echo "::error::The TELEGRAM_TOKEN secret is not set"; exit 1; }
-          printf 'url = "https://api.telegram.org/bot%s/getChatMember"\n' "$TELEGRAM_TOKEN" |
-            curl -sS --max-time 30 --config - -o member.json \
-              --form-string "chat_id=$CHANNEL" --form-string "user_id=${TELEGRAM_TOKEN%%:*}"
-          jq -e '.ok' member.json > /dev/null || { echo "::error::Telegram: $(jq -r '.description // "no answer"' member.json)"; exit 1; }
-          jq -e '.result.can_post_messages' member.json > /dev/null || { echo "::error::The bot cannot post in $CHANNEL"; exit 1; }
-          echo "@$(jq -r '.result.user.username' member.json) can post in $CHANNEL"
+          for chat in $CHATS; do
+            printf 'url = "https://api.telegram.org/bot%s/getChatMember"\n' "$TELEGRAM_TOKEN" |
+              curl -sS --max-time 30 --config - -o member.json \
+                --form-string "chat_id=$chat" --form-string "user_id=${TELEGRAM_TOKEN%%:*}"
+            jq -e '.ok' member.json > /dev/null || { echo "::error::Telegram, $chat: $(jq -r '.description // "no answer"' member.json)"; exit 1; }
+            # In a channel only an administrator with that right can post; in a group, being a member is enough
+            jq -e '.result | .can_post_messages or .status == "member" or (.status == "administrator" and (has("can_post_messages") | not))' member.json > /dev/null ||
+              { echo "::error::The bot cannot post in $chat"; exit 1; }
+            echo "@$(jq -r '.result.user.username' member.json) can post in $chat"
+          done
 
-      - name: Post to the channel
+      - name: Post to the channel and the group
         if: github.ref == 'refs/heads/main'
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -209,10 +214,20 @@ jobs:
           version=$(tr -d '[:space:]' < VERSION)
           python3 tools/telegram/caption.py "$version" RELEASE_NOTES.md \
             "https://github.com/$GITHUB_REPOSITORY/releases/tag/build-$GITHUB_RUN_NUMBER" > caption.txt
-          printf 'url = "https://api.telegram.org/bot%s/sendDocument"\n' "$TELEGRAM_TOKEN" |
-            curl -sS --max-time 120 --config - -o answer.json \
-              --form-string "chat_id=$CHANNEL" --form-string parse_mode=HTML -F "caption=<caption.txt" \
-              -F "document=@Monitor-Root-$version.apk;type=application/vnd.android.package-archive" \
-              -F "thumbnail=@tools/telegram/icon.jpg;type=image/jpeg"
-          jq -e '.ok' answer.json > /dev/null || { echo "::error::Telegram: $(jq -r '.description // "no answer"' answer.json)"; exit 1; }
-          echo "Posted to $CHANNEL"
+          failed=0
+          for chat in $CHATS; do
+            rm -f answer.json
+            printf 'url = "https://api.telegram.org/bot%s/sendDocument"\n' "$TELEGRAM_TOKEN" |
+              curl -sS --max-time 120 --config - -o answer.json \
+                --form-string "chat_id=$chat" --form-string parse_mode=HTML -F "caption=<caption.txt" \
+                -F "document=@Monitor-Root-$version.apk;type=application/vnd.android.package-archive" \
+                -F "thumbnail=@tools/telegram/icon.jpg;type=image/jpeg" || true
+            # If one chat fails, the other still gets its post
+            if jq -e '.ok' answer.json > /dev/null 2>&1; then
+              echo "Posted to $chat"
+            else
+              echo "::error::Telegram, $chat: $(jq -r '.description // "no answer"' answer.json 2>/dev/null || echo "no answer")"
+              failed=1
+            fi
+          done
+          exit $failed
