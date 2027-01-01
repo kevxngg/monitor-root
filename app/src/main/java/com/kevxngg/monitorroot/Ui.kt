@@ -32,7 +32,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -170,9 +174,23 @@ class MenuEntry(
 )
 
 @Composable
-fun WinMenu(expanded: Boolean, onDismiss: () -> Unit, entries: List<MenuEntry>) {
+fun WinMenu(expanded: Boolean, onDismiss: () -> Unit, entries: List<MenuEntry>, header: String? = null) {
     val win = LocalWin.current
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        // A non-actionable title for menus whose row may move away while open
+        header?.let {
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        it, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = win.text,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                enabled = false,
+                onClick = {},
+            )
+            HorizontalDivider(color = win.divider)
+        }
         entries.forEach { e ->
             val chk = e.checked
             val ic = e.icon
@@ -380,6 +398,8 @@ fun TableRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     menu: @Composable () -> Unit = {},
+    /** Where the row is on screen, for anchoring a menu where it was long-pressed. */
+    onPositioned: (IntOffset) -> Unit = {},
     height: Dp = 34.dp,
     row: Int = 0,                    // row position, for the gray/white zebra striping of the Mac style
     /** Process highlighting colour for the whole row (see [ProcColors]). */
@@ -395,7 +415,7 @@ fun TableRow(
         else -> Color.Transparent
     }
     val textColor = if (selected && win.mac) Color.White else win.text
-    CompositionLocalProvider(LocalRowText provides textColor) { Box(Modifier.fillMaxWidth()) {
+    CompositionLocalProvider(LocalRowText provides textColor) { Box(Modifier.fillMaxWidth().onGloballyPositioned { onPositioned(it.positionInRoot().round()) }) {
         Row(
             Modifier
                 .fillMaxWidth()

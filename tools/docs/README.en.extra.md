@@ -1,3 +1,7 @@
+## What's new in 5.2.1
+
+- **Process menu:** it stays still while the list keeps sorting, and shows the name of the process. Reported and fixed by @Vladivostok1017. Thank you!
+
 ## What's new in 5.1.1
 
 - **Icons fixed on Android 10:** many of them had wrong shapes there. Thanks to @itsvoidrunner for the report!

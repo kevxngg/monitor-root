@@ -17,7 +17,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -107,6 +111,11 @@ fun ProcessesPage(
     var selKey by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf(setOf<String>()) }
     var menuKey by remember { mutableStateOf<String?>(null) }
+    // Where the open menu sits: captured when the row is long-pressed and never
+    // moved after that. The list keeps live-sorting under it; the menu itself
+    // stays put so it can be tapped, instead of jumping with its row.
+    var menuAnchor by remember { mutableStateOf(IntOffset.Zero) }
+    var pageOrigin by remember { mutableStateOf(IntOffset.Zero) }
     var confirm by remember { mutableStateOf<TaskRow?>(null) }
     var props by remember { mutableStateOf<ProcInfo?>(null) }
     // Tree branches closed and groups folded by the user
@@ -251,6 +260,7 @@ fun ProcessesPage(
         }
     }
 
+    Box(Modifier.fillMaxSize().onGloballyPositioned { pageOrigin = it.positionInRoot().round() }) {
     Column(Modifier.fillMaxSize()) {
         PageHeader(tr("Procesos")) {
             if (win.argus) Box(Modifier.tourTarget("proc:view")) { Segmented(PROC_VIEWS.map { tr(it.first) to it.second }, view) { Prefs.procView = it; Prefs.save() } }
@@ -294,11 +304,11 @@ fun ProcessesPage(
                     Column(Modifier.width(tableW).fillMaxHeight().then(if (win.argus) Modifier.argusCard() else Modifier)) {
                         when (view) {
                             3 -> Distribution(all, selKey, s) { r -> selKey = r.key }
-                            1 -> TreeTable(tree, closed, { closed = it }, tableW, cols, h, sortId, asc, { sort(it) }, selKey, menuKey, ::cells, ::menuFor, query, { selKey = it }) { menuKey = it }
+                            1 -> TreeTable(tree, closed, { closed = it }, tableW, cols, h, sortId, asc, { sort(it) }, selKey, ::cells, query, { selKey = it }) { k, at -> menuAnchor = at; menuKey = k }
                             else -> AppsTable(
-                                groups, tableW, cols, h, sortId, asc, { sort(it) }, selKey, menuKey, ::cells, ::menuFor, query, s, view,
+                                groups, tableW, cols, h, sortId, asc, { sort(it) }, selKey, ::cells, query, s, view,
                                 expanded, { expanded = it }, folded, { folded = it }, { selKey = it },
-                            ) { menuKey = it }
+                            ) { k, at -> menuAnchor = at; menuKey = k }
                         }
                     }
                     if (side) DetailsPane(
@@ -317,6 +327,17 @@ fun ProcessesPage(
                 )
             }
         }
+    }
+    // The row menu, anchored where the row was long-pressed. It is not part of
+    // the row, so live sorting moving the row does not move or flicker it.
+    val menuRow = menuKey?.let { k -> all.firstOrNull { it.key == k } ?: selected?.takeIf { it.key == k } }
+    // The process ended: forget the menu, or it would open by itself if the app starts again
+    LaunchedEffect(menuKey, menuRow == null) { if (menuRow == null) menuKey = null }
+    if (menuKey != null && menuRow != null) {
+        Box(Modifier.offset { menuAnchor - pageOrigin }.size(1.dp)) {
+            WinMenu(true, { menuKey = null }, menuFor(menuRow), header = menuRow.name)
+        }
+    }
     }
 
     confirm?.let { r ->
@@ -366,14 +387,15 @@ private fun ViewButton(view: Int) {
 @Composable
 private fun AppsTable(
     groups: List<Pair<String, List<TaskRow>>>, width: Dp, cols: List<Col>, h: androidx.compose.foundation.ScrollState,
-    sortId: String, asc: Boolean, onSort: (String) -> Unit, selKey: String?, menuKey: String?,
-    cells: (TaskRow) -> List<Cell>, menuFor: (TaskRow) -> List<MenuEntry>, query: String, s: Snapshot, view: Int,
+    sortId: String, asc: Boolean, onSort: (String) -> Unit, selKey: String?,
+    cells: (TaskRow) -> List<Cell>, query: String, s: Snapshot, view: Int,
     expanded: Set<String>, onExpanded: (Set<String>) -> Unit, folded: Set<Int>, onFolded: (Set<Int>) -> Unit,
-    onSelect: (String) -> Unit, onMenu: (String?) -> Unit,
+    onSelect: (String) -> Unit, onMenu: (String, IntOffset) -> Unit,
 ) {
     val win = LocalWin.current
     val ctx = LocalContext.current
     val nameW = nameWidth(width, cols)
+    val rowPos = remember { mutableStateMapOf<String, IntOffset>() }
     val count = groups.sumOf { g -> g.second.sumOf { it.procs.size } }
     TableHeader(tr("Nombre"), nameW, cols, h, sortId, asc, nameTop = if (win.argus) tr("%d procesos", count) else null, onSort = onSort)
     if (count == 0) EmptyText(if (query.isBlank()) tr("Cargando procesos…") else tr("Ningún proceso coincide con “%s”.", query))
@@ -413,8 +435,9 @@ private fun AppsTable(
                             else ProcColors.kindOf(r.pkg, ctx.packageName, r.suspended, r.pkg?.let { Apps.meta(it)?.system } == true, r.launchable),
                             win.dark,
                         ),
-                        selected = selKey == r.key, onClick = { onSelect(r.key) }, onLongClick = { onSelect(r.key); onMenu(r.key) },
-                        menu = { WinMenu(menuKey == r.key, { onMenu(null) }, menuFor(r)) },
+                        selected = selKey == r.key, onClick = { onSelect(r.key) },
+                        onLongClick = { onSelect(r.key); onMenu(r.key, rowPos[r.key] ?: IntOffset.Zero) },
+                        onPositioned = { rowPos[r.key] = it },
                     ) {
                         if (view != 2) {
                             Chevron(isOpen, r.procs.size > 1) { onExpanded(if (isOpen) expanded - r.key else expanded + r.key) }
@@ -436,8 +459,9 @@ private fun AppsTable(
                         TableRow(
                             nameW, cols, cells(cr), h, row = ci,
                             tint = ProcColors.tint(ProcColors.kindOf(p, ctx.packageName), win.dark),
-                            selected = selKey == cr.key, onClick = { onSelect(cr.key) }, onLongClick = { onSelect(cr.key); onMenu(cr.key) },
-                            menu = { WinMenu(menuKey == cr.key, { onMenu(null) }, menuFor(cr)) },
+                            selected = selKey == cr.key, onClick = { onSelect(cr.key) },
+                            onLongClick = { onSelect(cr.key); onMenu(cr.key, rowPos[cr.key] ?: IntOffset.Zero) },
+                            onPositioned = { rowPos[cr.key] = it },
                         ) {
                             Spacer(Modifier.width(34.dp))
                             AppIcon(null, p.name, 16.dp)
@@ -475,12 +499,13 @@ private fun Marks(r: TaskRow) {
 @Composable
 private fun TreeTable(
     nodes: List<ProcTree.Node>, closed: Set<Int>, onClosed: (Set<Int>) -> Unit, width: Dp, cols: List<Col>,
-    h: androidx.compose.foundation.ScrollState, sortId: String, asc: Boolean, onSort: (String) -> Unit, selKey: String?, menuKey: String?,
-    cells: (TaskRow) -> List<Cell>, menuFor: (TaskRow) -> List<MenuEntry>, query: String, onSelect: (String) -> Unit, onMenu: (String?) -> Unit,
+    h: androidx.compose.foundation.ScrollState, sortId: String, asc: Boolean, onSort: (String) -> Unit, selKey: String?,
+    cells: (TaskRow) -> List<Cell>, query: String, onSelect: (String) -> Unit, onMenu: (String, IntOffset) -> Unit,
 ) {
     val win = LocalWin.current
     val ctx = LocalContext.current
     val nameW = nameWidth(width, cols, 200.dp)
+    val rowPos = remember { mutableStateMapOf<String, IntOffset>() }
     TableHeader(tr("Nombre"), nameW, cols, h, sortId, asc, nameTop = if (win.argus) tr("%d procesos", nodes.sumOf { it.family.size }) else null, onSort = onSort)
     if (nodes.isEmpty()) EmptyText(if (query.isBlank()) tr("Cargando procesos…") else tr("Ningún proceso coincide con “%s”.", query))
     LazyColumn(Modifier.fillMaxSize()) {
@@ -494,8 +519,9 @@ private fun TreeTable(
             TableRow(
                 nameW, cols, cells(shown), h, row = i,
                 tint = ProcColors.tint(ProcColors.kindOf(p, ctx.packageName), win.dark),
-                selected = selKey == r.key, onClick = { onSelect(r.key) }, onLongClick = { onSelect(r.key); onMenu(r.key) },
-                menu = { WinMenu(menuKey == r.key, { onMenu(null) }, menuFor(r)) },
+                selected = selKey == r.key, onClick = { onSelect(r.key) },
+                onLongClick = { onSelect(r.key); onMenu(r.key, rowPos[r.key] ?: IntOffset.Zero) },
+                onPositioned = { rowPos[r.key] = it },
             ) {
                 Spacer(Modifier.width((n.depth.coerceAtMost(6) * 14).dp))
                 Chevron(!shut, n.children > 0) { onClosed(if (shut) closed - p.pid else closed + p.pid) }
