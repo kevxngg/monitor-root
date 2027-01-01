@@ -32,7 +32,7 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-2A2F37)](#monitor-root)
 [![AGPL v3](https://img.shields.io/badge/AGPL-v3-2A2F37)](../LICENSE)
 
-**[APK डाउनलोड करें](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [वेबसाइट](https://kevxngg.github.io/monitor-root/?lang=hi) · [गाइड](https://kevxngg.github.io/monitor-root/guide/hi/) · [GitHub पर सभी वर्ज़न](https://github.com/kevxngg/monitor-root/releases) · [issue खोलें](https://github.com/kevxngg/monitor-root/issues/new)
+**[APK डाउनलोड करें](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [वेबसाइट](https://kevxngg.github.io/monitor-root/?lang=hi) · [गाइड](https://kevxngg.github.io/monitor-root/guide/hi/) · [GitHub पर सभी वर्ज़न](https://github.com/kevxngg/monitor-root/releases) · [issue खोलें](https://github.com/kevxngg/monitor-root/issues/new) · [Telegram पर जुड़ें](https://t.me/monitorroot)
 
 <img src="../docs/img/l10n/hi/processes.jpg" width="31%" alt="प्रोसेस"> <img src="../docs/img/l10n/hi/memory.jpg" width="31%" alt="परफ़ॉर्मेंस"> <img src="../docs/img/l10n/hi/history.jpg" width="31%" alt="सिस्टम इतिहास"> <img src="../docs/img/l10n/hi/battery.jpg" width="31%" alt="बैटरी"> <img src="../docs/img/l10n/hi/games.jpg" width="31%" alt="गेम"> <img src="../docs/img/l10n/hi/settings.jpg" width="31%" alt="सेटिंग्स">
 

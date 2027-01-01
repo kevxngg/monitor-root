@@ -32,7 +32,7 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-2A2F37)](#monitor-root)
 [![AGPL v3](https://img.shields.io/badge/AGPL-v3-2A2F37)](../LICENSE)
 
-**[APK herunterladen](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/?lang=de) · [Anleitung](https://kevxngg.github.io/monitor-root/guide/de/) · [Alle Versionen auf GitHub](https://github.com/kevxngg/monitor-root/releases) · [Issue eröffnen](https://github.com/kevxngg/monitor-root/issues/new)
+**[APK herunterladen](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Website](https://kevxngg.github.io/monitor-root/?lang=de) · [Anleitung](https://kevxngg.github.io/monitor-root/guide/de/) · [Alle Versionen auf GitHub](https://github.com/kevxngg/monitor-root/releases) · [Issue eröffnen](https://github.com/kevxngg/monitor-root/issues/new) · [Auf Telegram beitreten](https://t.me/monitorroot)
 
 <img src="../docs/img/l10n/de/processes.jpg" width="31%" alt="Prozesse"> <img src="../docs/img/l10n/de/memory.jpg" width="31%" alt="Leistung"> <img src="../docs/img/l10n/de/history.jpg" width="31%" alt="Systemverlauf"> <img src="../docs/img/l10n/de/battery.jpg" width="31%" alt="Akku"> <img src="../docs/img/l10n/de/games.jpg" width="31%" alt="Spiele"> <img src="../docs/img/l10n/de/settings.jpg" width="31%" alt="Einstellungen">
 

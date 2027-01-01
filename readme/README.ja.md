@@ -32,7 +32,7 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-2A2F37)](#monitor-root)
 [![AGPL v3](https://img.shields.io/badge/AGPL-v3-2A2F37)](../LICENSE)
 
-**[APK をダウンロード](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [ウェブサイト](https://kevxngg.github.io/monitor-root/?lang=ja) · [使い方](https://kevxngg.github.io/monitor-root/guide/ja/) · [GitHub ですべてのバージョンを見る](https://github.com/kevxngg/monitor-root/releases) · [issue を作成](https://github.com/kevxngg/monitor-root/issues/new)
+**[APK をダウンロード](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [ウェブサイト](https://kevxngg.github.io/monitor-root/?lang=ja) · [使い方](https://kevxngg.github.io/monitor-root/guide/ja/) · [GitHub ですべてのバージョンを見る](https://github.com/kevxngg/monitor-root/releases) · [issue を作成](https://github.com/kevxngg/monitor-root/issues/new) · [Telegram で参加](https://t.me/monitorroot)
 
 <img src="../docs/img/l10n/ja/processes.jpg" width="31%" alt="プロセス"> <img src="../docs/img/l10n/ja/memory.jpg" width="31%" alt="パフォーマンス"> <img src="../docs/img/l10n/ja/history.jpg" width="31%" alt="システム履歴"> <img src="../docs/img/l10n/ja/battery.jpg" width="31%" alt="バッテリー"> <img src="../docs/img/l10n/ja/games.jpg" width="31%" alt="ゲーム"> <img src="../docs/img/l10n/ja/settings.jpg" width="31%" alt="設定">
 

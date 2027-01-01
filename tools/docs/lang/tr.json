@@ -240,5 +240,6 @@
  "d_all": "En yeniden ilkine tüm sürümler. Notlar İngilizcedir.",
  "d_fail": "GitHub verileri yüklenemedi. Orada görün:",
  "h_argus": "Argus tasarımı, Ray-lea'nın bu Windows görev yöneticisinden gelir.",
- "d_every": "Tüm sürümler"
+ "d_every": "Tüm sürümler",
+ "tg_join": "Telegram'da katıl"
 }

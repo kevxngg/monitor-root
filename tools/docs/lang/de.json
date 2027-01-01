@@ -240,5 +240,6 @@
  "d_all": "Alle Versionen, von der neuesten bis zur ersten. Die Hinweise sind auf Englisch.",
  "d_fail": "Die Daten von GitHub konnten nicht geladen werden. Sieh sie dir dort an:",
  "h_argus": "Das Argus-Design stammt aus diesem Task-Manager für Windows von Ray-lea.",
- "d_every": "Alle Versionen"
+ "d_every": "Alle Versionen",
+ "tg_join": "Auf Telegram beitreten"
 }

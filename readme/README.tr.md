@@ -32,7 +32,7 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-2A2F37)](#monitor-root)
 [![AGPL v3](https://img.shields.io/badge/AGPL-v3-2A2F37)](../LICENSE)
 
-**[APK’yı indir](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Web sitesi](https://kevxngg.github.io/monitor-root/?lang=tr) · [Kılavuz](https://kevxngg.github.io/monitor-root/guide/tr/) · [GitHub’da tüm sürümler](https://github.com/kevxngg/monitor-root/releases) · [Bildirim aç](https://github.com/kevxngg/monitor-root/issues/new)
+**[APK’yı indir](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Web sitesi](https://kevxngg.github.io/monitor-root/?lang=tr) · [Kılavuz](https://kevxngg.github.io/monitor-root/guide/tr/) · [GitHub’da tüm sürümler](https://github.com/kevxngg/monitor-root/releases) · [Bildirim aç](https://github.com/kevxngg/monitor-root/issues/new) · [Telegram'da katıl](https://t.me/monitorroot)
 
 <img src="../docs/img/l10n/tr/processes.jpg" width="31%" alt="İşlemler"> <img src="../docs/img/l10n/tr/memory.jpg" width="31%" alt="Performans"> <img src="../docs/img/l10n/tr/history.jpg" width="31%" alt="Sistem geçmişi"> <img src="../docs/img/l10n/tr/battery.jpg" width="31%" alt="Pil"> <img src="../docs/img/l10n/tr/games.jpg" width="31%" alt="Oyunlar"> <img src="../docs/img/l10n/tr/settings.jpg" width="31%" alt="Ayarlar">
 
