@@ -42,6 +42,9 @@ private const val WEB = "https://kevxngg.github.io/monitor-root/"
 /** People whose reports and ideas ended up in a version, newest first. */
 private val THANKS = listOf("axonasif", "Ozz_Val", "PsykoRider", "drawinggh", "itsvoidrunner", "user947551", "wmyers198627-ops")
 
+/** People who wrote code that is part of the app (merged pull requests). */
+private val CONTRIBUTORS = listOf("Vladivostok1017")
+
 /** Social network: name, username, link (null = the username is copied) and icon. */
 private class Social(val name: String, val user: String, val url: String?, val icon: ImageVector)
 
@@ -174,6 +177,8 @@ fun AboutContent(snap: Snapshot) {
     AboutCard {
         // The Argus style is ported from its source code (same license)
         AboutRow(Ico.Dashboard, "Argus · Ray-lea", tr("El estilo Argus viene de su código (AGPL v3).")) { open(ctx, "https://github.com/Ray-lea/Argus") }
+        AboutDivider()
+        AboutRow(Ico.Code, tr("Contribuidores"), CONTRIBUTORS.joinToString(", ") { "@$it" }) { open(ctx, "$REPO/graphs/contributors") }
         AboutDivider()
         AboutRow(Ico.FavoriteBorder, tr("Informes e ideas"), THANKS.joinToString(", ") { "@$it" }) { open(ctx, "$REPO/issues?q=is%3Aissue") }
         AboutDivider()

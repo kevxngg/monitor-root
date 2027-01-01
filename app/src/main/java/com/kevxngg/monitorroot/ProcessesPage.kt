@@ -331,6 +331,8 @@ fun ProcessesPage(
     // The row menu, anchored where the row was long-pressed. It is not part of
     // the row, so live sorting moving the row does not move or flicker it.
     val menuRow = menuKey?.let { k -> all.firstOrNull { it.key == k } ?: selected?.takeIf { it.key == k } }
+    // The process ended: forget the menu, or it would open by itself if the app starts again
+    LaunchedEffect(menuKey, menuRow == null) { if (menuRow == null) menuKey = null }
     if (menuKey != null && menuRow != null) {
         Box(Modifier.offset { menuAnchor - pageOrigin }.size(1.dp)) {
             WinMenu(true, { menuKey = null }, menuFor(menuRow), header = menuRow.name)
