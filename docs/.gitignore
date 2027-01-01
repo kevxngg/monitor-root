@@ -1,0 +1,2 @@
+# The guide has a page called "build"; the .gitignore above leaves out folders with that name
+!build/

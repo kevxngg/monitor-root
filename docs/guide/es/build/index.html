@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compilar desde el código · Monitor Root</title>
+<meta name="description" content="Monitor se desarrolla a la vista de todos en GitHub, con licencia AGPL-3.">
+<link rel="canonical" href="https://kevxngg.github.io/monitor-root/guide/es/build/">
+<link rel="alternate" hreflang="en" href="https://kevxngg.github.io/monitor-root/guide/build/">
+<link rel="alternate" hreflang="es" href="https://kevxngg.github.io/monitor-root/guide/es/build/">
+<link rel="alternate" hreflang="pt" href="https://kevxngg.github.io/monitor-root/guide/pt/build/">
+<link rel="alternate" hreflang="fr" href="https://kevxngg.github.io/monitor-root/guide/fr/build/">
+<link rel="alternate" hreflang="de" href="https://kevxngg.github.io/monitor-root/guide/de/build/">
+<link rel="alternate" hreflang="it" href="https://kevxngg.github.io/monitor-root/guide/it/build/">
+<link rel="alternate" hreflang="pl" href="https://kevxngg.github.io/monitor-root/guide/pl/build/">
+<link rel="alternate" hreflang="tr" href="https://kevxngg.github.io/monitor-root/guide/tr/build/">
+<link rel="alternate" hreflang="vi" href="https://kevxngg.github.io/monitor-root/guide/vi/build/">
+<link rel="alternate" hreflang="id" href="https://kevxngg.github.io/monitor-root/guide/id/build/">
+<link rel="alternate" hreflang="ru" href="https://kevxngg.github.io/monitor-root/guide/ru/build/">
+<link rel="alternate" hreflang="uk" href="https://kevxngg.github.io/monitor-root/guide/uk/build/">
+<link rel="alternate" hreflang="ar" href="https://kevxngg.github.io/monitor-root/guide/ar/build/">
+<link rel="alternate" hreflang="hi" href="https://kevxngg.github.io/monitor-root/guide/hi/build/">
+<link rel="alternate" hreflang="zh" href="https://kevxngg.github.io/monitor-root/guide/zh/build/">
+<link rel="alternate" hreflang="ja" href="https://kevxngg.github.io/monitor-root/guide/ja/build/">
+<link rel="alternate" hreflang="ko" href="https://kevxngg.github.io/monitor-root/guide/ko/build/">
+<link rel="alternate" hreflang="x-default" href="https://kevxngg.github.io/monitor-root/guide/build/">
+<meta name="theme-color" content="#0E1013">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Compilar desde el código · Monitor Root">
+<meta property="og:description" content="Monitor se desarrolla a la vista de todos en GitHub, con licencia AGPL-3.">
+<meta property="og:image" content="https://kevxngg.github.io/monitor-root/img/bg-poster.jpg?v=2">
+<link rel="icon" href="../../../img/logo.svg">
+<link rel="stylesheet" href="../../../site.css?v=12">
+<link rel="stylesheet" href="../../../docs.css?v=12">
+</head>
+<body class="docs" data-root="../../../" data-slug="build">
+<div class="offer" hidden><span></span><a></a><button type="button" aria-label="Cerrar">✕</button></div>
+<header class="dhead">
+<button class="dmenu" type="button" aria-expanded="false" aria-controls="dnav" aria-label="Menú"><svg aria-hidden="true"><use href="../../../icons.svg#i-list"/></svg></button>
+<a class="player" href="../../../?lang=es"><img src="../../../img/logo.svg" width="30" height="30" alt=""><b>Monitor Root</b></a>
+<a class="dhead__docs" href="../">Documentación</a>
+<button class="find" type="button" data-find><svg aria-hidden="true"><use href="../../../icons.svg#i-find"/></svg><span>Buscar en la documentación</span><kbd>Ctrl K</kbd></button>
+<details class="glang"><summary><svg aria-hidden="true"><use href="../../../icons.svg#i-lang"/></svg><span>Español</span></summary><ul><li><a href="../../../guide/build/" lang="en" hreflang="en">English</a></li><li><a href="../../../guide/es/build/" lang="es" hreflang="es" aria-current=true>Español</a></li><li><a href="../../../guide/pt/build/" lang="pt" hreflang="pt">Português</a></li><li><a href="../../../guide/fr/build/" lang="fr" hreflang="fr">Français</a></li><li><a href="../../../guide/de/build/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../../../guide/it/build/" lang="it" hreflang="it">Italiano</a></li><li><a href="../../../guide/pl/build/" lang="pl" hreflang="pl">Polski</a></li><li><a href="../../../guide/tr/build/" lang="tr" hreflang="tr">Türkçe</a></li><li><a href="../../../guide/vi/build/" lang="vi" hreflang="vi">Tiếng Việt</a></li><li><a href="../../../guide/id/build/" lang="id" hreflang="id">Bahasa Indonesia</a></li><li><a href="../../../guide/ru/build/" lang="ru" hreflang="ru">Русский</a></li><li><a href="../../../guide/uk/build/" lang="uk" hreflang="uk">Українська</a></li><li><a href="../../../guide/ar/build/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../../../guide/hi/build/" lang="hi" hreflang="hi">हिन्दी</a></li><li><a href="../../../guide/zh/build/" lang="zh" hreflang="zh">中文</a></li><li><a href="../../../guide/ja/build/" lang="ja" hreflang="ja">日本語</a></li><li><a href="../../../guide/ko/build/" lang="ko" hreflang="ko">한국어</a></li></ul></details>
+<a class="dhead__gh" href="https://github.com/kevxngg/monitor-root" aria-label="GitHub"><svg aria-hidden="true"><use href="../../../icons.svg#i-gh"/></svg></a>
+<a class="play" href="https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk"><svg aria-hidden="true"><use href="../../../icons.svg#i-down"/></svg><span>Descargar APK</span></a>
+</header>
+<div class="dwrap">
+<nav class="dnav" id="dnav" aria-label="Documentación"><ul><li><b>Primeros pasos</b><ul><li><a href="../quick/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bolt"/></svg>Inicio rápido</a></li><li><a href="../about/"><svg aria-hidden="true"><use href="../../../icons.svg#i-info"/></svg>Qué es Monitor Root</a></li><li><a href="../install/"><svg aria-hidden="true"><use href="../../../icons.svg#i-down"/></svg>Instalar y actualizar</a></li><li><a href="../access/"><svg aria-hidden="true"><use href="../../../icons.svg#i-key"/></svg>Root, Shizuku o ninguno</a></li></ul></li><li><b>Guía de uso</b><ul><li><a href="../interface/"><svg aria-hidden="true"><use href="../../../icons.svg#i-grid"/></svg>Moverse por la app</a></li><li><a href="../processes/"><svg aria-hidden="true"><use href="../../../icons.svg#i-grid"/></svg>Procesos</a></li><li><a href="../performance/"><svg aria-hidden="true"><use href="../../../icons.svg#i-pulse"/></svg>Rendimiento</a></li><li><a href="../history/"><svg aria-hidden="true"><use href="../../../icons.svg#i-history"/></svg>Historial del sistema</a></li><li><a href="../network/"><svg aria-hidden="true"><use href="../../../icons.svg#i-net"/></svg>Red</a></li><li><a href="../app-history/"><svg aria-hidden="true"><use href="../../../icons.svg#i-history"/></svg>Historial de aplicaciones</a></li><li><a href="../battery/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bolt"/></svg>Batería</a></li><li><a href="../startup/"><svg aria-hidden="true"><use href="../../../icons.svg#i-speed"/></svg>Aplicaciones de arranque</a></li><li><a href="../details/"><svg aria-hidden="true"><use href="../../../icons.svg#i-list"/></svg>Detalles</a></li><li><a href="../services/"><svg aria-hidden="true"><use href="../../../icons.svg#i-puzzle"/></svg>Servicios</a></li><li><a href="../users/"><svg aria-hidden="true"><use href="../../../icons.svg#i-people"/></svg>Usuarios</a></li></ul></li><li><b>Herramientas</b><ul><li><a href="../floating/"><svg aria-hidden="true"><use href="../../../icons.svg#i-float"/></svg>Monitor flotante</a></li><li><a href="../games/"><svg aria-hidden="true"><use href="../../../icons.svg#i-game"/></svg>Modo juego</a></li><li><a href="../power/"><svg aria-hidden="true"><use href="../../../icons.svg#i-speed"/></svg>Modo de energía</a></li><li><a href="../alerts/"><svg aria-hidden="true"><use href="../../../icons.svg#i-bell"/></svg>Alertas</a></li><li><a href="../settings/"><svg aria-hidden="true"><use href="../../../icons.svg#i-gear"/></svg>Configuración</a></li></ul></li><li><b>Ayuda</b><ul><li><a href="../help/"><svg aria-hidden="true"><use href="../../../icons.svg#i-help"/></svg>Si algo no funciona</a></li><li><a href="../metrics/"><svg aria-hidden="true"><use href="../../../icons.svg#i-pulse"/></svg>Qué significa cada lectura</a></li><li><a href="../faq/"><svg aria-hidden="true"><use href="../../../icons.svg#i-help"/></svg>Preguntas</a></li><li><a href="../privacy/"><svg aria-hidden="true"><use href="../../../icons.svg#i-shield"/></svg>Permisos y privacidad</a></li><li><a href="../build/" aria-current=page><svg aria-hidden="true"><use href="../../../icons.svg#i-code"/></svg>Compilar desde el código</a></li><li><a href="../changelog/"><svg aria-hidden="true"><use href="../../../icons.svg#i-update"/></svg>Notas del parche</a></li></ul></li></ul></nav>
+<main>
+<p class="crumb">Ayuda</p>
+<h1>Compilar desde el código</h1>
+<p class="dlead">Monitor se desarrolla a la vista de todos en GitHub, con licencia AGPL-3.0. El código, los problemas y cada versión son públicos.</p>
+<div class="prose"><p>Monitor está escrito en Kotlin con Jetpack Compose. Necesitas un JDK, Gradle y el SDK de Android.</p><div class="code" dir="ltr"><pre><code>git clone https://github.com/kevxngg/monitor-root.git
+cd monitor-root
+gradle assembleDebug</code></pre><button type="button" data-copy data-done="Copiado">Copiar</button></div><p>La app queda en esta carpeta. Se instala junto a la oficial, como una app aparte.</p><div class="code" dir="ltr"><pre><code>app/build/outputs/apk/debug/</code></pre><button type="button" data-copy data-done="Copiado">Copiar</button></div><p>Licencia GNU AGPL v3. El estilo Argus viene de <a href="https://github.com/Ray-lea/Argus">Argus</a>, de Ray-lea y sus colaboradores, con la misma licencia. Toda copia o versión modificada debe decir que se basa en Monitor Root, de kevxngg, y no presentarse como la oficial. <a href="https://github.com/kevxngg/monitor-root/blob/main/NOTICE">NOTICE</a></p></div>
+<nav class="steps"><a class="steps__prev" href="../privacy/"><small>Anterior</small><b>Permisos y privacidad</b></a><a class="steps__next" href="../changelog/"><small>Siguiente</small><b>Notas del parche</b></a></nav>
+<footer class="dfoot"><p>Licencia GNU AGPL v3. El estilo Argus viene de <a href="https://github.com/Ray-lea/Argus">Argus</a>, de Ray-lea y sus colaboradores, con la misma licencia. Toda copia o versión modificada debe decir que se basa en Monitor Root, de kevxngg, y no presentarse como la oficial. <a href="https://github.com/kevxngg/monitor-root/blob/main/NOTICE">NOTICE</a></p><p>Monitor Root es un proyecto de kevxngg. Sin relación con Microsoft ni Apple.</p><p><a href="https://github.com/kevxngg/monitor-root/issues/new">¿Ves un error en este texto? Las correcciones son bienvenidas.</a></p></footer>
+</main>
+<aside class="dtoc"></aside>
+</div>
+<dialog class="finder" aria-label="Buscar en la documentación" data-index="../../../guide/search/es.json" data-base="../" data-none="Sin resultados. Prueba con otra palabra."><input type="search" placeholder="Buscar en la documentación" aria-label="Buscar en la documentación" autocomplete="off" spellcheck="false"><ul></ul></dialog>
+<script src="../../../gh.js?v=12" defer></script>
+<script src="../../../search.js?v=12" defer></script>
+<script src="../../../guide/langs.js?v=12" defer></script>
+<script src="../../../docs.js?v=12" defer></script>
+</body>
+</html>
