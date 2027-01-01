@@ -32,7 +32,7 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-2A2F37)](#monitor-root)
 [![AGPL v3](https://img.shields.io/badge/AGPL-v3-2A2F37)](../LICENSE)
 
-**[Завантажити APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Сайт](https://kevxngg.github.io/monitor-root/?lang=uk) · [Посібник](https://kevxngg.github.io/monitor-root/guide/uk/) · [Усі версії на GitHub](https://github.com/kevxngg/monitor-root/releases) · [Створити звернення](https://github.com/kevxngg/monitor-root/issues/new)
+**[Завантажити APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Сайт](https://kevxngg.github.io/monitor-root/?lang=uk) · [Посібник](https://kevxngg.github.io/monitor-root/guide/uk/) · [Усі версії на GitHub](https://github.com/kevxngg/monitor-root/releases) · [Створити звернення](https://github.com/kevxngg/monitor-root/issues/new) · [Приєднатися в Telegram](https://t.me/monitorroot)
 
 <img src="../docs/img/l10n/uk/processes.jpg" width="31%" alt="Процеси"> <img src="../docs/img/l10n/uk/memory.jpg" width="31%" alt="Продуктивність"> <img src="../docs/img/l10n/uk/history.jpg" width="31%" alt="Історія системи"> <img src="../docs/img/l10n/uk/battery.jpg" width="31%" alt="Акумулятор"> <img src="../docs/img/l10n/uk/games.jpg" width="31%" alt="Ігри"> <img src="../docs/img/l10n/uk/settings.jpg" width="31%" alt="Налаштування">
 

@@ -20,6 +20,7 @@ ROOT = HERE.parent.parent
 REPO = "https://github.com/kevxngg/monitor-root"
 SITE = "https://kevxngg.github.io/monitor-root/"
 APK = REPO + "/releases/latest/download/MonitorRoot.apk"
+TELEGRAM = "https://t.me/monitorroot"
 NAMES = {
     "en": ("English", "English"), "es": ("Español", "Spanish"), "pt": ("Português", "Portuguese"),
     "fr": ("Français", "French"), "de": ("Deutsch", "German"), "it": ("Italiano", "Italian"),
@@ -48,7 +49,7 @@ APP = {
 THEMES = ["Medianoche", "Nord", "Drácula", "Bosque", "Café", "Gruvbox", "Solarized oscuro", "Alto contraste", "Solarized claro", "Papel", "Lavanda", "Menta"]
 ACCENTS = ["Azul", "Turquesa", "Verde", "Lima", "Ámbar", "Naranja", "Rojo", "Rosa", "Morado", "Gris"]
 APP |= {f"a_t{i}": n for i, n in enumerate(THEMES)} | {f"a_c{i}": n for i, n in enumerate(ACCENTS)}
-VERSION = "?v=11"
+VERSION = "?v=12"
 
 
 def load():
@@ -121,7 +122,7 @@ def readme(code, t, basic):
         f"[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-2A2F37)](#{'install' if code == 'en' else 'monitor-root'})",
         f"[![AGPL v3](https://img.shields.io/badge/AGPL-v3-2A2F37)]({up}LICENSE)", "",
         f"**[{t['cta_download']}]({APK})** · [{t['site']}]({SITE}?lang={code}) · [{t['nav_guide']}]({SITE}{guide_url(code)}) · "
-        f"[{t['n_all']}]({REPO}/releases) · [{t['a6l']}]({REPO}/issues/new)", "",
+        f"[{t['n_all']}]({REPO}/releases) · [{t['a6l']}]({REPO}/issues/new) · [{t['tg_join']}]({TELEGRAM})", "",
         shots, "", "</div>", "",
     ]
     if code == "ar":

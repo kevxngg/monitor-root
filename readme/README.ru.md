@@ -32,7 +32,7 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-2A2F37)](#monitor-root)
 [![AGPL v3](https://img.shields.io/badge/AGPL-v3-2A2F37)](../LICENSE)
 
-**[Скачать APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Сайт](https://kevxngg.github.io/monitor-root/?lang=ru) · [Руководство](https://kevxngg.github.io/monitor-root/guide/ru/) · [Все версии на GitHub](https://github.com/kevxngg/monitor-root/releases) · [Открыть issue](https://github.com/kevxngg/monitor-root/issues/new)
+**[Скачать APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [Сайт](https://kevxngg.github.io/monitor-root/?lang=ru) · [Руководство](https://kevxngg.github.io/monitor-root/guide/ru/) · [Все версии на GitHub](https://github.com/kevxngg/monitor-root/releases) · [Открыть issue](https://github.com/kevxngg/monitor-root/issues/new) · [Вступить в Telegram](https://t.me/monitorroot)
 
 <img src="../docs/img/l10n/ru/processes.jpg" width="31%" alt="Процессы"> <img src="../docs/img/l10n/ru/memory.jpg" width="31%" alt="Производительность"> <img src="../docs/img/l10n/ru/history.jpg" width="31%" alt="История системы"> <img src="../docs/img/l10n/ru/battery.jpg" width="31%" alt="Батарея"> <img src="../docs/img/l10n/ru/games.jpg" width="31%" alt="Игры"> <img src="../docs/img/l10n/ru/settings.jpg" width="31%" alt="Параметры">
 

@@ -240,5 +240,6 @@
  "d_all": "Toutes les versions, de la plus récente à la première. Les notes sont en anglais.",
  "d_fail": "Impossible de charger les données de GitHub. Consultez-les là-bas :",
  "h_argus": "Le design Argus vient de ce gestionnaire de tâches pour Windows, de Ray-lea.",
- "d_every": "Toutes les versions"
+ "d_every": "Toutes les versions",
+ "tg_join": "Rejoindre sur Telegram"
 }

@@ -240,5 +240,6 @@
  "d_all": "Mọi phiên bản, từ mới nhất đến đầu tiên. Ghi chú bằng tiếng Anh.",
  "d_fail": "Không tải được dữ liệu từ GitHub. Xem tại:",
  "h_argus": "Thiết kế Argus đến từ trình quản lý tác vụ Windows này của Ray-lea.",
- "d_every": "Mọi phiên bản"
+ "d_every": "Mọi phiên bản",
+ "tg_join": "Tham gia trên Telegram"
 }

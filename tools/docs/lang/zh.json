@@ -240,5 +240,6 @@
  "d_all": "所有版本，从最新到最早。说明为英文。",
  "d_fail": "无法加载 GitHub 数据，请前往查看：",
  "h_argus": "Argus 样式来自 Ray-lea 开发的这款 Windows 任务管理器。",
- "d_every": "所有版本"
+ "d_every": "所有版本",
+ "tg_join": "加入 Telegram 群组"
 }

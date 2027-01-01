@@ -240,5 +240,6 @@
  "d_all": "Every version, from the newest to the first.",
  "d_fail": "The data from GitHub could not be loaded. See it there:",
  "h_argus": "The Argus design comes from this Windows task manager, by Ray-lea.",
- "d_every": "Every version"
+ "d_every": "Every version",
+ "tg_join": "Join on Telegram"
 }

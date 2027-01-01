@@ -240,5 +240,6 @@
  "d_all": "최신부터 처음까지 모든 버전입니다. 설명은 영어로 되어 있습니다.",
  "d_fail": "GitHub 데이터를 불러오지 못했습니다. 다음에서 확인하세요:",
  "h_argus": "Argus 디자인은 Ray-lea의 이 Windows 작업 관리자에서 가져왔습니다.",
- "d_every": "모든 버전"
+ "d_every": "모든 버전",
+ "tg_join": "Telegram에서 참여하기"
 }

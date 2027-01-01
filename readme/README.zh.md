@@ -32,7 +32,7 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-2A2F37)](#monitor-root)
 [![AGPL v3](https://img.shields.io/badge/AGPL-v3-2A2F37)](../LICENSE)
 
-**[下载 APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [网站](https://kevxngg.github.io/monitor-root/?lang=zh) · [使用指南](https://kevxngg.github.io/monitor-root/guide/zh/) · [在 GitHub 查看所有版本](https://github.com/kevxngg/monitor-root/releases) · [提交 issue](https://github.com/kevxngg/monitor-root/issues/new)
+**[下载 APK](https://github.com/kevxngg/monitor-root/releases/latest/download/MonitorRoot.apk)** · [网站](https://kevxngg.github.io/monitor-root/?lang=zh) · [使用指南](https://kevxngg.github.io/monitor-root/guide/zh/) · [在 GitHub 查看所有版本](https://github.com/kevxngg/monitor-root/releases) · [提交 issue](https://github.com/kevxngg/monitor-root/issues/new) · [加入 Telegram 群组](https://t.me/monitorroot)
 
 <img src="../docs/img/l10n/zh/processes.jpg" width="31%" alt="进程"> <img src="../docs/img/l10n/zh/memory.jpg" width="31%" alt="性能"> <img src="../docs/img/l10n/zh/history.jpg" width="31%" alt="系统历史"> <img src="../docs/img/l10n/zh/battery.jpg" width="31%" alt="电池"> <img src="../docs/img/l10n/zh/games.jpg" width="31%" alt="游戏"> <img src="../docs/img/l10n/zh/settings.jpg" width="31%" alt="设置">
 

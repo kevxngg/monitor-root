@@ -240,5 +240,6 @@
  "d_all": "Wszystkie wersje, od najnowszej do pierwszej. Opisy są po angielsku.",
  "d_fail": "Nie udało się wczytać danych z GitHuba. Zobacz je tam:",
  "h_argus": "Wygląd Argus pochodzi z tego menedżera zadań dla Windows, autorstwa Ray-lea.",
- "d_every": "Wszystkie wersje"
+ "d_every": "Wszystkie wersje",
+ "tg_join": "Dołącz na Telegramie"
 }

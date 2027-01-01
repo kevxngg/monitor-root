@@ -240,5 +240,6 @@
  "d_all": "Tutte le versioni, dalla più recente alla prima. Le note sono in inglese.",
  "d_fail": "Impossibile caricare i dati da GitHub. Guardali lì:",
  "h_argus": "Lo stile Argus viene da questo gestore attività per Windows, di Ray-lea.",
- "d_every": "Tutte le versioni"
+ "d_every": "Tutte le versioni",
+ "tg_join": "Unisciti su Telegram"
 }
